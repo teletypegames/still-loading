@@ -585,14 +585,14 @@ bh_fake:
 bh_expo:
     jsr next_expo
     cmp #$ff
-    beq bh_garage
+    beq bh_stand
     sta b_j
     tax
     lda g_expobooked,x
-    bne bh_garage
+    bne bh_stand
     lda #3               ; cash >= 150
     jsr cash_ge_k
-    bcc bh_garage
+    bcc bh_stand
     ldy #0
     ldx #0
 bh_pick:
@@ -610,9 +610,46 @@ bh_pnext:
     bne bh_pick
     sty ui_npick
     cpy #0
-    beq bh_garage
+    beq bh_stand
     lda b_j
     jsr book_expo
+bh_stand:
+    lda g_stand
+    bne bh_garage
+    lda #2               ; cash >= 100
+    jsr cash_ge_k
+    bcc bh_garage
+    lda #0
+    sta b_j              ; marked
+    sta b_i
+bh_sloop:
+    ldx b_i
+    lda it_loc,x
+    cmp #LOC_SHELF
+    bne bh_snext
+    ldy it_type,x
+    lda item_grail,y
+    bne bh_snext
+    lda it_flags,x
+    and #F_UNKNOWN
+    bne bh_snext
+    lda it_cond,x
+    cmp #2
+    bcc bh_snext
+    lda b_j
+    cmp #2
+    bcs bh_snext
+    jsr toggle_stand
+    bcc bh_snext
+    inc b_j
+bh_snext:
+    inc b_i
+    lda b_i
+    cmp #MAX_ITEMS
+    bne bh_sloop
+    lda b_j
+    beq bh_garage
+    jsr book_stand
 bh_garage:
     lda g_cap
     cmp #SPACE_START
@@ -632,6 +669,26 @@ bot_answer:
     lda pk
     cmp #PK_MONTH
     bne ba_clash
+    ldx #0               ; ask around about the first good item
+ba_call:
+    lda it_loc,x
+    cmp #LOC_SHELF
+    bne ba_cnext
+    ldy it_type,x
+    lda item_grail,y
+    bne ba_cnext
+    lda it_flags,x
+    and #F_UNKNOWN | F_KNOWNFAKE
+    bne ba_cnext
+    lda it_cond,x
+    cmp #3
+    bcc ba_cnext
+    jsr call_about
+    jmp ba_month
+ba_cnext:
+    inx
+    cpx #MAX_ITEMS
+    bne ba_call
 ba_month:
     jsr cash_neg
     bcs ba_debt
@@ -652,6 +709,20 @@ ba_force:
 ba_clash:
     cmp #PK_CLASH
     bne ba_market
+    lda p_compromise
+    beq ba_cfirst
+    lda g_day            ; day mod 3 = 2: the compromise
+    sta m_r
+    lda g_day+1
+    sta m_r+1
+    lda #0
+    sta m_r+2
+    lda #3
+    jsr div24
+    cmp #2
+    bne ba_cfirst
+    jmp choose
+ba_cfirst:
     lda g_day
     and #1
     jmp choose
@@ -743,11 +814,14 @@ bot_market:
 bm_stall:
     lda b_i
     cmp #STALL_BOXLADY
-    beq bm_next
+    beq bm_skip
     tax
     lda p_open
     and bitmask,x
-    beq bm_next
+    bne bm_open
+bm_skip:
+    jmp bm_next
+bm_open:
     lda #0
     sta b_j
 bm_item:
@@ -774,9 +848,20 @@ bm_item:
     jsr buy_ask
     jmp bm_inext
 bm_plain:
+    lda #80
+    sta b_pct
     lda b_i
+    cmp #STALL_DEALER
+    beq bm_sixty
     cmp #STALL_GRANDPA
     bne bm_inext
+    lda g_day
+    and #1
+    beq bm_cash
+bm_sixty:
+    lda #60
+    sta b_pct
+bm_cash:
     lda #4
     jsr cash_div         ; ask > cash / 4: skip
     ldx b_k
@@ -789,7 +874,7 @@ bm_haggle:
     ldx b_k
     lda st_state,x
     bne bm_inext
-    lda #80
+    lda b_pct
     jsr haggle
     lda ret
     beq bm_haggle
@@ -797,27 +882,44 @@ bm_inext:
     inc b_j
     lda b_j
     cmp #3
-    bne bm_item
+    beq bm_next
+    jmp bm_item
 bm_next:
     inc b_i
     lda b_i
     cmp #NUM_STALLS
-    bne bm_stall
+    beq bm_box
+    jmp bm_stall
+bm_box:
+    lda #6               ; cash >= 300: a mystery box
+    jsr cash_ge_k
+    bcc bm_done
+    jsr box
+bm_done:
     rts
 
-; ---- the self-test: the careful bot plays SELFTEST_SEED; every NEXT's hash is checked ----
+; ---- the self-test: the careful bot plays the years of gen/selftest.asm; every NEXT's hash is
+; checked; ui_fail = 1 on the first difference (ui_slot = the year, ui_step = the step) ----
 selftest:
-    lda #<SELFTEST_SEED
+    lda #0
+    sta ui_fail
+    sta ui_slot
+sty_year:
+    ldx ui_slot
+    lda st_seed_lo,x
     sta seed
-    lda #>SELFTEST_SEED
+    lda st_seed_hi,x
     sta seed+1
-    lda #SELFTEST_LEN
+    lda st_len,x
     sta ui_len
+    lda st_hlo_lo,x
+    sta ptr3
+    lda st_hlo_hi,x
+    sta ptr3+1
     jsr new_year
     lda #0
     sta ui_step
     sta ui_step+1
-    sta ui_fail
 st_loop:
     lda g_over
     bne st_end
@@ -832,39 +934,69 @@ st_ans:
     jmp st_ans
 st_step:
     jsr state_hash
+    ldx ui_slot
     lda ui_step+1
-    bne st_bad
-    ldx ui_step
-    cpx #SELFTEST_STEPS
+    cmp st_steps_hi,x
+    bne st_inrange
+    lda ui_step
+    cmp st_steps_lo,x
     bcs st_bad
+st_inrange:
+    lda st_hlo_lo,x      ; ptr3 = the expected low bytes + step
+    clc
+    adc ui_step
+    sta ptr3
+    lda st_hlo_hi,x
+    adc ui_step+1
+    sta ptr3+1
+    lda st_hhi_lo,x
+    clc
+    adc ui_step
+    sta ptr2
+    lda st_hhi_hi,x
+    adc ui_step+1
+    sta ptr2+1
+    ldy #0
     lda hash
-    cmp selftest_hash_lo,x
+    cmp (ptr3),y
     bne st_bad
     lda hash+1
-    cmp selftest_hash_hi,x
+    cmp (ptr2),y
     bne st_bad
     inc ui_step
-    lda #1
-    sta $d020
-    lda #0
-    sta $d020
+    bne st_nohi
+    inc ui_step+1
+st_nohi:
+    inc VIC_BORDER
     jmp st_loop
 st_bad:
     lda #1
     sta ui_fail
     rts
 st_end:
+    ldx ui_slot
     lda ui_step
-    cmp #SELFTEST_STEPS
+    cmp st_steps_lo,x
+    bne st_bad
+    lda ui_step+1
+    cmp st_steps_hi,x
     bne st_bad
     jsr score
+    ldx ui_slot
     lda p_score
-    cmp #<SELFTEST_SCORE
+    cmp st_score_lo,x
     bne st_bad
     lda p_score+1
-    cmp #>SELFTEST_SCORE
+    cmp st_score_hi,x
     bne st_bad
     lda p_score+2
+    cmp st_score_top,x
     bne st_bad
+    inc ui_slot
+    lda ui_slot
+    cmp #SELFTEST_YEARS
+    beq st_done
+    jmp sty_year
+st_done:
     rts
 }

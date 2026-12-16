@@ -178,6 +178,7 @@ ret     = $5a
 b_i     = $5b            ; the bot's own
 b_j     = $5c
 b_k     = $5d
+b_pct   = $6e            ; the bot's haggling offer
 ui_i    = $5e            ; the screens' own
 ui_j    = $5f
 seed    = $60            ; 2: the seed of the next year

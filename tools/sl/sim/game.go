@@ -91,11 +91,47 @@ type Game struct {
 	Bankrupt   bool
 
 	// statistics for slsim
+	Cov       [NumCov]int // how often each rare branch ran (the self-test picks its years by it)
 	Decisions int
 	Clashes   int
 	Attended  int
 	Missed    int
 }
+
+// The rare branches the self-test years should run on the 6502 too.
+const (
+	CovTrendHigh = iota
+	CovTrendLow
+	CovNewsCash
+	CovNewsMarket
+	CovNewsFakes
+	CovDawnLate
+	CovDawnThere
+	CovBoxJunk
+	CovBoxFind
+	CovStandSold
+	CovStandBack
+	CovSaleRefund
+	CovSaleUnsold
+	CovWinFail
+	CovRaiseWin
+	CovRaiseLose
+	CovInsult
+	CovFinal
+	CovHaggleBuy
+	CovFakeFound
+	CovRecapDown
+	CovTradeGrail
+	CovTradeSell
+	CovTradeSwap
+	CovCounter
+	CovForceSell
+	CovGarage
+	CovRumour
+	CovMissedExpo
+	CovDeadline
+	NumCov
+)
 
 // New starts a year from a seed (not 0) and a length (0 short, 1 normal, 2 long).
 func New(seed uint16, length int) *Game {
@@ -624,6 +660,7 @@ func (g *Game) ExtendGarage() bool {
 	}
 	g.spend(GarageCost)
 	g.Cap = SpaceExtended
+	g.Cov[CovGarage]++
 	return true
 }
 

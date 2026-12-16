@@ -178,6 +178,7 @@ func (g *Game) missed(e Event) {
 	case EvMarket:
 		g.Stand = false
 	case EvExpo:
+		g.Cov[CovMissedExpo]++
 		for i := range g.Items {
 			if g.Items[i].Loc == LocExpo {
 				g.Items[i].Loc = LocShelf
@@ -187,6 +188,7 @@ func (g *Game) missed(e Event) {
 		g.familyResult(Family[e.A].Member, false)
 	case EvWork:
 		g.spend(DeadlinePenalty)
+		g.Cov[CovDeadline]++
 	}
 }
 
@@ -202,7 +204,9 @@ func (g *Game) Choose(p *Pending, c int) *Pending {
 		f := Family[fam.A]
 		if late {
 			g.familyResult(f.Member, false)
+			g.Cov[CovDawnLate]++
 		} else {
+			g.Cov[CovDawnThere]++
 			g.spend(f.Cost)
 			g.familyResult(f.Member, true)
 		}
@@ -237,6 +241,7 @@ func (g *Game) ForceSell(i int) bool {
 	if it.Loc == LocBench {
 		g.BenchBusy = false
 	}
+	g.Cov[CovForceSell]++
 	g.earn(Pct(g.Value(it), 60))
 	g.Items[i].Loc = LocNone
 	return true
@@ -266,16 +271,21 @@ func (g *Game) news(e Event) *Pending {
 		t := g.Trend[n.A] + n.B
 		if t < 50 {
 			t = 50
+			g.Cov[CovTrendLow]++
 		}
 		if t > 200 {
 			t = 200
+			g.Cov[CovTrendHigh]++
 		}
 		g.Trend[n.A] = t
 	case NewsFakes:
 		g.FakeWeeks = n.B
+		g.Cov[CovNewsFakes]++
 	case NewsMarket:
 		g.Push(Event{g.Day + 3, EvMarket, 0, 0})
+		g.Cov[CovNewsMarket]++
 	case NewsCash:
+		g.Cov[CovNewsCash]++
 		if n.B < 0 {
 			g.spend(-n.B * 5)
 		} else {
@@ -340,11 +350,13 @@ func (g *Game) openMarket(e Event, dawn bool) *Pending {
 				price := Pct(v, 90+g.R.N(30))
 				g.earn(price)
 				p.StandSold++
+				g.Cov[CovStandSold]++
 				p.StandCash += price
 				it.Loc = LocNone
 				if it.Flags&FFake != 0 && g.R.N(100) < 40 {
 					g.spend(price)
 					p.StandBack++
+					g.Cov[CovStandBack]++
 					g.repDown()
 				}
 			}
@@ -363,6 +375,7 @@ func (g *Game) openMarket(e Event, dawn bool) *Pending {
 	}
 	if e.B > 0 {
 		t := g.Grails[e.B-1]
+		g.Cov[CovRumour]++
 		v := g.value(t, 3, 0, false)
 		p.Stalls[StallDealer][0] = StallItem{Type: t, Cond: 3, Ask: v, Min: Pct(v, 90)}
 	}
@@ -394,16 +407,19 @@ func (g *Game) Haggle(p *Pending, k, j, pct int) int {
 			return -1
 		}
 		g.buyStall(s, offer)
+		g.Cov[CovHaggleBuy]++
 		return 1
 	}
 	s.Rounds++
 	if offer < Pct(s.Min, 75) {
 		s.State = 3
+		g.Cov[CovInsult]++
 		return -1
 	}
 	s.Ask = (s.Ask + s.Min) >> 1
 	if s.Rounds >= 3 {
 		s.State = 2
+		g.Cov[CovFinal]++
 		return -1
 	}
 	return 0
@@ -436,6 +452,7 @@ func (g *Game) Box(p *Pending) bool {
 	var mask int
 	switch {
 	case r < 55:
+		g.Cov[CovBoxJunk]++
 		return true
 	case r < 85:
 		mask = 1<<CatChip | 1<<CatController | 1<<CatSoftware
@@ -448,6 +465,7 @@ func (g *Game) Box(p *Pending) bool {
 		return true
 	}
 	p.BoxResult = g.add(t, c, FUnknown, BoxPrice)
+	g.Cov[CovBoxFind]++
 	return true
 }
 
@@ -550,8 +568,10 @@ func (g *Game) Raise(p *Pending, opt int) *Pending {
 	}
 	x := p.Price + RaiseSteps[opt]
 	if x >= p.Rival {
+		g.Cov[CovRaiseWin]++
 		return g.win(p.Ev, x)
 	}
+	g.Cov[CovRaiseLose]++
 	g.List[p.Ev.A].Active = false
 	return &Pending{Kind: PkAucLost, Ev: p.Ev, Price: p.Rival}
 }
@@ -562,6 +582,7 @@ func (g *Game) win(e Event, price int) *Pending {
 	total := price + price/20
 	if total > g.Cash || !g.Fits(l.Type) {
 		g.repDown()
+		g.Cov[CovWinFail]++
 		return &Pending{Kind: PkAucLost, Ev: e, Price: -1}
 	}
 	g.spend(total)
@@ -596,6 +617,7 @@ func (g *Game) saleEnd(e Event) *Pending {
 	p := &Pending{Kind: PkSale, Ev: e, Item: e.A, Price: d}
 	if d < it.Reserve {
 		it.Loc = LocShelf
+		g.Cov[CovSaleUnsold]++
 		return p
 	}
 	p.Sold = true
@@ -604,6 +626,7 @@ func (g *Game) saleEnd(e Event) *Pending {
 	if it.Flags&FFake != 0 && g.R.N(100) < 50 {
 		g.spend(net)
 		p.Refund = true
+		g.Cov[CovSaleRefund]++
 		g.repDown()
 	}
 	it.Loc = LocNone
@@ -623,6 +646,7 @@ func (g *Game) benchDone(e Event) *Pending {
 		if it.Flags&FFake != 0 {
 			it.Flags |= FKnownFake
 			p.Fake = true
+			g.Cov[CovFakeFound]++
 		}
 		if c < 2 {
 			c++
@@ -632,6 +656,7 @@ func (g *Game) benchDone(e Event) *Pending {
 			c += [4]int{-1, 0, 1, 2}[solder-1]
 		} else if g.R.N(100) < 10 {
 			c--
+			g.Cov[CovRecapDown]++
 		} else {
 			c++
 			if g.R.N(100) < 40 {
@@ -671,6 +696,7 @@ func (g *Game) trade(e Event) *Pending {
 		}
 		g.Decisions++
 		p.TradeKind = TradeGrailOffer
+		g.Cov[CovTradeGrail]++
 		p.HisType = t
 		p.HisCond = 3
 		p.CashDiff = -g.value(t, 3, 0, false)
@@ -697,12 +723,14 @@ func (g *Game) trade(e Event) *Pending {
 	hv := g.value(p.HisType, p.HisCond, 0, false)
 	if p.Item < 0 {
 		p.TradeKind = TradeSell
+		g.Cov[CovTradeSell]++
 		p.CashDiff = -Pct(hv, 110)
 		return p
 	}
 	yours := g.Items[p.Item]
 	yv := g.value(yours.Type, yours.Cond, yours.Flags, false)
 	p.TradeKind = TradeSwap
+	g.Cov[CovTradeSwap]++
 	p.CashDiff = Pct(yv, 110) - hv
 	return p
 }
@@ -749,6 +777,7 @@ func (g *Game) Counter(p *Pending) bool {
 		} else {
 			p.CashDiff += 20
 		}
+		g.Cov[CovCounter]++
 		return true
 	}
 	return false

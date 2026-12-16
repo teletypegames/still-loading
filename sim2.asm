@@ -447,23 +447,22 @@ news:
     lda news_effect,x
     bne nw_fakes
     ldy news_a,x         ; trend: t + b, clamped 50..200
-    lda g_trend,y
-    clc
-    adc news_b,x
-    sta tmp5
     lda news_b,x
     bmi nw_down
-    lda tmp5
+    clc
+    adc g_trend,y
+    bcs nw_high
     cmp #201
     bcc nw_tset
+nw_high:
     lda #200
     bne nw_tset
 nw_down:
-    lda tmp5
-    cmp #50
+    clc
+    adc g_trend,y        ; carry set: t + b >= 0
     bcc nw_low
-    cmp g_trend,y        ; it went up: it wrapped below 0
-    bcc nw_tset
+    cmp #50
+    bcs nw_tset
 nw_low:
     lda #50
 nw_tset:

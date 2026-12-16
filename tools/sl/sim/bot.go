@@ -125,7 +125,11 @@ func botHub(g *Game, strat int) {
 			g.BookExpo(e, items)
 		}
 	}
-	if strat != Careful && !g.Stand && g.Cash >= 50 {
+	standCash := 50
+	if strat == Careful {
+		standCash = 100
+	}
+	if !g.Stand && g.Cash >= standCash {
 		n := 0
 		for i, it := range g.Items {
 			if n < 2 && it.Loc == LocShelf && !Items[it.Type].Grail && it.Flags&FUnknown == 0 && it.Cond >= 2 {
@@ -146,6 +150,13 @@ func botHub(g *Game, strat int) {
 func botAnswer(g *Game, p *Pending, strat int) *Pending {
 	switch p.Kind {
 	case PkMonth:
+		if strat == Careful {
+			if i := shelfIndex(g, func(it Inst) bool {
+				return !Items[it.Type].Grail && it.Flags&(FUnknown|FKnownFake) == 0 && it.Cond >= 3
+			}); i >= 0 {
+				g.CallAbout(i)
+			}
+		}
 		for g.MustSell() {
 			sold := false
 			for i, it := range g.Items {
@@ -174,7 +185,7 @@ func botAnswer(g *Game, p *Pending, strat int) *Pending {
 				c = 1
 			}
 		}
-		if p.Compromise && strat == Risky {
+		if p.Compromise && (strat == Risky || (strat == Careful && g.Day%3 == 2)) {
 			c = 2
 		}
 		return g.Choose(p, c)
@@ -215,17 +226,21 @@ func botMarket(g *Game, p *Pending, strat int) {
 				continue
 			}
 			cheap := Pct(g.Estimate(s.Type, s.Cond, s.Flags), 75) > s.Ask
-			if (k != StallGrandpa && !(strat != Careful && cheap)) || s.Ask > g.Cash/4 {
+			pct := 80
+			if strat == Careful && (k == StallDealer || g.Day&1 != 0) {
+				pct = 60
+			}
+			if (k != StallGrandpa && !(strat != Careful && cheap) && !(strat == Careful && k == StallDealer)) || s.Ask > g.Cash/4 {
 				continue
 			}
 			for s.State == 0 {
-				if g.Haggle(p, k, j, 80) != 0 {
+				if g.Haggle(p, k, j, pct) != 0 {
 					break
 				}
 			}
 		}
 	}
-	if strat == Risky && g.Cash >= 100 {
+	if (strat == Risky && g.Cash >= 100) || (strat == Careful && g.Cash >= 300) {
 		g.Box(p)
 	}
 }

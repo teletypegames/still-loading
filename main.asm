@@ -217,9 +217,14 @@ str_fail:
     lda #RED
     sta VIC_BORDER
 str_info:
-    +pr 5, 1, LGREY, txt_st_steps
-    lda ui_step
+    +pr 4, 1, LGREY, txt_st_year
+    lda ui_slot
     jsr print_a
+    +pr 5, 1, LGREY, txt_st_steps
+    lda ui_step+1
+    jsr print_hex
+    lda ui_step
+    jsr print_hex
     +pr 6, 1, LGREY, txt_st_hash
     lda hash+1
     jsr print_hex
@@ -260,6 +265,7 @@ str_halt:
 txt_st_title: !scr "still loading self-test", 0
 txt_st_pass:  !scr "pass", 0
 txt_st_fail:  !scr "fail", 0
+txt_st_year:  !scr "year  ", 0
 txt_st_steps: !scr "steps ", 0
 txt_st_hash:  !scr "hash  ", 0
 txt_st_score: !scr "score ", 0
