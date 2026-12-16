@@ -1,0 +1,7 @@
+dist/
+build/
+*.zip
+.version
+*.prg
+selftest.png
+*.d64
