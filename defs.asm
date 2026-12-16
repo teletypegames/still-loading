@@ -1,0 +1,365 @@
+; -----------------------------------------------------------
+; defs.asm - constants, zero page, the game's variables (no bytes)
+; -----------------------------------------------------------
+
+; ---- memory: VIC bank 2 ($8000-$bfff) ----
+SCREEN   = $8000         ; text screen; rows 0-14 hold the hub bitmap's colours
+COLRAM   = $d800
+COLOFF   = (>COLRAM) - (>SCREEN)
+BITMAP   = $a000         ; the hub's bitmap (the Koala export is assembled there)
+D018_TEXT   = $04        ; screen $8000, the ROM characters at $9000
+D018_BITMAP = $08        ; screen $8000, bitmap $a000
+CLS_COLOR = LGREY
+
+SID_V1FL = $d400
+SID_V1FH = $d401
+SID_V1PL = $d402
+SID_V1PH = $d403
+SID_V1CR = $d404
+SID_V1AD = $d405
+SID_V1SR = $d406
+CIA1_PA  = $dc00
+CIA1_PB  = $dc01
+CIA2_PA  = $dd00
+
+JOY_UP    = $01
+JOY_DOWN  = $02
+JOY_LEFT  = $04
+JOY_RIGHT = $08
+JOY_FIRE  = $10
+
+HUB_ROWS = 15            ; the bitmap's character rows on the hub
+RAS_TOP  = 20            ; raster line of the top interrupt (in the border)
+RAS_SPLIT = 170          ; the hub's split: text from row 15 on
+
+; ---- the event types (tools/sl/sim/game.go) ----
+EV_NONE     = 0
+EV_MONTH    = 1
+EV_MARKET   = 2
+EV_EXPO     = 3
+EV_AUCEND   = 4
+EV_SALEEND  = 5
+EV_BENCH    = 6
+EV_TRADE    = 7
+EV_NEWS     = 8
+EV_FAMILY   = 9
+EV_WORK     = 10
+EV_GRAILAUC = 11
+EV_END      = 12
+
+; ---- pending screens (tools/sl/sim/events.go) ----
+PK_NONE      = 0
+PK_MONTH     = 1
+PK_FORCED    = 2
+PK_NEWS      = 3
+PK_RUMOUR    = 4
+PK_CLASH     = 5
+PK_MARKET    = 6
+PK_EXPO      = 7
+PK_AUCWON    = 8
+PK_AUCLAST   = 9
+PK_AUCLOST   = 10
+PK_SALE      = 11
+PK_BENCH     = 12
+PK_TRADE     = 13
+PK_FAMILY    = 14
+PK_FAMILYREQ = 15
+PK_OVERTIME  = 16
+PK_DEADLINE  = 17
+PK_END       = 18
+
+; item flags and places
+F_BOXED     = 1
+F_UNKNOWN   = 2
+F_FAKE      = 4
+F_KNOWNFAKE = 8
+F_STAND     = 16
+F_BARGAIN   = 32
+LOC_NONE    = 0
+LOC_SHELF   = 1
+LOC_BENCH   = 2
+LOC_LISTED  = 3
+LOC_EXPO    = 4
+
+CAT_MACHINE = 0
+CAT_DRIVE   = 1
+CAT_MONITOR = 2
+CAT_SOFTWARE = 6
+MEMBER_ALEX = 1
+MEMBER_LILI = 2
+FAM_REQUEST = 1
+WORK_DEADLINE = 1
+NEWS_TREND  = 0
+NEWS_FAKES  = 1
+NEWS_MARKET = 2
+NEWS_CASH   = 3
+STALL_GRANDPA = 0
+STALL_BOXLADY = 1
+STALL_DEALER  = 2
+STALL_CABLE   = 3
+JOB_CLEAN = 0
+JOB_RECAP = 1
+JOB_RETRO = 2
+JOB_CHIP  = 3
+TRADE_SWAP  = 0
+TRADE_SELL  = 1
+TRADE_GRAILOFFER = 2
+
+; ---- zero page ----
+ptr1    = $02            ; 2 bytes each
+ptr2    = $04
+ptr3    = $06
+txtlo   = $08
+txthi   = $09
+scrlo   = $0a
+scrhi   = $0b
+collo   = $0c
+colhi   = $0d
+updvec  = $0e
+m_a     = $10            ; math: 3-byte operands and result
+m_b     = $13
+m_r     = $16
+m_t     = $19
+tmp1    = $1c
+tmp2    = $1d
+tmp3    = $1e
+tmp4    = $1f
+tmp5    = $20
+tmp6    = $21
+rng     = $22            ; the xorshift16 state (2 bytes)
+v_lo    = $24            ; a 16-bit value in flight
+v_hi    = $25
+w_lo    = $26
+w_hi    = $27
+hash    = $28            ; the self-test's state hash (2 bytes)
+prow    = $2a
+pcol    = $2b
+pcolor  = $2c
+plen    = $2d
+frame   = $2e
+fheld   = $2f
+joyb    = $30
+jmask   = $31
+joyprev = $32
+joynew  = $33
+keyprev = $34
+keynew  = $35
+adjvec  = $36            ; 2 bytes: left/right on a menu
+backvec = $38            ; 2 bytes: the back key
+it      = $3a            ; the item index in flight
+k_i     = $3b
+k_j     = $3c
+split   = $3d            ; 1: the hub's raster split is on
+d011v   = $3e
+sfx_timer = $3f
+sfx_fh    = $40
+sfx_slide = $41
+sfx_ctrl  = $42
+
+; ---- the state of a year: $c800-$cfff (not in the program file; zeroed at start) ----
+STATE = $c800
+!addr {
+g_day       = STATE + $00   ; 2
+g_nextmon   = STATE + $02   ; 2
+g_cash      = STATE + $04   ; 3, signed
+g_rep       = STATE + $07
+g_cap       = STATE + $08
+g_fakeweeks = STATE + $09
+g_hist      = STATE + $0a
+g_alex      = STATE + $0b
+g_lili      = STATE + $0c
+g_ngrails   = STATE + $0d
+g_contacted = STATE + $0e
+g_stand     = STATE + $0f
+g_benchbusy = STATE + $10
+g_over      = STATE + $11
+g_bankrupt  = STATE + $12
+g_len       = STATE + $13
+g_monthin   = STATE + $14   ; 3
+g_monthout  = STATE + $17   ; 3
+g_expobooked = STATE + $1a  ; 3
+g_evcount   = STATE + $1d
+g_trend     = STATE + $20   ; 8
+g_grails    = STATE + $28   ; 6: item type of each grail of the year
+g_seed0     = STATE + $2e   ; 2: the year's seed (records, self-test)
+
+it_type     = STATE + $40   ; 40 each
+it_cond     = STATE + $68
+it_flags    = STATE + $90
+it_loc      = STATE + $b8
+it_paid_lo  = STATE + $e0
+it_paid_hi  = STATE + $108
+
+li_active   = STATE + $130  ; 5 each
+li_type     = STATE + $135
+li_cond     = STATE + $13a
+li_flags    = STATE + $13f
+li_start_lo = STATE + $144
+li_start_hi = STATE + $149
+li_end_lo   = STATE + $14e
+li_end_hi   = STATE + $153
+li_bid_lo   = STATE + $158
+li_bid_hi   = STATE + $15d
+li_bot      = STATE + $162
+
+ev_day_lo   = STATE + $180  ; 128 each
+ev_day_hi   = STATE + $200
+ev_type     = STATE + $280
+ev_a        = STATE + $300
+ev_b        = STATE + $380
+
+; the pending screen
+pk          = STATE + $400
+pe_day      = STATE + $401  ; 2: the event (and the clash's second one)
+pe_type     = STATE + $403
+pe_a        = STATE + $404
+pe_b        = STATE + $405
+pe2_day     = STATE + $406
+pe2_type    = STATE + $408
+pe2_a       = STATE + $409
+pe2_b       = STATE + $40a
+p_compromise = STATE + $40b
+p_open      = STATE + $40c
+p_standsold = STATE + $40d
+p_standcash = STATE + $40e  ; 2
+p_standback = STATE + $410
+p_boxresult = STATE + $411
+p_item      = STATE + $412
+p_price     = STATE + $413  ; 2
+p_rival     = STATE + $415  ; 2
+p_old       = STATE + $417
+p_new       = STATE + $418
+p_fake      = STATE + $419
+p_sold      = STATE + $41a
+p_refund    = STATE + $41b
+p_coll      = STATE + $41c
+p_tkind     = STATE + $41d
+p_histype   = STATE + $41e
+p_hiscond   = STATE + $41f
+p_cashdiff  = STATE + $420  ; 2, signed
+p_countered = STATE + $422
+p_tickets   = STATE + $423  ; 2
+p_late      = STATE + $425
+p_monthin   = STATE + $426  ; 3
+p_monthout  = STATE + $429  ; 3
+
+; the market's stalls: 12 items (stall * 3 + j)
+st_type     = STATE + $440
+st_cond     = STATE + $44c
+st_flags    = STATE + $458
+st_ask_lo   = STATE + $464
+st_ask_hi   = STATE + $470
+st_min_lo   = STATE + $47c
+st_min_hi   = STATE + $488
+st_rounds   = STATE + $494
+st_state    = STATE + $4a0
+
+; the screens' own
+ui_list     = STATE + $500  ; 48: the item indexes a list shows
+ui_count    = STATE + $530
+ui_top      = STATE + $531
+ui_sel      = STATE + $532
+ui_amount   = STATE + $533  ; 2
+ui_mode     = STATE + $535
+ui_hot      = STATE + $536
+ui_slot     = STATE + $537
+ui_pick     = STATE + $538  ; 6: items picked for the expo
+ui_npick    = STATE + $53e
+ui_flash    = STATE + $53f
+ui_len      = STATE + $540
+ui_step     = STATE + $541  ; 2: the self-test's step
+ui_fail     = STATE + $543
+ui_job      = STATE + $544
+ui_hits     = STATE + $545
+ui_mg       = STATE + $546  ; minigame: 4 bytes
+ui_msg      = STATE + $54a  ; 2: a message to show once
+ui_month    = STATE + $54c
+rec_score_lo = STATE + $560 ; 3 lengths x 5: the records (this session, or SL.REC)
+rec_score_mi = STATE + $56f
+rec_score_hi = STATE + $57e
+rec_name    = STATE + $58d  ; 15 x 3 letters
+rec_grails  = STATE + $5c0  ; 15
+ui_name     = STATE + $5d0  ; 3
+menu_count  = STATE + $5e0
+menu_sel    = STATE + $5e1
+menu_row    = STATE + $5f0  ; 16 each
+menu_col    = STATE + $600
+menu_lo     = STATE + $610
+menu_hi     = STATE + $620
+menu_on     = STATE + $630
+STATE_END   = STATE + $700
+}
+
+; ---- helper macros ----
+!macro setupd .addr {
+    lda #<.addr
+    sta updvec
+    lda #>.addr
+    sta updvec+1
+}
+
+!macro prtext .row, .col, .color, .txt, .len {
+    lda #<.txt
+    sta txtlo
+    lda #>.txt
+    sta txthi
+    lda #.row
+    sta prow
+    lda #.col
+    sta pcol
+    lda #.color
+    sta pcolor
+    lda #.len
+    sta plen
+    jsr print_text
+}
+
+; print a zero-terminated string at row, col in a colour
+!macro pr .row, .col, .color, .txt {
+    lda #.row
+    sta prow
+    lda #.col
+    sta pcol
+    lda #.color
+    sta pcolor
+    lda #<.txt
+    ldx #>.txt
+    jsr print_z
+}
+
+; print a zero-terminated string at the cursor
+!macro prc .txt {
+    lda #<.txt
+    ldx #>.txt
+    jsr print_z
+}
+
+!macro at .row, .col {
+    lda #.row
+    sta prow
+    lda #.col
+    sta pcol
+}
+
+!macro ink .color {
+    lda #.color
+    sta pcolor
+}
+
+; a menu entry: cursor at row, col; fire runs the handler
+!macro item .row, .col, .handler {
+    lda #.row
+    ldx #.col
+    ldy #<.handler
+    sty tmp6
+    ldy #>.handler
+    jsr menu_add
+}
+
+; load a 16-bit constant into v
+!macro ldv .n {
+    lda #<.n
+    sta v_lo
+    lda #>.n
+    sta v_hi
+}

@@ -10,5 +10,10 @@
       }
     }
   },
-  "exports": {}
+  "exports": {
+    "assets_src/hub.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/hub.asm"
+    }
+  }
 }
