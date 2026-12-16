@@ -5,3 +5,4 @@ build/
 *.prg
 selftest.png
 *.d64
+*.lst

@@ -11,6 +11,14 @@
     }
   },
   "exports": {
+    "assets_src/glyph_g.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/glyph_g.asm"
+    },
+    "assets_src/glyph_t.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/glyph_t.asm"
+    },
     "assets_src/hub.aseprite": {
       "wrapper": "acme",
       "path": "gfx/hub.asm"

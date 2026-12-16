@@ -2,13 +2,15 @@
 ; defs.asm - constants, zero page, the game's variables (no bytes)
 ; -----------------------------------------------------------
 
-; ---- memory: VIC bank 2 ($8000-$bfff) ----
-SCREEN   = $8000         ; text screen; rows 0-14 hold the hub bitmap's colours
+; ---- memory: the program $0801-$b7ff (BASIC banked out), the year $b800, VIC bank 3 ----
+CHARSET  = $c000         ; the ROM's characters, copied at start
+SCREEN   = $c800         ; text screen; rows 0-14 hold the hub bitmap's colours
 COLRAM   = $d800
 COLOFF   = (>COLRAM) - (>SCREEN)
-BITMAP   = $a000         ; the hub's bitmap (the Koala export is assembled there)
-D018_TEXT   = $04        ; screen $8000, the ROM characters at $9000
-D018_BITMAP = $08        ; screen $8000, bitmap $a000
+BITMAP   = $e000         ; the hub's bitmap (RAM under the KERNAL)
+D018_TEXT   = $20        ; screen $c800, characters $c000
+D018_BITMAP = $28        ; screen $c800, bitmap $e000
+VIC_BANK3   = $00        ; $dd00 bits 0-1
 CLS_COLOR = LGREY
 
 SID_V1FL = $d400
@@ -151,13 +153,40 @@ k_i     = $3b
 k_j     = $3c
 split   = $3d            ; 1: the hub's raster split is on
 d011v   = $3e
-sfx_timer = $3f
-sfx_fh    = $40
-sfx_slide = $41
-sfx_ctrl  = $42
+q_t     = $43            ; value(): the item's type, condition, flags, fake
+q_c     = $44
+q_f     = $45
+q_fake  = $46
+n_day   = $47            ; push(): the new event (day 2 bytes)
+n_type  = $49
+n_a     = $4a
+n_b     = $4b
+c_day   = $4c            ; pop(): the current event
+c_type  = $4e
+c_a     = $4f
+c_b     = $50
+s_i     = $51            ; loop counters of the rules
+s_j     = $52
+s_k     = $53
+s_n     = $54
+s_x     = $55
+s_y     = $56
+s_z     = $57
+x_lo    = $58
+x_hi    = $59
+ret     = $5a
+b_i     = $5b            ; the bot's own
+b_j     = $5c
+b_k     = $5d
+ui_i    = $5e            ; the screens' own
+ui_j    = $5f
+seed    = $60            ; 2: the seed of the next year
+num     = $62            ; 3: print_dec's number
+digits  = $65            ; 8: its digits
+irqa    = $6d
 
-; ---- the state of a year: $c800-$cfff (not in the program file; zeroed at start) ----
-STATE = $c800
+; ---- the state of a year: $b800-$bf7f (not in the program file; zeroed at start) ----
+STATE = $b800
 !addr {
 g_day       = STATE + $00   ; 2
 g_nextmon   = STATE + $02   ; 2
@@ -182,6 +211,8 @@ g_evcount   = STATE + $1d
 g_trend     = STATE + $20   ; 8
 g_grails    = STATE + $28   ; 6: item type of each grail of the year
 g_seed0     = STATE + $2e   ; 2: the year's seed (records, self-test)
+it_res_lo   = STATE + $6c0  ; 40: an item's reserve on BidBox
+it_res_hi   = STATE + $6e8
 
 it_type     = STATE + $40   ; 40 each
 it_cond     = STATE + $68
@@ -287,7 +318,7 @@ menu_col    = STATE + $600
 menu_lo     = STATE + $610
 menu_hi     = STATE + $620
 menu_on     = STATE + $630
-STATE_END   = STATE + $700
+STATE_END   = STATE + $780
 }
 
 ; ---- helper macros ----
@@ -362,4 +393,26 @@ STATE_END   = STATE + $700
     sta v_lo
     lda #>.n
     sta v_hi
+}
+
+; print entry X of a lo / hi text table
+!macro prtab .lo, .hi {
+    lda #<.lo
+    sta ptr2
+    lda #>.lo
+    sta ptr2+1
+    lda #<.hi
+    sta ptr3
+    lda #>.hi
+    sta ptr3+1
+    jsr print_tab
+}
+
+; print the 3-byte signed money at an address
+!macro prmoney .addr {
+    lda #<.addr
+    sta ptr1
+    lda #>.addr
+    sta ptr1+1
+    jsr print_money
 }
