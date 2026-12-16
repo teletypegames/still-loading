@@ -2,7 +2,7 @@
 ; defs.asm - constants, zero page, the game's variables (no bytes)
 ; -----------------------------------------------------------
 
-; ---- memory: the program $0801-$b7ff (BASIC banked out), the year $b800, VIC bank 3 ----
+; ---- memory: the program $0801-$bfff (BASIC banked out), VIC bank 3 ----
 CHARSET  = $c000         ; the ROM's characters, copied at start
 SCREEN   = $c800         ; text screen; rows 0-14 hold the hub bitmap's colours
 COLRAM   = $d800
@@ -185,9 +185,31 @@ seed    = $60            ; 2: the seed of the next year
 num     = $62            ; 3: print_dec's number
 digits  = $65            ; 8: its digits
 irqa    = $6d
+key     = $6f            ; the key pressed this frame
+joyrep  = $70            ; joynew plus the held directions' repeats
+reptimer = $71
+selvec  = $72            ; 2: called when a menu's cursor moves
+amtvec  = $74            ; 2: called when the amount changes
+amt_row = $76
+amt_col = $77
+amt_min = $78
+ptr4    = $79            ; 2
+listvec = $7b            ; 2: draws list entry A on row X
+pickvec = $7d            ; 2: fire on list entry A
+list_row0 = $7f
+list_rows = $80
+e_type  = $81            ; an event to describe
+e_a     = $82
+e_b     = $83
+drive   = $84            ; the drive the game was loaded from
+ecl_x   = $85            ; ev_clash's event
+rec_x   = $87            ; the records screen's entry
+in_year = $86            ; 1 while a year is played (the status row shows)
+CIA1_TALO = $dc04
 
-; ---- the state of a year: $b800-$bf7f (not in the program file; zeroed at start) ----
-STATE = $b800
+; ---- the state of a year: over the hub picture's bitmap in the program, which is copied to
+; BITMAP at the start and not read again ----
+STATE = (hub + 2 + 255) & $ff00
 !addr {
 g_day       = STATE + $00   ; 2
 g_nextmon   = STATE + $02   ; 2
@@ -312,6 +334,8 @@ rec_score_hi = STATE + $57e
 rec_name    = STATE + $58d  ; 15 x 3 letters
 rec_grails  = STATE + $5c0  ; 15
 ui_name     = STATE + $5d0  ; 3
+num_rec     = STATE + $5d3  ; 3
+ui_item     = STATE + $5d6
 menu_count  = STATE + $5e0
 menu_sel    = STATE + $5e1
 menu_row    = STATE + $5f0  ; 16 each

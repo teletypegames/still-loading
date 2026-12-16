@@ -6,12 +6,39 @@ chase a dream collection through 2027 - and don't miss your kid's school play.
 A Commodore 64 game, built and published by WarpEngine: every push to the default branch builds it,
 a version tag releases it.
 
+## How to play
+
+You collect old computers in 2027 and run a small retro business to pay for it. There are no
+turns and no clock: the calendar jumps from one event to the next (a flea market, an auction
+closing, a birthday). In the garage you choose what to look at with the joystick (port 2) or
+the cursor keys, and FIRE / RETURN opens it; `N` jumps to the next event, `<-` goes back.
+
+- **PC (BidBox)**: bid on auctions, or list your items for a week with a reserve.
+- **Car**: the next flea markets; book a stand, and haggle at the stalls.
+- **Workbench**: clean & test, recap, retrobrite, swap chips - or solder it yourself.
+- **Phone**: collectors call with trades; call around about an item.
+- **Poster**: book a booth at the retro expo and put six items on the table.
+- **Calendar, shelf**: what comes, what you have, the year's five grails.
+
+When two things fall on the same day, you choose. The family remembers. The score at New
+Year's Eve is your cash, the collection's value and the grails; the records are kept on the
+disk (`SL.REC`).
+
 ## Build
 
 ```sh
-make build   # acme -f cbm -o still-loading.prg main.asm
-make run     # in VICE (x64sc)
+make build      # the .prg and the .d64 (ACME, cc1541/c1541)
+make run        # in VICE (x64sc)
+make check      # the Go rule book's tests; gen/ must match tools/sl
+make selftest   # the careful bot plays three years on the 6502: PASS when every state equals Go's
 ```
+
+The rules live twice: in Go (`tools/sl`, the reference, with `go run ./tools/sl report`) and in
+6502 assembly (`sim*.asm`). `gen/` is generated from the Go tables (`make gen`), and the self-test
+proves the two agree bit for bit.
+
+`gfx/` is generated from `assets_src/` by WarpEngine Paint (`warpengine-paint export`); the
+TTG splash and the shared routines come from acmelib (`lib/acmelib`, a git subtree).
 
 ## License
 

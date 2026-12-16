@@ -45,6 +45,14 @@ start:
     sta fheld
     sta joyprev
     jsr copy_hub_bitmap
+    ldx #0               ; the year's state lies over the picture's copied bitmap
+    txa
+clr_state:
+!for i, 0, 7 {
+    sta STATE + i*$100,x
+}
+    inx
+    bne clr_state
     jsr sfx_init
     lda #<irq_top
     sta IRQVEC
@@ -62,6 +70,17 @@ start:
 !ifdef AUTOPLAY {
     jmp selftest_run
 } else {
+    lda $ba              ; the drive the game came from
+    cmp #8
+    bcs st_drive
+    lda #8
+st_drive:
+    sta drive
+    lda #1
+    sta ui_len
+    lda #0
+    sta in_year
+    jsr rec_load
     jsr intro_init
 }
 
@@ -72,6 +91,10 @@ ml_wait:
     cmp frame
     beq ml_wait
     jsr read_input
+!ifndef AUTOPLAY {
+    jsr read_key
+    jsr read_repeat
+}
     jsr sfx_update
     jsr ml_update
     jmp main_loop
@@ -291,13 +314,22 @@ txt_st_pk:    !scr "pk    ", 0
 !src "sim2.asm"
 !src "sim3.asm"
 !ifndef AUTOPLAY {
-!src "intro.asm"
 !src "ui.asm"
+!src "hub.asm"
+!src "screens.asm"
+!src "shop.asm"
+!src "title.asm"
+!src "texts.asm"
 }
 !src "gen/data.asm"
+!ifdef AUTOPLAY {
 !src "gen/selftest.asm"
+}
 !src "gfx/hub.asm"
 program_end:
-!if program_end > STATE {
-    !error "the program runs into the year's state"
+!if program_end > CHARSET {
+    !error "the program runs into the characters at $c000"
+}
+!if ((hub + 2 + 255) & $ff00) + $780 > hub + 8002 {
+    !error "the year's state runs into the hub's colours"
 }
