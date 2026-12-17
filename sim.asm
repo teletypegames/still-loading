@@ -186,6 +186,16 @@ rep_up:
 ru_done:
     rts
 
+; ---- a small goal reached (A its bit): the first time, a point of reputation ----
+goal:
+    bit g_goals
+    bne go_had
+    ora g_goals
+    sta g_goals
+    jmp rep_up
+go_had:
+    rts
+
 rep_down:
     lda g_rep
     beq rd_done

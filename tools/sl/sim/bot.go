@@ -29,6 +29,7 @@ func (g *Game) Hash() uint16 {
 	add(g.Lili)
 	add(g.Hist)
 	add(g.Cap)
+	add(g.Goals)
 	for _, t := range g.Trend {
 		add(t)
 	}

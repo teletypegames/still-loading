@@ -542,6 +542,8 @@ om_stand:
     lda #0
     sta g_stand
     sta s_i
+    lda #GOAL_STAND
+    jsr goal
 om_sloop:
     ldx s_i
     lda it_loc,x
@@ -1042,6 +1044,8 @@ ex_pay:
     sta v_hi
     jsr earn
     jsr rep_up
+    lda #GOAL_EXPO
+    jsr goal
     lda #0
     sta s_i
 ex_grail:
@@ -1406,6 +1410,8 @@ se_sold:
     inc p_refund
     jsr rep_down
 se_gone:
+    lda #GOAL_SALE
+    jsr goal
     ldx p_item
     lda #LOC_NONE
     sta it_loc,x
@@ -1513,6 +1519,8 @@ bd_ok:
     sta it_flags,x
     lda #LOC_SHELF
     sta it_loc,x
+    lda #GOAL_FIX
+    jsr goal
     lda #PK_BENCH
     sta pk
     sec
@@ -1739,6 +1747,8 @@ ac_add:
     sta v_lo
     sta v_hi
     jsr add_item
+    lda #GOAL_TRADE
+    jsr goal
     sec
 ac_no:
     rts
@@ -1936,6 +1946,8 @@ state_hash:
     lda g_hist
     jsr hb
     lda g_cap
+    jsr hb
+    lda g_goals
     jsr hb
     ldx #0
 sh_t:

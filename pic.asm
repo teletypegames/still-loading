@@ -19,7 +19,7 @@ rl_get:
     lda rl_n
     bne rg_have
     ldy #0
-    lda (rl_ptr),y
+    jsr rl_byte
     inc rl_ptr
     bne rg_a
     inc rl_ptr+1
@@ -34,7 +34,7 @@ rg_a:
 rg_run:
     sbc #$7d             ; carry set: a repeat of A-$7d
     sta rl_n
-    lda (rl_ptr),y
+    jsr rl_byte
     sta rl_val
     inc rl_ptr
     bne rg_b
@@ -47,7 +47,7 @@ rg_have:
     lda rl_rep
     bne rg_rep
     ldy #0
-    lda (rl_ptr),y
+    jsr rl_byte
     inc rl_ptr
     bne rg_c
     inc rl_ptr+1
@@ -55,6 +55,17 @@ rg_c:
     rts
 rg_rep:
     lda rl_val
+    rts
+
+; ---- A = (rl_ptr),y with RAM everywhere: a picture may lie under the I/O area (X is lost) ----
+rl_byte:
+    sei
+    ldx #$34
+    stx $01
+    lda (rl_ptr),y
+    ldx #$36
+    stx $01
+    cli
     rts
 
 ; ---- skip pc_n (16 bits) stream bytes ----
@@ -106,8 +117,12 @@ pic_draw:
     lda pd_src+1
     adc #0
     sta pd_dict+1
+    lda pd_src           ; cells (0 = 256): the stream starts 8 bytes a cell later
+    sta rl_ptr
+    lda pd_src+1
+    sta rl_ptr+1
     ldy #0
-    lda (pd_src),y       ; cells (0 = 256): the stream starts 8 bytes a cell later
+    jsr rl_byte
     sta tmp2
     lda #0
     sta tmp3
@@ -171,11 +186,17 @@ pd_cells:
     adc tmp3
     sta ptr4+1
     ldy #7
+    sei
+    lda #$34
+    sta $01
 pd_copy:
     lda (ptr4),y
     sta (pd_dst),y
     dey
     bpl pd_copy
+    lda #$36
+    sta $01
+    cli
     lda pd_dst
     clc
     adc #8

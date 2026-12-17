@@ -36,6 +36,16 @@ const (
 	EvEnd
 )
 
+// The small goals of a year: each one, the first time, is worth a point of reputation.
+const (
+	GoalSale  = 1 << iota // an item sold on BidBox
+	GoalFix               // a bench job done
+	GoalStand             // a stand at a flea market
+	GoalExpo              // a booth at an expo
+	GoalTrade             // a deal with a collector
+	NumGoals  = 5
+)
+
 // MaxEvents is the size of the event queue.
 const MaxEvents = 128
 
@@ -85,6 +95,7 @@ type Game struct {
 	Stand      bool
 	ExpoBooked [3]bool
 	BenchBusy  bool
+	Goals      int // bit per small goal reached this year (GoalSale, ...)
 	MonthIn    int
 	MonthOut   int
 	Over       bool

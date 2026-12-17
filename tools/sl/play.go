@@ -17,9 +17,10 @@ func play(seed uint16, length int) error {
 }
 
 type player struct {
-	g   *sim.Game
-	in  *bufio.Scanner
-	out io.Writer
+	g    *sim.Game
+	in   *bufio.Scanner
+	out  io.Writer
+	seen int // the small goals already told
 }
 
 func playIO(seed uint16, length int, in io.Reader, out io.Writer) error {
@@ -37,6 +38,7 @@ func playIO(seed uint16, length int, in io.Reader, out io.Writer) error {
 		for pd != nil && pd.Kind != sim.PkEnd {
 			pd = p.answer(pd)
 		}
+		p.newGoals()
 	}
 	p.end()
 	return nil
@@ -115,6 +117,7 @@ const garageHelp = `garage commands:
   expo ITEM ITEM ...      book the next expo with up to six items ($80)
   call ITEM               ask the collectors about an item
   garage                  extend the garage ($250)
+  goals                   the small goals of the year (each: reputation +1)
   grails, trends, q       the year's grails, the market, quit`
 
 // garage reads commands until NEXT; false to quit.
@@ -204,6 +207,9 @@ func (p *player) garage() bool {
 			ok = g.ExtendGarage()
 		case "grails":
 			p.grails()
+			continue
+		case "goals":
+			p.goals()
 			continue
 		case "trends":
 			for c, t := range g.Trend {
@@ -451,4 +457,28 @@ func (p *player) end() {
 		p.say("31 december 2027. the year is over.")
 	}
 	p.say("cash $%d, grails %d of %d, score %d.", g.Cash, g.GrailsOwned(), len(g.Grails), g.Score())
+}
+
+// The small goals, in the order of their bits.
+var goalNames = [sim.NumGoals]string{"sell an item on BidBox", "finish a bench job", "run a stand at a flea market", "show at an expo", "make a deal with a collector"}
+
+func (p *player) goals() {
+	for k, n := range goalNames {
+		mark := " "
+		if p.g.Goals&(1<<k) != 0 {
+			mark = "x"
+		}
+		p.say("  [%s] %s", mark, n)
+	}
+	p.say("  each one, the first time this year: reputation +1")
+}
+
+// newGoals tells about the goals reached since the player last heard.
+func (p *player) newGoals() {
+	for k, n := range goalNames {
+		if p.g.Goals&(1<<k) != 0 && p.seen&(1<<k) == 0 {
+			p.say("  GOAL: %s - reputation +1", n)
+		}
+	}
+	p.seen = p.g.Goals
 }

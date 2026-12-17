@@ -333,6 +333,7 @@ func (g *Game) openMarket(e Event, dawn bool) *Pending {
 	}
 	if g.Stand {
 		g.Stand = false
+		g.goal(GoalStand)
 		for i := range g.Items {
 			it := &g.Items[i]
 			if it.Loc != LocShelf || it.Flags&FStand == 0 {
@@ -392,6 +393,15 @@ func (g *Game) repUp() {
 	if g.Rep < 5 {
 		g.Rep++
 	}
+}
+
+// goal marks a small goal reached; the first time it raises the reputation.
+func (g *Game) goal(b int) {
+	if g.Goals&b != 0 {
+		return
+	}
+	g.Goals |= b
+	g.repUp()
 }
 
 // Haggle offers pct (60, 70, 80 or 90) of the current ask. It returns 1 when bought, 0 when the
@@ -506,6 +516,7 @@ func (g *Game) expo(e Event) *Pending {
 	}
 	g.earn(n)
 	g.repUp()
+	g.goal(GoalExpo)
 	for gi, t := range g.Grails {
 		if g.Contacted&(1<<gi) != 0 || g.owns(t) {
 			continue
@@ -629,6 +640,7 @@ func (g *Game) saleEnd(e Event) *Pending {
 		g.Cov[CovSaleRefund]++
 		g.repDown()
 	}
+	g.goal(GoalSale)
 	it.Loc = LocNone
 	return p
 }
@@ -681,6 +693,7 @@ func (g *Game) benchDone(e Event) *Pending {
 	it.Flags &^= FUnknown
 	it.Loc = LocShelf
 	p.New = c
+	g.goal(GoalFix)
 	return p
 }
 
@@ -761,6 +774,7 @@ func (g *Game) Accept(p *Pending) bool {
 		g.earn(p.CashDiff)
 	}
 	g.add(p.HisType, p.HisCond, 0, 0)
+	g.goal(GoalTrade)
 	return true
 }
 

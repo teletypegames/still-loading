@@ -212,7 +212,14 @@ CIA1_TALO = $dc04
 
 ; ---- the state of a year: $c000-$c77f, zeroed at the start ----
 STATE = $c000
-HUBSCR = $cc00           ; the hub picture's screen colours (rows 0-14), for the flashing point
+HUBSCR = $cc00
+GOAL_SALE  = 1
+GOAL_FIX   = 2
+GOAL_STAND = 4
+GOAL_EXPO  = 8
+GOAL_TRADE = 16
+NUM_GOALS  = 5
+HIPICS = $d800           ; 2K of packed pictures in the RAM under the I/O area           ; the hub picture's screen colours (rows 0-14), for the flashing point
 !addr {
 g_day       = STATE + $00   ; 2
 g_nextmon   = STATE + $02   ; 2
@@ -234,6 +241,8 @@ g_monthin   = STATE + $14   ; 3
 g_monthout  = STATE + $17   ; 3
 g_expobooked = STATE + $1a  ; 3
 g_evcount   = STATE + $1d
+g_goals     = STATE + $1e   ; bit per small goal reached (GOAL_*)
+ui_goalsseen = STATE + $1f  ; the goals the player has been told about
 g_trend     = STATE + $20   ; 8
 g_grails    = STATE + $28   ; 6: item type of each grail of the year
 g_seed0     = STATE + $2e   ; 2: the year's seed (records, self-test)
