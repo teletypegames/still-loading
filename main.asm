@@ -40,12 +40,11 @@ start:
     sta d011v
     sta VIC_CR1
     lda #0
-    sta split
+    sta band_r1
     sta frame
     sta fheld
     sta joyprev
-    jsr copy_hub_bitmap
-    ldx #0               ; the year's state lies over the picture's copied bitmap
+    ldx #0               ; the year's state
     txa
 clr_state:
 !for i, 0, 7 {
@@ -81,6 +80,9 @@ st_drive:
     lda #0
     sta in_year
     jsr rec_load
+    jsr music_init
+    lda #0
+    jsr music_play       ; the title song from the splash on
     jsr intro_init
 }
 
@@ -96,6 +98,9 @@ ml_wait:
     jsr read_repeat
 }
     jsr sfx_update
+!ifndef AUTOPLAY {
+    jsr music_update
+}
     jsr ml_update
     jmp main_loop
 ml_update:
@@ -111,14 +116,15 @@ read_input:
     stx joyprev
     rts
 
-; ---- the ROM's uppercase characters into RAM for VIC bank 3 ----
+; ---- the ROM's characters into the RAM under them, for VIC bank 3: with the character ROM
+; in, a write to $d000-$dfff goes to the RAM ----
 copy_charset:
-    lda #$33             ; the character ROM in at $d000
+    lda #$31             ; the character ROM in, no BASIC and no KERNAL
     sta $01
     ldx #0
 cc_loop:
     !for p, 0, 7 {
-    lda $d000 + p * $100,x
+    lda CHARSET + p * $100,x
     sta CHARSET + p * $100,x
     }
     inx
@@ -127,109 +133,78 @@ cc_loop:
     sta $01
     rts
 
-; ---- the hub picture's 15 bitmap rows to $e000 ----
-copy_hub_bitmap:
-    lda #<(hub + 2)
-    sta ptr1
-    lda #>(hub + 2)
-    sta ptr1+1
-    lda #<BITMAP
-    sta ptr2
-    lda #>BITMAP
-    sta ptr2+1
-    ldx #(HUB_ROWS * 320 + 255) / 256
-    ldy #0
-chb_loop:
-    lda (ptr1),y
-    sta (ptr2),y
-    iny
-    bne chb_loop
-    inc ptr1+1
-    inc ptr2+1
-    dex
-    bne chb_loop
-    lda #0               ; the empty row under the picture: background only
-    ldx #0
-chb_clear:
-    sta BITMAP + HUB_ROWS * 320,x
-    sta BITMAP + HUB_ROWS * 320 + 64,x
-    inx
-    bne chb_clear
-    rts
-
-; ---- the hub picture's colours into screen and colour RAM rows 0-14 ----
-hub_colors:
-    ldx #0
-hc_loop:
-    !for p, 0, 2 {
-    lda hub + 8002 + p * 200,x
-    sta SCREEN + p * 200,x
-    lda hub + 9002 + p * 200,x
-    sta COLRAM + p * 200,x
-    }
-    inx
-    cpx #200
-    bne hc_loop
-    lda hub + 10002
-    sta VIC_BG
-    rts
-
 ; ============================================================
 ; the raster interrupt: the top half bitmap, the rest text
 ; ============================================================
 irq_top:
-    lda split
+    lda band_r1
     beq it_text
-    lda #$3b             ; bitmap on
-    sta VIC_CR1
-    lda #$18             ; multicolor
-    sta VIC_CR2
-    lda #D018_BITMAP
-    sta VIC_MEM
-    lda #<irq_split
-    sta IRQVEC
-    lda #>irq_split
-    sta IRQVEC+1
-    lda #RAS_SPLIT
+    lda band_r0
+    bne it_later
+    jsr irq_bitmap       ; the band starts at the top
+    lda band_off
+    ldx #<irq_off
+    ldy #>irq_off
+    bne it_next
+it_later:
+    jsr irq_text
+    lda band_on
+    ldx #<irq_on
+    ldy #>irq_on
+it_next:
     sta VIC_RASTER
+    stx IRQVEC
+    sty IRQVEC+1
     jmp it_done
 it_text:
-    lda d011v
-    sta VIC_CR1
-    lda #CR2_HIRES
-    sta VIC_CR2
-    lda #D018_TEXT
-    sta VIC_MEM
+    jsr irq_text
 it_done:
     inc frame
     lda #1
     sta VIC_IRQ
     jmp IRQ_EXIT_FULL
 
-irq_split:
-    lda #RAS_SPLIT + 1
-is_wait:
-    cmp VIC_RASTER
-    bne is_wait
-    ldx #8               ; to the end of the line
-is_line:
-    dex
-    bne is_line
+irq_on:
+    jsr irq_bitmap
+    lda band_off
+    sta VIC_RASTER
+    lda #<irq_off
+    sta IRQVEC
+    lda #>irq_off
+    sta IRQVEC+1
+    lda #1
+    sta VIC_IRQ
+    jmp IRQ_EXIT_SHORT
+
+irq_off:
+    jsr irq_text
+    lda #RAS_TOP
+    sta VIC_RASTER
+    lda #<irq_top
+    sta IRQVEC
+    lda #>irq_top
+    sta IRQVEC+1
+    lda #1
+    sta VIC_IRQ
+    jmp IRQ_EXIT_SHORT
+
+irq_bitmap:
+    lda #$3b             ; bitmap on
+    sta VIC_CR1
+    lda #$18             ; multicolor
+    sta VIC_CR2
+    lda #D018_BITMAP
+    sta VIC_MEM
+    rts
+
+irq_text:
     lda d011v
     sta VIC_CR1
     lda #CR2_HIRES
     sta VIC_CR2
     lda #D018_TEXT
     sta VIC_MEM
-    lda #<irq_top
-    sta IRQVEC
-    lda #>irq_top
-    sta IRQVEC+1
-    lda #RAS_TOP
-    sta VIC_RASTER
-    lda #1
-    sta VIC_IRQ
-    jmp IRQ_EXIT_SHORT
+    rts
 
 !ifdef AUTOPLAY {
 selftest_run:
@@ -320,12 +295,14 @@ txt_st_pk:    !scr "pk    ", 0
 !src "sim.asm"
 !src "sim2.asm"
 !src "sim3.asm"
+!src "pic.asm"
 !ifndef AUTOPLAY {
 !src "ui.asm"
 !src "hub.asm"
 !src "screens.asm"
 !src "shop.asm"
 !src "title.asm"
+!src "music.asm"
 !src "texts.asm"
 }
 !src "gen/data.asm"
@@ -334,9 +311,6 @@ txt_st_pk:    !scr "pk    ", 0
 }
 !src "gfx/hub.asm"
 program_end:
-!if program_end > CHARSET {
-    !error "the program runs into the characters at $c000"
-}
-!if ((hub + 2 + 255) & $ff00) + $780 > hub + 8002 {
-    !error "the year's state runs into the hub's colours"
+!if program_end > STATE {
+    !error "the program runs into the year's state at $c000"
 }

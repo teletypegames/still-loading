@@ -34,12 +34,27 @@ lighter:   !byte 11, 1, 10, 1, 14, 13, 14, 1, 10, 8, 7, 12, 15, 1, 3, 1
 hub_init:
     jsr text_mode
     jsr clear_screen
-    jsr hub_colors
+    lda #0
+    sta pic_r0
+    lda #HUB_ROWS
+    sta pic_r1
+    lda #<hub
+    ldx #>hub
+    jsr pic_draw
+    ldx #0               ; the picture's screen colours, for the flashing point
+hi_copy:
+    !for p, 0, 2 {
+    lda SCREEN + p * 200,x
+    sta HUBSCR + p * 200,x
+    }
+    inx
+    cpx #200
+    bne hi_copy
     jsr hub_status
     lda #0
     sta ui_flash
-    lda #1
-    sta split
+    ldx #HUB_ROWS
+    jsr band_set
     +setupd hub_update
     rts
 
@@ -172,10 +187,10 @@ hl2_row:
     sta ptr3+1
     lda ptr3
     clc
-    adc #<(hub + 8002)
+    adc #<HUBSCR
     sta ptr3
     lda ptr3+1
-    adc #>(hub + 8002)
+    adc #>HUBSCR
     sta ptr3+1
     ldx ui_hot
     ldy hot_c0,x

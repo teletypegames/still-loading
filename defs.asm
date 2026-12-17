@@ -3,12 +3,12 @@
 ; -----------------------------------------------------------
 
 ; ---- memory: the program $0801-$bfff (BASIC banked out), VIC bank 3 ----
-CHARSET  = $c000         ; the ROM's characters, copied at start
+CHARSET  = $d000         ; the ROM's characters, copied to the RAM under them (VIC bank 3 sees it)
 SCREEN   = $c800         ; text screen; rows 0-14 hold the hub bitmap's colours
 COLRAM   = $d800
 COLOFF   = (>COLRAM) - (>SCREEN)
 BITMAP   = $e000         ; the hub's bitmap (RAM under the KERNAL)
-D018_TEXT   = $20        ; screen $c800, characters $c000
+D018_TEXT   = $24        ; screen $c800, characters $d000
 D018_BITMAP = $28        ; screen $c800, bitmap $e000
 VIC_BANK3   = $00        ; $dd00 bits 0-1
 CLS_COLOR = LGREY
@@ -32,7 +32,6 @@ JOY_FIRE  = $10
 
 HUB_ROWS = 15            ; the bitmap's character rows on the hub
 RAS_TOP  = 20            ; raster line of the top interrupt (in the border)
-RAS_SPLIT = 170          ; the hub's split: text from row 15 on
 
 ; ---- the event types (tools/sl/sim/game.go) ----
 EV_NONE     = 0
@@ -151,7 +150,6 @@ backvec = $38            ; 2 bytes: the back key
 it      = $3a            ; the item index in flight
 k_i     = $3b
 k_j     = $3c
-split   = $3d            ; 1: the hub's raster split is on
 d011v   = $3e
 q_t     = $43            ; value(): the item's type, condition, flags, fake
 q_c     = $44
@@ -204,12 +202,17 @@ e_b     = $83
 drive   = $84            ; the drive the game was loaded from
 ecl_x   = $85            ; ev_clash's event
 rec_x   = $87            ; the records screen's entry
+musptr  = $fb            ; the tracker's pattern pointer
+rl_ptr  = $88            ; pic.asm's pointers
+pd_src  = $8a
+pd_dict = $8c
+pd_dst  = $8e
 in_year = $86            ; 1 while a year is played (the status row shows)
 CIA1_TALO = $dc04
 
-; ---- the state of a year: over the hub picture's bitmap in the program, which is copied to
-; BITMAP at the start and not read again ----
-STATE = (hub + 2 + 255) & $ff00
+; ---- the state of a year: $c000-$c77f, zeroed at the start ----
+STATE = $c000
+HUBSCR = $cc00           ; the hub picture's screen colours (rows 0-14), for the flashing point
 !addr {
 g_day       = STATE + $00   ; 2
 g_nextmon   = STATE + $02   ; 2

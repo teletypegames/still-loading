@@ -29,6 +29,7 @@ txt_presents: !scr "presents"
 title_init:
     lda #0
     sta in_year
+    jsr music_play       ; the title song (it rolls on if it plays)
     lda #<txt_t_none
     ldx #>txt_t_none
     jsr scr_begin
@@ -161,6 +162,7 @@ title_new:
     eor ui_flash
     sta seed+1
     jsr new_year
+    jsr music_stop
     lda #1
     sta in_year
 !ifdef ENDTEST {        ; a test build: straight to the year's end
@@ -222,6 +224,8 @@ yc_more:
 ; the year's end
 ; ============================================================
 end_screen:
+    lda #1
+    jsr music_play       ; new year's eve
     lda #0
     sta in_year
     lda #<txt_t_end

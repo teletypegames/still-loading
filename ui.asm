@@ -92,7 +92,8 @@ scr_begin:
 ; ---- the text mode for the whole screen (the hub's split off) ----
 text_mode:
     lda #0
-    sta split
+    tax
+    jsr band_set
     lda frame
 tm_wait:
     cmp frame
