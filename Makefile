@@ -71,7 +71,7 @@ report:
 # the careful bot plays the self-test year on the C64; the result screen is selftest.png
 selftest:
 	$(ASM) -f cbm -DAUTOPLAY=1 -o $(PROJECT)-selftest.prg $(SRC)
-	$(EMU) -console -warp -autostartprgmode 1 -limitcycles 400000000 -exitscreenshot selftest.png $(PROJECT)-selftest.prg >/dev/null 2>&1 || true
+	$(EMU) -console -warp -autostartprgmode 1 -limitcycles 600000000 -exitscreenshot selftest.png $(PROJECT)-selftest.prg >/dev/null 2>&1 || true
 
 clean:
 	rm -f $(TARGET) $(DISK) selftest.png $(PROJECT)-*.prg $(PROJECT)-*.metadata.json $(VERSION_FILE)

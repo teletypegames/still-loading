@@ -801,3 +801,20 @@ func (g *Game) OvertimeAnswer(yes bool) {
 	}
 	g.familyResult(MemberAlex, !yes)
 }
+
+// TrendCheck runs a trend news on a trend set to start and returns the new trend and the branch it ran (CovTrendHigh,
+// CovTrendLow, or -1): the self-test's check of the clamp, which a played year does not reach (the trends drift
+// back to 100 every week, and no news moves one by more than 60).
+func TrendCheck(start, news int) (int, int) {
+	g := New(1, 1)
+	n := NewsList[news]
+	g.Trend[n.A] = start
+	g.news(Event{Type: EvNews, A: news})
+	switch {
+	case g.Cov[CovTrendHigh] > 0:
+		return g.Trend[n.A], CovTrendHigh
+	case g.Cov[CovTrendLow] > 0:
+		return g.Trend[n.A], CovTrendLow
+	}
+	return g.Trend[n.A], -1
+}

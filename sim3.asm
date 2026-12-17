@@ -998,5 +998,40 @@ st_end:
     beq st_done
     jmp sty_year
 st_done:
+    ; the trend clamp: every trend news on a trend near its end (gen: st_tr_*)
+    lda #0
+    sta b_k
+st_tr:
+    ldx b_k
+    lda st_tr_news,x
+    sta c_a
+    tax
+    ldy news_a,x
+    ldx b_k
+    lda st_tr_start,x
+    sta g_trend,y
+    jsr news
+    ldx b_k
+    lda st_tr_news,x
+    tax
+    ldy news_a,x
+    ldx b_k
+    lda g_trend,y
+    cmp st_tr_want,x
+    bne st_trbad
+    inc b_k
+    lda b_k
+    cmp #ST_TRENDS
+    bne st_tr
+    rts
+st_trbad:
+    lda #1
+    sta ui_fail
+    lda #$ff             ; year $ff: the trend checks
+    sta ui_slot
+    lda b_k
+    sta ui_step
+    lda #0
+    sta ui_step+1
     rts
 }

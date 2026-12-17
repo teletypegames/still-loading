@@ -331,6 +331,23 @@ func pickSelftest() []selftestYear {
 		}
 		years = append(years, best)
 	}
+	// a branch the three years missed: the first year (any length, the careful bot) that runs it
+	for c := range all {
+		if all[c] > 0 || c == sim.CovTrendHigh || c == sim.CovTrendLow {
+			continue
+		}
+		if y, ok := findCov(c); ok {
+			for i, x := range y.cov {
+				all[i] += x
+			}
+			years = append(years, y)
+		}
+	}
+	for _, t := range trendChecks() {
+		if t.cov >= 0 {
+			all[t.cov]++
+		}
+	}
 	if missing := sim.NumCov - covered(all); missing > 0 {
 		var ids []string
 		for i, x := range all {
@@ -341,6 +358,37 @@ func pickSelftest() []selftestYear {
 		fmt.Fprintf(os.Stderr, "self-test: %d rare branches not run by the chosen years (sim.Cov %s)\n", missing, strings.Join(ids, " "))
 	}
 	return years
+}
+
+// findCov searches past the usual seeds for a year that runs branch c.
+func findCov(c int) (selftestYear, bool) {
+	for seed := SelftestSearch + 1; seed <= 65535; seed++ {
+		for length := 0; length < 3; length++ {
+			if y := playSelftest(seed, length); y.score >= 0 && y.cov[c] > 0 {
+				return y, true
+			}
+		}
+	}
+	return selftestYear{}, false
+}
+
+type trendCheck struct{ news, start, want, cov int }
+
+// trendChecks: every trend news on a trend near both ends, the clamp's checks.
+func trendChecks() []trendCheck {
+	var out []trendCheck
+	for i, n := range sim.NewsList {
+		if n.Effect != sim.NewsTrend {
+			continue
+		}
+		start := 195
+		if n.B < 0 {
+			start = 55
+		}
+		want, cov := sim.TrendCheck(start, i)
+		out = append(out, trendCheck{i, start, want, cov})
+	}
+	return out
 }
 
 func writeSelftest(root string) error {
@@ -375,5 +423,16 @@ func writeSelftest(root string) error {
 	for i, y := range years {
 		a.words(fmt.Sprintf("st_hash_%d", i), y.hashes)
 	}
+	checks := trendChecks()
+	a.f("ST_TRENDS = %d", len(checks))
+	var tn, ts, tw []int
+	for _, t := range checks {
+		tn = append(tn, t.news)
+		ts = append(ts, t.start)
+		tw = append(tw, t.want)
+	}
+	a.bytes("st_tr_news", tn)
+	a.bytes("st_tr_start", ts)
+	a.bytes("st_tr_want", tw)
 	return os.WriteFile(filepath.Join(root, "gen", "selftest.asm"), []byte(a.b.String()), 0o644)
 }
