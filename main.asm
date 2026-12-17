@@ -320,6 +320,7 @@ txt_st_pk:    !scr "pk    ", 0
 !ifndef AUTOPLAY {
 !src "ui.asm"
 !src "hub.asm"
+!src "help.asm"
 !src "screens.asm"
 !src "shop.asm"
 !src "title.asm"

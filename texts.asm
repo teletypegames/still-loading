@@ -474,3 +474,52 @@ credits_text:
     !scr "product names belong to their owners.", 0
     !scr "the people and the news are made up.", 0
     !byte $ff
+
+; ---- help.asm: tips, grandpa Karl, the small goals, the price marks ----
+txt_tip0: !scr "family day soon: keep it free", 0
+txt_tip1: !scr "a machine needs work: the bench", 0
+txt_tip2: !scr "expo soon: book a booth (poster)", 0
+txt_tip3: !scr "flea market soon: book a stand (car)", 0
+txt_tip4: !scr "a good machine: sell it (pc)", 0
+txt_tip5: !scr "little to sell: bid on bidbox (pc)", 0
+txt_tip_goal: !scr "goal: ", 0
+txt_tip_next: !scr "n jumps to the next event", 0
+txt_t_karl: !scr "phone", 0
+txt_karl_calls: !scr "grandpa karl calls:", 0
+txt_karl0: !scr "", $22, "kid! welcome to the hobby.", $ff
+           !scr "the joystick walks the garage, fire", $ff
+           !scr "opens a spot, n skips to the next", $ff
+           !scr "event. buy low, fix it, sell dear.", $ff
+           !scr "and the tip at the bottom helps.", $22, 0
+txt_karl1: !scr "", $22, "that one on your shelf needs work.", $ff
+           !scr "take it to the bench: a clean tests", $ff
+           !scr "it, a recap lifts the condition.", $ff
+           !scr "a fixed machine sells for more.", $22, 0
+txt_karl2: !scr "", $22, "now that's a nice machine! list it", $ff
+           !scr "on bidbox with a reserve, or book a", $ff
+           !scr "stand at the next flea market. the", $ff
+           !scr "hot category pays the most.", $22, 0
+txt_karl3: !scr "", $22, "alex and lili have plans this week.", $ff
+           !scr "the machines will wait, the kids", $ff
+           !scr "won't. miss too much, and alex says", $ff
+           !scr "no to the big buys.", $22, 0
+txt_karl4: !scr "", $22, "the expo is coming! put up to six", $ff
+           !scr "machines on the table: a computer,", $ff
+           !scr "a drive and a monitor draw a crowd.", $ff
+           !scr "it makes your name, too.", $22, 0
+txt_t_goals: !scr "small goals", 0
+txt_gl_head: !scr "a goal reached: reputation +1", 0
+txt_gl_new:  !scr "[*] ", 0
+txt_gl_done: !scr "[x] ", 0
+txt_gl_open: !scr "[ ] ", 0
+txt_gl_note: !scr "each one, the first time this year,", $ff
+             !scr "is worth a point of reputation.", 0
+txt_goal0: !scr "sell an item on bidbox", 0
+txt_goal1: !scr "finish a bench job", 0
+txt_goal2: !scr "run a stand at a flea market", 0
+txt_goal3: !scr "show at an expo", 0
+txt_goal4: !scr "make a deal with a collector", 0
+txt_vd_good: !scr "a good buy", 0
+txt_vd_fair: !scr "fair", 0
+txt_vd_dear: !scr "too dear", 0
+txt_ask_legend: !scr "green: a good buy  red: too dear", 0

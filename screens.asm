@@ -586,7 +586,7 @@ ss_ask:
     +prc txt_bought
     jmp ss_add
 ss_price:
-    +ink LGREEN
+    jsr stall_ink
     lda st_ask_lo,x
     sta v_lo
     lda st_ask_hi,x
@@ -621,6 +621,9 @@ ss_add:
 ss_done:
     +ink LGREY
     +opt 9, 3, market_screen, txt_back
+    +at 10, 3
+    +ink DGREY
+    +prc txt_ask_legend
     +at 12, 1
     +ink LGREY
     +prc txt_cash_space
@@ -684,6 +687,9 @@ hs_asks:
     lda st_ask_hi,x
     sta v_hi
     jsr print_vmoney
+    ldx ui_item
+    jsr stall_verdict
+    jsr print_verdict
     +at 6, 3
     +ink LGREY
     +prc txt_hg_est

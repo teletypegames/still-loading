@@ -264,6 +264,8 @@ bd2_go:
     jsr q_listing
     jsr estimate
     jsr print_band
+    jsr listing_verdict
+    jsr print_verdict
     +at 16, 1
     +ink LGREY
     +prc txt_bb_trend

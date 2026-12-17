@@ -32,6 +32,16 @@ hot_go_hi: !byte >expo_open, >cal_open, >shelf_open, >phone_open, >bid_open, >be
 lighter:   !byte 11, 1, 10, 1, 14, 13, 14, 1, 10, 8, 7, 12, 15, 1, 3, 1
 
 hub_init:
+    lda g_goals          ; a small goal reached: its screen first
+    cmp ui_goalsseen
+    beq hi_karl
+    jmp goal_screen
+hi_karl:
+    jsr hint_scan
+    jsr karl_pick
+    bcc hi_draw
+    jmp karl_screen
+hi_draw:
     jsr text_mode
     jsr clear_screen
     lda #0
@@ -91,9 +101,10 @@ hub_status:
     +at 18, 1
     jsr print_trends
     jsr hub_label
-    lda #3
+    lda #2
     ldx #20
     jsr print_upcoming
+    jsr hub_tip
     ldx #23
     jsr line_row
     +at 24, 1
@@ -165,8 +176,12 @@ hub_label:
 
 ; ---- the point ui_hot lit (A = 1) or as drawn (A = 0) ----
 hub_light:
-    sta tmp3
     ldx ui_hot
+    stx hl_pt
+; ---- the point hl_pt, the same ----
+hub_light_pt:
+    sta tmp3
+    ldx hl_pt
     lda hot_r0,x
     sta ui_i
 hl2_row:
@@ -192,7 +207,7 @@ hl2_row:
     lda ptr3+1
     adc #>HUBSCR
     sta ptr3+1
-    ldx ui_hot
+    ldx hl_pt
     ldy hot_c0,x
 hl2_col:
     lda (ptr3),y         ; the screen colour byte: two nibbles
@@ -217,24 +232,26 @@ hl2_col:
     ora tmp4
 hl2_put:
     sta (ptr1),y
-    ldx ui_hot
+    ldx hl_pt
     tya
     cmp hot_c1,x
     iny
     bcc hl2_col
     inc ui_i
     lda ui_i
-    ldx ui_hot
+    ldx hl_pt
     cmp hot_r1,x
     bcc hl2_row
     beq hl2_row
     rts
 
+hl_pt: !byte 0
+
 hub_update:
     inc ui_flash
     lda ui_flash
     and #15
-    bne hu_input
+    bne hu_att
     lda ui_flash
     lsr
     lsr
@@ -242,6 +259,18 @@ hub_update:
     lsr
     and #1
     jsr hub_light
+    jmp hu_input
+hu_att:
+    cmp #8               ; the points with something to do, at half the pace
+    bne hu_input
+    lda ui_flash
+    lsr
+    lsr
+    lsr
+    lsr
+    lsr
+    and #1
+    jsr hub_attention
 hu_input:
     lda joyrep
     and #JOY_LEFT
