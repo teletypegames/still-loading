@@ -1038,6 +1038,7 @@ phone_open:
     lda #<txt_t_phone
     ldx #>txt_t_phone
     jsr scr_begin
+    +setpic PIC_PHONE, 15
     +at 2, 1
     +ink LGREY
     +prc txt_ph_contacts

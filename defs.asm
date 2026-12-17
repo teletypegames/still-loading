@@ -437,6 +437,14 @@ STATE_END   = STATE + $780
 }
 
 ; print the 3-byte signed money at an address
+; ---- a picture in a band of rows from .row on (the row above and the one below stay empty) ----
+!macro setpic .id, .row {
+    lda #.id + 1
+    sta scr_pic
+    lda #.row
+    sta scr_prow
+}
+
 !macro prmoney .addr {
     lda #<.addr
     sta ptr1

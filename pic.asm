@@ -11,8 +11,8 @@
 ; b of $80 or more by one byte repeated b - $7d times.
 ;
 ; Every picture is a whole 160x200 canvas, drawn where it shows on the screen; the rest is the
-; background. pic_draw draws rows pic_r0 .. pic_r1-1 and clears the bitmap of the row above and
-; the row below as well, so the raster's switch in those (empty) rows never shows.
+; background. A picture is drawn at the top of its canvas; pic_draw puts its top rows at any
+; screen row, and clears the bitmap of the row above and below, where the raster switches.
 
 ; ---- read the next byte of the run-length stream ----
 rl_get:
@@ -94,24 +94,12 @@ times40:
 t4_done:
     rts
 
-; ---- draw the packed picture at A/X (lo/hi) in rows pic_r0 .. pic_r1-1 ----
+; ---- draw the packed picture at A/X (lo/hi): its top pic_h rows to the screen rows from pic_row
+; on; the bitmap of the row above and of the row below is cleared ----
 pic_draw:
     sta pd_src
     stx pd_src+1
-    ; the bitmap: rows pic_r0-1 .. pic_r1 (within the screen)
-    ldx pic_r0
-    beq pd_top
-    dex
-pd_top:
-    stx pd_b0
-    ldx pic_r1
-    cpx #25
-    bcs pd_bot
-    inx
-pd_bot:
-    stx pd_b1
-    ; the dictionary at src+1, the stream after it
-    lda pd_src
+    lda pd_src           ; the dictionary at src+1, the stream after it
     clc
     adc #1
     sta pd_dict
@@ -125,7 +113,7 @@ pd_bot:
     sta tmp3
     lda tmp2
     bne pd_n
-    inc tmp3             ; 256
+    inc tmp3
 pd_n:
     asl tmp2
     rol tmp3
@@ -142,27 +130,24 @@ pd_n:
     sta rl_ptr+1
     lda #0
     sta rl_n
-
-    ; -- pass 1: the cells' bitmap bytes --
-    lda pd_b0
-    jsr times40
-    jsr rl_skip
-    lda pd_b0            ; dst = BITMAP + b0 * 320
-    sta pd_dst+1
-    lda #0
-    sta pd_dst
-    lda pd_b0
-    lsr
-    ror pd_dst
-    lsr
-    ror pd_dst           ; b0 * 64
+    ; the empty rows around it
+    ldx pic_row
+    beq pd_noabove
+    dex
+    jsr clear_bmrow
+pd_noabove:
+    lda pic_row
     clc
-    adc pd_dst+1
-    adc #>BITMAP
-    sta pd_dst+1
-    lda pd_b1
-    sec
-    sbc pd_b0
+    adc pic_h
+    cmp #25
+    bcs pd_nobelow
+    tax
+    jsr clear_bmrow
+pd_nobelow:
+    ; -- pass 1: the cells' bitmap bytes --
+    lda pic_row
+    jsr bm_row_ptr
+    lda pic_h
     jsr times40
 pd_cells:
     lda pc_n
@@ -198,29 +183,24 @@ pd_copy:
     bcc pd_c1
     inc pd_dst+1
 pd_c1:
-    lda pc_n
-    bne pd_c2
-    dec pc_n+1
-pd_c2:
-    dec pc_n
+    jsr pc_dec
     jmp pd_cells
 pd_cells_done:
     lda #25
     sec
-    sbc pd_b1
+    sbc pic_h
     jsr times40
     jsr rl_skip
-
     ; -- pass 2 and 3: the colour pairs to screen RAM, the third colours to colour RAM --
     lda #>SCREEN
     jsr pd_colours
     lda #>COLRAM
     ; fall through
 
-; ---- one colour table: rows pic_r0 .. pic_r1-1 to the page A ----
+; ---- one colour table: the top pic_h rows to the page A, from row pic_row on ----
 pd_colours:
     sta tmp4
-    lda pic_r0
+    lda pic_row
     jsr times40
     lda pc_n
     sta pd_dst
@@ -228,10 +208,7 @@ pd_colours:
     clc
     adc tmp4
     sta pd_dst+1
-    jsr rl_skip
-    lda pic_r1
-    sec
-    sbc pic_r0
+    lda pic_h
     jsr times40
 pc_loop:
     lda pc_n
@@ -244,18 +221,71 @@ pc_loop:
     bne pc_a
     inc pd_dst+1
 pc_a:
-    lda pc_n
-    bne pc_b
-    dec pc_n+1
-pc_b:
-    dec pc_n
+    jsr pc_dec
     jmp pc_loop
 pc_done:
     lda #25
     sec
-    sbc pic_r1
+    sbc pic_h
     jsr times40
     jmp rl_skip
+
+pc_dec:
+    lda pc_n
+    bne pcd_lo
+    dec pc_n+1
+pcd_lo:
+    dec pc_n
+    rts
+
+; ---- pd_dst = the bitmap's row A ----
+bm_row_ptr:
+    sta pd_dst+1         ; A * 320 = A * 256 + A * 64
+    lda #0
+    sta pd_dst
+    lda pd_dst+1
+    lsr
+    ror pd_dst
+    lsr
+    ror pd_dst
+    clc
+    adc pd_dst+1
+    adc #>BITMAP
+    sta pd_dst+1
+    rts
+
+; ---- clear the bitmap's row X, and make its colour RAM black: the raster switches inside it ----
+clear_bmrow:
+    txa
+    pha
+    jsr times40
+    lda pc_n
+    sta pd_dst
+    lda pc_n+1
+    clc
+    adc #>COLRAM
+    sta pd_dst+1
+    lda #0
+    ldy #39
+cb_col:
+    sta (pd_dst),y
+    dey
+    bpl cb_col
+    pla
+    jsr bm_row_ptr
+    lda #0
+    ldy #0
+cb_a:
+    sta (pd_dst),y
+    iny
+    bne cb_a
+    inc pd_dst+1
+    ldy #63
+cb_b:
+    sta (pd_dst),y
+    dey
+    bpl cb_b
+    rts
 
 ; ---- show rows A .. X-1 in multicolor bitmap mode (X = 0: none) ----
 band_set:
@@ -278,28 +308,73 @@ band_set:
     cli
     rts
 
-; ---- a picture in its band: A/X the picture, Y the first row, tmp6 the row after it ----
+; ---- a picture in a band: A/X the picture, Y its first screen row, pic_h its rows ----
 pic_show:
-    sty pic_r0
-    pha
-    lda tmp6
-    sta pic_r1
-    pla
+    sty pic_row
     jsr pic_draw
-    lda pic_r0
-    ldx pic_r1
+    lda pic_row
+    clc
+    adc pic_h
+    tax
+    lda pic_row
     jmp band_set
+
+!ifndef AUTOPLAY {
+; ---- the same, from a table entry: X the picture's number, Y the first screen row ----
+pic_at:
+    lda pic_rows,x
+    sta pic_h
+    lda pic_lo,x
+    pha
+    lda pic_hi,x
+    tax
+    pla
+    jmp pic_show
+}
 
 ; ---- the variables (the pointers are in zero page: rl_ptr, pd_src, pd_dict, pd_dst) ----
 rl_n:    !byte 0
 rl_rep:  !byte 0
 rl_val:  !byte 0
 pc_n:    !word 0
-pd_b0:   !byte 0
-pd_b1:   !byte 0
-pic_r0:  !byte 0
-pic_r1:  !byte 0
+pic_h:   !byte 0         ; pic_draw: rows, first screen row
+pic_row: !byte 0
 band_r0: !byte 0         ; the bitmap band's rows: band_r0 .. band_r1-1 (band_r1 = 0: none)
 band_r1: !byte 0
 band_on: !byte 0         ; its raster lines
 band_off: !byte 0
+
+; ---- the pictures: their packed data and their height in rows (the self-test build leaves them out) ----
+PIC_TITLE   = 0
+PIC_FAMILY  = 1
+PIC_WORK    = 2
+PIC_AUCTION = 3
+PIC_BENCH   = 4
+PIC_NEWS    = 5
+PIC_EXPO    = 6
+PIC_MARKET  = 7
+PIC_PHONE   = 8
+
+; ---- the picture a screen asked for (+setpic), drawn when its menu starts ----
+pic_pending:
+!ifndef AUTOPLAY {
+    lda scr_pic
+    beq pp_none
+    tax
+    dex
+    lda #0
+    sta scr_pic
+    ldy scr_prow
+    jmp pic_at
+}
+pp_none:
+    rts
+
+scr_pic:  !byte 0        ; the screen's picture + 1 (0: none) and its first row
+scr_prow: !byte 0
+
+!ifndef AUTOPLAY {
+pic_lo:   !byte <pic_title, <pic_family, <pic_work, <pic_auction, <pic_bench, <pic_news, <pic_expo, <pic_market, <pic_phone
+pic_hi:   !byte >pic_title, >pic_family, >pic_work, >pic_auction, >pic_bench, >pic_news, >pic_expo, >pic_market, >pic_phone
+pic_rows: !byte 9, 8, 8, 8, 8, 8, 8, 8, 8
+}

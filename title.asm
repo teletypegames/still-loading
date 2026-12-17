@@ -40,22 +40,22 @@ title_init:
     ldx #24
     ldy #25
     jsr clear_rows
-    +at 3, 7
+    +at 2, 7
     +ink YELLOW
     +prc txt_logo
     +ink DGREY
-    ldx #4
+    ldx #3
     lda #$3d
     jsr hline
-    +at 5, 10
+    +at 4, 10
     +ink LGREY
     +prc txt_tagline
     +ink LGREY
-    +opt 9, 12, title_new, txt_ti_new
-    +opt 10, 12, records_open, txt_ti_records
-    +opt 11, 12, story_open, txt_ti_story
-    +opt 12, 12, credits_open, txt_ti_credits
-    +at 15, 6
+    +opt 16, 12, title_new, txt_ti_new
+    +opt 17, 12, records_open, txt_ti_records
+    +opt 18, 12, story_open, txt_ti_story
+    +opt 19, 12, credits_open, txt_ti_credits
+    +at 20, 6
     +ink LGREY
     +prc txt_ti_length
     jsr title_length
@@ -68,6 +68,11 @@ title_init:
     +prc txt_ti_copy
     lda #0
     sta ui_flash
+!ifndef AUTOPLAY {
+    ldx #PIC_TITLE
+    ldy #6
+    jsr pic_at
+}
     jsr menu_draw
     +setupd title_update
     rts
@@ -131,7 +136,7 @@ ta_set:
     sta ui_len
     +sfx SFX_MOVE
 title_length:
-    +at 15, 20
+    +at 20, 20
     +ink WHITE
     lda #$3c
     jsr print_ch
@@ -147,7 +152,7 @@ title_length:
     jsr print_ch
     lda #$20
     jsr print_ch
-    +at 16, 7
+    +at 21, 7
     +ink DGREY
     ldx ui_len
     +prtab tx_lenhint_lo, tx_lenhint_hi

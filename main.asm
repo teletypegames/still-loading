@@ -189,12 +189,12 @@ irq_off:
     jmp IRQ_EXIT_SHORT
 
 irq_bitmap:
-    lda #$3b             ; bitmap on
-    sta VIC_CR1
+    lda #D018_BITMAP     ; the memory first: bitmap mode with the text's $d018 would show STATE
+    sta VIC_MEM
     lda #$18             ; multicolor
     sta VIC_CR2
-    lda #D018_BITMAP
-    sta VIC_MEM
+    lda #$3b             ; bitmap on
+    sta VIC_CR1
     rts
 
 irq_text:
@@ -310,6 +310,17 @@ txt_st_pk:    !scr "pk    ", 0
 !src "gen/selftest.asm"
 }
 !src "gfx/hub.asm"
+!ifndef AUTOPLAY {
+!src "gfx/pic_title.asm"
+!src "gfx/pic_family.asm"
+!src "gfx/pic_work.asm"
+!src "gfx/pic_auction.asm"
+!src "gfx/pic_bench.asm"
+!src "gfx/pic_news.asm"
+!src "gfx/pic_expo.asm"
+!src "gfx/pic_market.asm"
+!src "gfx/pic_phone.asm"
+}
 program_end:
 !if program_end > STATE {
     !error "the program runs into the year's state at $c000"

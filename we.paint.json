@@ -22,6 +22,42 @@
     "assets_src/hub.aseprite": {
       "wrapper": "acme",
       "path": "gfx/hub.asm"
+    },
+    "assets_src/pic_auction.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/pic_auction.asm"
+    },
+    "assets_src/pic_bench.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/pic_bench.asm"
+    },
+    "assets_src/pic_expo.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/pic_expo.asm"
+    },
+    "assets_src/pic_family.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/pic_family.asm"
+    },
+    "assets_src/pic_market.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/pic_market.asm"
+    },
+    "assets_src/pic_news.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/pic_news.asm"
+    },
+    "assets_src/pic_phone.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/pic_phone.asm"
+    },
+    "assets_src/pic_title.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/pic_title.asm"
+    },
+    "assets_src/pic_work.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/pic_work.asm"
     }
   }
 }

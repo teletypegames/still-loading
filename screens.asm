@@ -213,33 +213,36 @@ news_screen:
     jsr clear_screen
     jsr menu_reset
     jsr status_row
+    lda #0
+    sta scr_pic
+    +setpic PIC_NEWS, 12
     +ink LGREY
-    ldx #4
+    ldx #2
     jsr box_row
-    ldx #16
+    ldx #10
     jsr box_row
-    +at 5, 4
+    +at 3, 4
     +ink YELLOW
     +prc txt_wire
-    +at 5, 26
+    +at 3, 26
     +ink LGREY
     jsr print_date
-    +at 8, 4
+    +at 5, 4
     +ink WHITE
     ldx pe_a
     +prtab tx_news1_lo, tx_news1_hi
-    +at 9, 4
+    +at 6, 4
     ldx pe_a
     +prtab tx_news2_lo, tx_news2_hi
-    +at 10, 4
+    +at 7, 4
     ldx pe_a
     +prtab tx_news3_lo, tx_news3_hi
-    +at 13, 4
+    +at 9, 4
     +ink LGREEN
     ldx pe_a
     +prtab tx_newstag_lo, tx_newstag_hi
     +ink LGREY
-    +opt 20, 3, answer_done, txt_continue
+    +opt 22, 3, answer_done, txt_continue
     jmp menu_start
 
 ; ---- a line of '=' on row X ----
@@ -251,6 +254,7 @@ rumour_screen:
     lda #<txt_t_rumour
     ldx #>txt_t_rumour
     jsr scr_begin
+    +setpic PIC_PHONE, 12
     +at 4, 3
     +ink WHITE
     +prc txt_rum1
@@ -522,6 +526,7 @@ stall_screen:
     lda #<txt_t_stall
     ldx #>txt_t_stall
     jsr scr_begin
+    +setpic PIC_MARKET, 14
     +at 0, 1
     +ink WHITE
     ldx ui_slot
@@ -859,6 +864,7 @@ box_screen:
     lda #<txt_t_box
     ldx #>txt_t_box
     jsr scr_begin
+    +setpic PIC_MARKET, 12
     +at 3, 3
     +ink WHITE
     +prc txt_box1
@@ -888,6 +894,7 @@ expo_screen:
     lda #<txt_t_exres
     ldx #>txt_t_exres
     jsr scr_begin
+    +setpic PIC_EXPO, 12
     +at 3, 3
     +ink WHITE
     ldx pe_a
@@ -925,6 +932,7 @@ aucwon_screen:
     lda #<txt_t_auction
     ldx #>txt_t_auction
     jsr scr_begin
+    +setpic PIC_AUCTION, 12
     +sfx SFX_CASH
     +at 3, 3
     +ink LGREEN
@@ -1035,6 +1043,7 @@ auclost_screen:
     lda #<txt_t_auction
     ldx #>txt_t_auction
     jsr scr_begin
+    +setpic PIC_AUCTION, 12
     +sfx SFX_BAD
     +at 3, 3
     +ink LRED
@@ -1054,6 +1063,7 @@ sale_screen:
     lda #<txt_t_sale
     ldx #>txt_t_sale
     jsr scr_begin
+    +setpic PIC_AUCTION, 12
     +at 3, 3
     +ink WHITE
     ldx p_item
@@ -1102,6 +1112,7 @@ benchres_screen:
     lda #<txt_t_bench
     ldx #>txt_t_bench
     jsr scr_begin
+    +setpic PIC_BENCH, 13
     +at 3, 3
     +ink WHITE
     ldx p_item
@@ -1306,6 +1317,7 @@ family_screen:
     lda #<txt_t_family
     ldx #>txt_t_family
     jsr scr_begin
+    +setpic PIC_FAMILY, 12
     +sfx SFX_FAMILY
     +at 0, 26
     +ink LGREY
@@ -1345,6 +1357,7 @@ famreq_screen:
     lda #<txt_t_family
     ldx #>txt_t_family
     jsr scr_begin
+    +setpic PIC_FAMILY, 12
     +at 3, 3
     +ink WHITE
     ldx pe_a
@@ -1368,8 +1381,8 @@ famreq_screen:
     +prc txt_famlately
     jsr print_hist
     +ink LGREY
-    +opt 12, 3, famreq_yes, txt_fr_yes
-    +opt 13, 3, famreq_no, txt_fr_no
+    +opt 21, 3, famreq_yes, txt_fr_yes
+    +opt 22, 3, famreq_no, txt_fr_no
     jmp menu_start
 famreq_yes:
     +sfx SFX_FAMILY
@@ -1385,6 +1398,7 @@ overtime_screen:
     lda #<txt_t_work
     ldx #>txt_t_work
     jsr scr_begin
+    +setpic PIC_WORK, 12
     +at 3, 3
     +ink WHITE
     ldx pe_a
@@ -1397,8 +1411,8 @@ overtime_screen:
     +ink LGREY
     +prc txt_ot_note
     +ink LGREY
-    +opt 10, 3, ot_yes, txt_ot_yes
-    +opt 11, 3, ot_no, txt_ot_no
+    +opt 21, 3, ot_yes, txt_ot_yes
+    +opt 22, 3, ot_no, txt_ot_no
     jmp menu_start
 ot_yes:
     +sfx SFX_CASH
@@ -1415,6 +1429,7 @@ deadline_screen:
     lda #<txt_t_work
     ldx #>txt_t_work
     jsr scr_begin
+    +setpic PIC_WORK, 12
     +at 3, 3
     +ink WHITE
     ldx pe_a

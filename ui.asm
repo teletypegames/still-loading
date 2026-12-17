@@ -74,6 +74,8 @@ rr_none:
 scr_begin:
     sta ptr4
     stx ptr4+1
+    lda #0
+    sta scr_pic
     jsr text_mode
     jsr clear_screen
     +at 0, 1
@@ -260,6 +262,7 @@ mu_callsel:
 
 ; ---- start a menu screen: draw the cursor, run the menu each frame ----
 menu_start:
+    jsr pic_pending
     jsr menu_draw
     lda selvec+1
     beq ms_go

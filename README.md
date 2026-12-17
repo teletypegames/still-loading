@@ -24,16 +24,23 @@ When two things fall on the same day, you choose. The family remembers. The scor
 Year's Eve is your cash, the collection's value and the grails; the records are kept on the
 disk (`SL.REC`).
 
+The garage and the events are drawn in multicolor bitmap bands (the flea market, BidBox, the
+workbench, the phone, the expo, the family, the office, the retro news) above a text screen;
+the title and New Year's Eve have their own SID tunes.
+
+The Go reference plays in the terminal too: `cd tools/sl && go run . play` (`help` lists the garage's
+commands, `-len 0|1|2` for short, normal, long, `-seed N`).
+
 ## Build
 
 ```sh
 make build      # the .prg and the .d64 (ACME, cc1541/c1541)
 make run        # in VICE (x64sc)
 make check      # the Go rule book's tests; gen/ must match tools/sl
-make selftest   # the careful bot plays three years on the 6502: PASS when every state equals Go's
+make selftest   # the careful bot plays four years on the 6502: PASS when every state equals Go's
 ```
 
-The rules live twice: in Go (`tools/sl`, the reference, with `go run ./tools/sl report`) and in
+The rules live twice: in Go (`tools/sl`, the reference, with `cd tools/sl && go run . report`) and in
 6502 assembly (`sim*.asm`). `gen/` is generated from the Go tables (`make gen`), and the self-test
 proves the two agree bit for bit.
 

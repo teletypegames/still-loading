@@ -35,9 +35,9 @@ hub_init:
     jsr text_mode
     jsr clear_screen
     lda #0
-    sta pic_r0
+    sta pic_row
     lda #HUB_ROWS
-    sta pic_r1
+    sta pic_h
     lda #<hub
     ldx #>hub
     jsr pic_draw
