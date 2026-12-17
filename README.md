@@ -20,6 +20,12 @@ the cursor keys, and FIRE / RETURN opens it; `N` jumps to the next event, `<-` g
 - **Poster**: book a booth at the retro expo and put six items on the table.
 - **Calendar, shelf**: what comes, what you have, the year's five grails.
 
+Not sure what to do? The line under the garage gives a tip, and the spots with something to
+do flash. Grandpa Karl calls with a word of advice the first time it fits. A stall's ask and
+a BidBox listing are marked a good buy, fair or too dear against your estimate. Each year has
+five small goals (a sale on BidBox, a bench job, a flea market stand, an expo, a deal with a
+collector): the first time, each one is worth a point of reputation.
+
 When two things fall on the same day, you choose. The family remembers. The score at New
 Year's Eve is your cash, the collection's value and the grails; the records are kept on the
 disk (`SL.REC`).

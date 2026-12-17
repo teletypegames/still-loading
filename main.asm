@@ -119,8 +119,6 @@ read_input:
     stx joyprev
     rts
 
-; ---- the ROM's characters into the RAM under them, for VIC bank 3: with the character ROM
-; in, a write to $d000-$dfff goes to the RAM ----
 !ifndef AUTOPLAY {
 ; ---- the pictures loaded at $c000 go under the I/O area, to $d800 ----
 copy_hipics:
@@ -139,6 +137,8 @@ chp_loop:
     rts
 }
 
+; ---- the ROM's characters into the RAM under them, for VIC bank 3: with the character ROM
+; in, a write to $d000-$dfff goes to the RAM ----
 copy_charset:
     lda #$31             ; the character ROM in, no BASIC and no KERNAL
     sta $01
