@@ -148,6 +148,13 @@ chb_loop:
     inc ptr2+1
     dex
     bne chb_loop
+    lda #0               ; the empty row under the picture: background only
+    ldx #0
+chb_clear:
+    sta BITMAP + HUB_ROWS * 320,x
+    sta BITMAP + HUB_ROWS * 320 + 64,x
+    inx
+    bne chb_clear
     rts
 
 ; ---- the hub picture's colours into screen and colour RAM rows 0-14 ----

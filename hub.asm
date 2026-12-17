@@ -43,13 +43,13 @@ hub_init:
     +setupd hub_update
     rts
 
-; ---- the status bar, rows 15-24 ----
+; ---- the status bar, rows 16-24; row 15 stays empty, so the raster split
+; never shows text in bitmap mode ----
 hub_status:
-    +ink DGREY
+    +ink BLACK
     ldx #15
-    lda #HLINE
-    jsr hline
-    jsr hub_label
+    ldy #16
+    jsr clear_rows
     +at 16, 1
     +ink WHITE
     jsr print_date
@@ -75,8 +75,7 @@ hub_status:
     jsr print_grails
     +at 18, 1
     jsr print_trends
-    ldx #19
-    jsr line_row
+    jsr hub_label
     lda #3
     ldx #20
     jsr print_upcoming
@@ -134,13 +133,13 @@ pt_next:
     lda #$25
     jmp print_ch
 
-; ---- row 15: the selected point's name ----
+; ---- row 19: the selected point's name on the line ----
 hub_label:
     +ink DGREY
-    ldx #15
+    ldx #19
     lda #HLINE
     jsr hline
-    +at 15, 2
+    +at 19, 2
     +ink YELLOW
     lda #$20
     jsr print_ch
