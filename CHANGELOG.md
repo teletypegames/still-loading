@@ -1,0 +1,27 @@
+# Changelog
+
+## 1.2.0 — 2026-12-17
+
+Help for a new player.
+
+- Small goals: five a year (a BidBox sale, a bench job, a flea market stand, an expo booth, a collector deal), each first time worth a point of reputation
+- Tips under the garage, flashing garage points, calls from grandpa Karl when a hint fits
+- Price marks on a stall's ask, a haggle and a BidBox listing: a good buy, fair or too dear
+
+## 1.1.0 — 2026-12-17
+
+- Illustrations: nine multicolor picture bands on the event screens and the title
+- Two songs: the title song through the menus and a slow one under the year's score
+- More memory for pictures: the hub is a packed Paint picture
+
+## 1.0.1 — 2026-12-17
+
+- Hub: an empty row between the garage and the status bar, so the selected point's name is no longer cut by the raster split
+
+## 1.0.0 — 2026-12-16
+
+First release on a .d64 (the records are saved on it): a year of a retro computer business in a garage — the event calendar, BidBox, the bench, the shelf, flea markets, expos, the phone, the family, and the year's end with its records.
+
+## 0.0.1 — 2026-12-16
+
+The c64 template skeleton.
