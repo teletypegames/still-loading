@@ -3,9 +3,9 @@ package sim
 // Grail is a rarity of one or more editions. Its picture and its story are a file on the disk; the showcase
 // keeps a bit for each.
 type Grail struct {
-	Name   string
-	Story  string // up to three rows
-	Magyar string // the story in Hungarian; the name is in the language files
+	Name      string
+	Story     string // up to three rows
+	Hungarian string // the story in Hungarian; the name is in the language files
 }
 
 // GrailList is every grail there is; the place in it is the number of the file and of the showcase's bit.
