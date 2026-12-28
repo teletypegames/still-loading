@@ -275,7 +275,7 @@ rec_save:
 ; a picture
 ; ============================================================
 
-; ---- photo X of the album (0 the first) to LOADBUF: carry set when it is not there ----
+; ---- photo X (0 the first of the album, or PHOTO_EXPO) to LOADBUF: carry set when it is not there ----
 photo_load:
     txa
     clc
