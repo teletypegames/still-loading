@@ -1,7 +1,6 @@
 ; -----------------------------------------------------------
 ; help.asm - help for a player who does not know what to do:
-; the hints (the tip line and the flashing points of the
-; garage), grandpa Karl's calls, the small goals' screen, and
+; the hints (the flashing points of the garage), grandpa Karl's calls, the small goals' screen, and
 ; the price marks (a good buy, fair, too dear)
 ; -----------------------------------------------------------
 
@@ -16,12 +15,12 @@ NUM_HINTS   = 6
 
 ; the garage point each hint lights
 hint_point: !byte HOT_CALENDAR, HOT_BENCH, HOT_POSTER, HOT_CAR, HOT_PC, HOT_PC
-hint_lo:    !byte <txt_tip0, <txt_tip1, <txt_tip2, <txt_tip3, <txt_tip4, <txt_tip5
-hint_hi:    !byte >txt_tip0, >txt_tip1, >txt_tip2, >txt_tip3, >txt_tip4, >txt_tip5
 
 hint_mask:  !byte 0
 hint_hot:   !byte 0      ; bit per garage point with something to do
 hs_count:   !byte 0      ; items on the shelf
+hs_wrecks:  !byte 0      ; of them: to fix
+hs_goods:   !byte 0      ; good ones, to sell
 hs_seen:    !byte 0      ; 1 a machine to fix, 2 a good one, 4 a flea market soon
 hs_d:       !byte 0
 
@@ -32,6 +31,8 @@ hint_scan:
     sta hint_hot
     sta hs_count
     sta hs_seen
+    sta hs_wrecks
+    sta hs_goods
     ldx #MAX_ITEMS-1
 hs_item:
     lda it_loc,x
@@ -50,9 +51,11 @@ hs_item:
     lda it_flags,x
     and #F_KNOWNFAKE
     bne hs_inext
+    inc hs_goods
     lda #2
     bne hs_mark
 hs_wreck:
+    inc hs_wrecks
     lda #1
 hs_mark:
     ora hs_seen
@@ -155,43 +158,6 @@ hs_or:
     sta hint_mask
     rts
 
-; ---- the tip line, row 22: the first hint, else the next small goal ----
-hub_tip:
-    +at 22, 1
-    +ink YELLOW
-    lda #$3e
-    jsr print_ch
-    lda #$20
-    jsr print_ch
-    +ink LGREEN
-    ldx #0
-ht_hint:
-    lda hint_mask
-    and bitmask,x
-    bne ht_print
-    inx
-    cpx #NUM_HINTS
-    bne ht_hint
-    ldx #0
-ht_goal:
-    lda g_goals
-    and bitmask,x
-    beq ht_goalprint
-    inx
-    cpx #NUM_GOALS
-    bne ht_goal
-    +prc txt_tip_next
-    rts
-ht_goalprint:
-    stx ui_i
-    +prc txt_tip_goal
-    ldx ui_i
-    +prtab goal_lo, goal_hi
-    rts
-ht_print:
-    +prtab hint_lo, hint_hi
-    rts
-
 ; ---- the points with something to do, lit (A = 1) or as drawn (A = 0); not the selected one ----
 hub_attention:
     sta tmp5
@@ -262,13 +228,10 @@ kp_yes:
 
 karl_screen:
     stx ui_i
-    lda #<txt_t_karl
-    ldx #>txt_t_karl
-    jsr scr_begin
+    +screen PLACE_PHONE, txt_t_karl
     +setpic PIC_PHONE, 12
     +sfx SFX_FAMILY
-    +say 3, 3, WHITE, txt_karl_calls
-    +at 5, 3
+    +at 4, 3
     +ink LBLUE
     ldx ui_i
     +prtab karl_lo, karl_hi
@@ -287,9 +250,7 @@ goal_screen:
     sta gs_new           ; the new ones
     lda g_goals
     sta ui_goalsseen
-    lda #<txt_t_goals
-    ldx #>txt_t_goals
-    jsr scr_begin
+    +screen PLACE_GARAGE, txt_t_goals
     +sfx SFX_CASH
     +say 3, 3, YELLOW, txt_gl_head
     lda #0

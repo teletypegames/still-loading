@@ -111,9 +111,7 @@ print_paid:
 ; BidBox
 ; ============================================================
 bid_open:
-    lda #<txt_t_bidbox
-    ldx #>txt_t_bidbox
-    jsr scr_begin
+    +screen PLACE_BIDBOX, txt_t_bidbox
     +say 2, 1, DIM, txt_bb_head
     lda #0
     sta ui_i
@@ -279,18 +277,8 @@ bd2_go:
     +say 16, 1, LGREY, txt_bb_trend
     ldx menu_sel
     ldy li_type,x
-    lda item_cat,y
-    sta ui_j
-    tax
-    +ink WHITE
-    +prtab tx_cat_lo, tx_cat_hi
-    lda #$20
-    jsr print_ch
-    ldx ui_j
-    lda g_trend,x
-    jsr print_a
-    lda #$25
-    jsr print_ch
+    ldx item_cat,y
+    jsr print_cat_trend
     ldx menu_sel
     lda li_flags,x
     and #F_UNKNOWN
@@ -314,9 +302,7 @@ bid_pick:
     +sfx SFX_BAD
     rts
 bp_go:
-    lda #<txt_t_bid
-    ldx #>txt_t_bid
-    jsr scr_begin
+    +screen PLACE_BIDBOX, txt_t_bid
     +at 3, 3
     +ink WHITE
     ldx ui_slot
@@ -377,10 +363,28 @@ bp_field:
     lda #10
     ldx #17
     jsr amount_open
-    +say 15, 3, DIM, txt_bb_note
-    +at 16, 3
-    +prc txt_bb_note2
+    lda #<bid_note
+    sta amtvec
+    lda #>bid_note
+    sta amtvec+1
+    jsr bid_note
     jmp menu_start
+
+; ---- row 15: a bid that needs Alex ----
+bid_note:
+    +ink LGREY
+    ldx #15
+    ldy #16
+    jsr clear_rows
+    lda #<CONSENT_LIMIT
+    cmp ui_amount
+    lda #>CONSENT_LIMIT
+    sbc ui_amount+1
+    bcs bnt_done
+    +say 15, 3, YELLOW, txt_bb_note
+    jsr print_consent
+bnt_done:
+    rts
 
 ; ---- back to the auctions, on the one looked at ----
 bid_return:
@@ -409,9 +413,7 @@ bpl_no:
 
 ; ---- sell: pick a shelf item, a reserve, list it ----
 sell_open:
-    lda #<txt_t_sell
-    ldx #>txt_t_sell
-    jsr scr_begin
+    +screen PLACE_BIDBOX, txt_t_sell
     +say 2, 1, DIM, txt_list_head
     lda #LOC_SHELF
     jsr collect_items
@@ -442,9 +444,7 @@ sell_pick:
 sp2_go:
     stx ui_item
 sell_item:
-    lda #<txt_t_sell
-    ldx #>txt_t_sell
-    jsr scr_begin
+    +screen PLACE_BIDBOX, txt_t_sell
     +at 3, 3
     +ink WHITE
     ldx ui_item
@@ -472,10 +472,28 @@ sell_item:
     lda #9
     ldx #17
     jsr amount_open
-    +say 14, 3, DIM, txt_sl_note
-    +at 15, 3
-    +prc txt_sl_note2
+    lda #<sell_note
+    sta amtvec
+    lda #>sell_note
+    sta amtvec+1
+    jsr sell_note
     jmp menu_start
+; ---- row 14: what is left of the reserve ----
+sell_note:
+    +ink LGREY
+    ldx #14
+    ldy #15
+    jsr clear_rows
+    +say 14, 3, LGREY, txt_sl_note
+    +ink LGREEN
+    lda ui_amount
+    sta v_lo
+    lda ui_amount+1
+    sta v_hi
+    lda #95
+    jsr pct
+    jmp print_vmoney
+
 sell_list:
     lda ui_amount
     sta v_lo
@@ -495,46 +513,16 @@ sll_no:
 ; the bench
 ; ============================================================
 bench_open:
-    lda #<txt_t_bench
-    ldx #>txt_t_bench
-    jsr scr_begin
+    +screen PLACE_BENCH, txt_t_fix
     lda g_benchbusy
     beq bn_free
-    +say 3, 3, LGREY, txt_bn_on
-    ldx #0
-bn_find:
-    lda it_loc,x
-    cmp #LOC_BENCH
-    beq bn_found
-    inx
-    cpx #MAX_ITEMS
-    bne bn_find
-    jmp bn_wait
-bn_found:
-    +ink WHITE
-    lda it_type,x
-    jsr print_item
-bn_wait:
-    +say 5, 3, LGREY, txt_bn_ready
-    ldx #0
-bn_ev:
-    cpx g_evcount
-    bcs bn_menu
-    lda ev_type,x
-    cmp #EV_BENCH
-    beq bn_day
-    inx
-    bne bn_ev
-bn_day:
-    +ink WHITE
-    jsr print_evdate
-bn_menu:
+    +at 4, 3
+    jsr print_bench
     jsr menu_reset
     +ink LGREY
     +optback 8, 3, hub_init, txt_back
     jmp menu_start
 bn_free:
-    +say 2, 1, DIM, txt_bn_pick
     lda #LOC_SHELF
     jsr collect_items
     jsr list_add_back
@@ -548,10 +536,8 @@ bk_go:
     stx ui_item
     ; fall through
 job_screen:
-    lda #<txt_t_bench
-    ldx #>txt_t_bench
-    jsr scr_begin
-    +say 2, 1, LGREY, txt_bn_item
+    +screen PLACE_BENCH, txt_t_fix
+    +at 3, 3
     +ink WHITE
     ldx ui_item
     lda it_type,x
@@ -618,12 +604,23 @@ lbr1_shop:
     +ink LGREY
     +opt 10, 3, solder_start, txt_bn_solder
     +optback 11, 3, bench_back, txt_back
-    +say 13, 3, DIM, txt_bn_note1
-    +at 14, 3
-    +prc txt_bn_note2
-    +at 15, 3
-    +prc txt_bn_note3
+    lda #<job_detail
+    sta selvec
+    lda #>job_detail
+    sta selvec+1
     jmp menu_start
+
+; ---- row 13: what the job under the cursor does ----
+job_detail:
+    +ink LGREY
+    ldx #13
+    ldy #14
+    jsr clear_rows
+    +at 13, 3
+    +ink YELLOW
+    ldx menu_sel
+    +prtab tx_jobinfo_lo, tx_jobinfo_hi
+    rts
 
 job_pick:
     lda menu_sel
@@ -654,13 +651,8 @@ solder_start:
     ldx #>txt_cant_job
     jmp say_no
 ss2_go:
-    lda #<txt_t_solder
-    ldx #>txt_t_solder
-    jsr scr_begin
-    +say 3, 3, WHITE, txt_so1
-    +say 4, 3, LGREY, txt_so2
-    +at 5, 3
-    +prc txt_so3
+    +screen PLACE_BENCH, txt_t_solder
+    +say 4, 3, WHITE, txt_so1
     lda #0
     sta ui_hits
     sta ui_mg            ; joint 0-2
@@ -777,9 +769,7 @@ su2_end:
     bcs su2_ok
     jmp hub_init
 su2_ok:
-    lda #<txt_t_solder
-    ldx #>txt_t_solder
-    jsr scr_begin
+    +screen PLACE_BENCH, txt_t_solder
     +say 4, 3, WHITE, txt_so_done
     lda ui_hits
     jsr print_a
@@ -798,12 +788,7 @@ su2_ok:
 ; ============================================================
 GRAILS_ENTRY = $fe       ; the shelf list's entry to the grails' screen
 shelf_open:
-    lda #<txt_t_shelf
-    ldx #>txt_t_shelf
-    jsr scr_begin
-    +say 0, 28, LGREY, txt_space
-    +ink WHITE
-    jsr print_space
+    +screen PLACE_GARAGE, txt_t_shelf
     +say 2, 1, DIM, txt_shelf_head
     lda #$ff
     jsr collect_items
@@ -811,18 +796,36 @@ shelf_open:
     sta ui_list,y        ; Y = ui_count
     inc ui_count
     jsr list_add_back
-    +list 3, 19, shelf_line, shelf_pick, hub_init
+    +list 3, 15, shelf_line, shelf_pick, hub_init
+    lda #<shelf_detail
+    sta selvec
+    lda #>shelf_detail
+    sta selvec+1
+    ldx #18
+    jsr line_row
     jmp list_start
+
+; ---- rows 19-20: the item under the cursor ----
+shelf_detail:
+    +ink LGREY
+    ldx #19
+    ldy #21
+    jsr clear_rows
+    ldx ui_sel
+    lda ui_list,x
+    cmp #GRAILS_ENTRY
+    bcs shd_done
+    sta ui_item
+    lda #19
+    jsr print_worth
+    +at 20, 1
+    jmp print_item_trend
+shd_done:
+    rts
 
 ; ---- the grails, the collection, the garage's size ----
 grails_open:
-    lda #<txt_t_shelf
-    ldx #>txt_t_shelf
-    jsr scr_begin
-    +say 0, 28, LGREY, txt_space
-    +ink WHITE
-    jsr print_space
-    +say 2, 1, LGREY, txt_sh_grails
+    +screen PLACE_GARAGE, txt_t_shelf
     lda #0
     sta ui_i
 sh_g:
@@ -954,12 +957,12 @@ shp_hot:
 ; ============================================================
 ; the phone
 ; ============================================================
+PHONE_MENU_ROW = 10
+PHONE_PIC_ROW  = 13
+
 phone_open:
-    lda #<txt_t_phone
-    ldx #>txt_t_phone
-    jsr scr_begin
+    +screen PLACE_PHONE, txt_t_phone
     +setpic PIC_PHONE, PHONE_PIC_ROW
-    +say 2, 1, LGREY, txt_ph_contacts
     lda #0
     sta ui_i
 ph_row:
@@ -1007,9 +1010,6 @@ ph_next:
     lda ui_i
     cmp #NUM_COLLECTORS
     bne ph_row
-    +say 10, 1, LGREY, txt_ph_rep
-    +ink YELLOW
-    jsr print_rep
     jsr menu_reset
     +ink LGREY
     +opt PHONE_MENU_ROW, 3, phone_pick, txt_ph_call
@@ -1017,10 +1017,7 @@ ph_next:
     jmp menu_start
 
 phone_pick:
-    lda #<txt_t_phone
-    ldx #>txt_t_phone
-    jsr scr_begin
-    +say 2, 1, DIM, txt_ph_which
+    +screen PLACE_PHONE, txt_t_phone
     lda #LOC_SHELF
     jsr collect_items
     jsr list_add_back
@@ -1038,9 +1035,7 @@ call_item:
     cmp #$ff
     beq ci2_nobody
     sta ui_j
-    lda #<txt_t_phone
-    ldx #>txt_t_phone
-    jsr scr_begin
+    +screen PLACE_PHONE, txt_t_phone
     +at 4, 3
     +ink WHITE
     ldx ui_j
@@ -1085,9 +1080,7 @@ epr_done:
 
 expo_open:
     jsr expo_prune
-    lda #<txt_t_expo
-    ldx #>txt_t_expo
-    jsr scr_begin
+    +screen PLACE_EXPO, txt_t_expo
     jsr next_expo
     sta ui_slot
     cmp #$ff
@@ -1102,20 +1095,9 @@ eo_go:
     ldx ui_slot
     +prtab tx_expo_lo, tx_expo_hi
     +at 4, 3
-    +ink LGREY
-    ldx ui_slot
-    lda expo_day_lo,x
-    sta v_lo
-    lda expo_day_hi,x
-    sta v_hi
-    jsr print_day_v
-    +say 5, 3, LGREY, txt_eo_theme
-    +ink YELLOW
-    ldx ui_slot
-    lda expo_theme,x
-    tax
-    +prtab tx_cat_lo, tx_cat_hi
-    +say 6, 3, LGREY, txt_eo_fee
+    jsr print_expo_day
+    +at 5, 3
+    jsr print_theme
     ldx ui_slot
     lda g_expobooked,x
     beq eo_free
@@ -1175,8 +1157,23 @@ eo_menu:
     +opt 17, 3, expo_choose, txt_eo_choose
     +opt 18, 3, expo_book, txt_eo_book
     +optback 19, 3, hub_init, txt_back
-    +say 21, 3, DIM, txt_eo_note
+    lda #<expo_detail
+    sta selvec
+    lda #>expo_detail
+    sta selvec+1
     jmp menu_start
+
+; ---- row 21: what fills the booth, on the first entry ----
+expo_detail:
+    +ink LGREY
+    ldx #21
+    ldy #22
+    jsr clear_rows
+    lda menu_sel
+    bne exd_done
+    +say 21, 3, LGREY, txt_eo_note
+exd_done:
+    rts
 
 expo_book:
     lda ui_slot
@@ -1193,9 +1190,7 @@ eb_no:
 
 ; ---- toggle shelf items in and out of ui_pick ----
 expo_choose:
-    lda #<txt_t_expo
-    ldx #>txt_t_expo
-    jsr scr_begin
+    +screen PLACE_EXPO, txt_t_expo
     +say 2, 1, DIM, txt_eo_pick
     lda #LOC_SHELF
     jsr collect_items
@@ -1268,10 +1263,7 @@ et_full:
 ; the car: the coming flea markets and the stand
 ; ============================================================
 car_open:
-    lda #<txt_t_car
-    ldx #>txt_t_car
-    jsr scr_begin
-    +say 2, 1, LGREY, txt_car_next
+    +screen PLACE_GARAGE, txt_t_car
     lda #3
     sta ui_i
     ldx #0
@@ -1304,19 +1296,10 @@ co_next:
 co_stand:
     ldx #9
     jsr line_row
-    +say 10, 1, LGREY, txt_car_stand
-    lda g_stand
-    beq co_nostand
-    +sayc LGREEN, txt_car_booked
-    jmp co_marked
-co_nostand:
-    +sayc DIM, txt_car_notbooked
-co_marked:
-    +say 11, 1, LGREY, txt_car_marked
-    +ink WHITE
-    jsr stand_count
-    jsr print_a
-    +prc txt_car_of4
+    +at 10, 1
+    jsr print_stand
+    +at 11, 1
+    jsr hand_info_car
     +at 12, 1
     +ink LBLUE
     ldx g_lili
@@ -1329,9 +1312,6 @@ co_marked:
     +opt 15, 3, stand_book, txt_car_book
 co_back:
     +optback 16, 3, hub_init, txt_back
-    +say 19, 1, DIM, txt_car_note
-    +at 20, 1
-    +prc txt_car_note2
     jmp menu_start
 
 stand_book:
@@ -1345,9 +1325,7 @@ sb_no:
     jmp say_no
 
 stand_choose:
-    lda #<txt_t_car
-    ldx #>txt_t_car
-    jsr scr_begin
+    +screen PLACE_GARAGE, txt_t_car
     +say 2, 1, DIM, txt_car_pick
     lda #LOC_SHELF
     jsr collect_items
@@ -1392,9 +1370,7 @@ cal_open:
     sta ui_mode          ; months ahead of today's
     ; fall through
 cal_screen:
-    lda #<txt_t_cal
-    ldx #>txt_t_cal
-    jsr scr_begin
+    +screen PLACE_GARAGE, txt_t_cal
     jsr month_of_day
     clc
     adc ui_mode
@@ -1404,10 +1380,10 @@ cal_screen:
 cs2_m:
     sta ui_month
     sta ui_slot
-    +at 0, 28
-    +ink WHITE
+    jsr title_more
     ldx ui_slot
     +prtab tx_monthname_lo, tx_monthname_hi
+    jsr title_close
     +say 2, 1, DIM, txt_cal_head
     ; the first day's weekday
     ldx ui_slot
@@ -1503,7 +1479,6 @@ cs2_list:
     jsr print_hist
     +say 18, 1, LGREY, txt_consent
     jsr print_consent
-    +say 19, 1, DIM, txt_cal_key
     jsr menu_reset
     +ink LGREY
     +opt 21, 3, next_event, txt_cal_next

@@ -30,7 +30,7 @@ contract below.
 | `core/math.asm`, `core/sim.asm`, `sim2.asm`, `sim3.asm` | the rules, the bot and the self-test |
 | `core/text.asm` | printing: `+say`, `+sayc`, `+prc`, `+prtab` take their arguments after the `jsr` |
 | `core/texts.asm` | the intro's variables |
-| `core/ui.asm`, `hub.asm`, `help.asm`, `screens.asm`, `shop.asm`, `title.asm`, `story.asm` | menus and screens |
+| `core/ui.asm`, `hub.asm`, `info.asm`, `help.asm`, `screens.asm`, `shop.asm`, `title.asm`, `story.asm` | menus and screens |
 | `core/pic_stream.asm`, `pic_colours.asm`, `pic_vars.asm`, `pic_table.asm` | the machine-independent parts of the picture code |
 | `core/songs.asm` | the two songs, in acmelib's tracker format |
 | `core/selftest.asm` | the self-test build's screen (`-DAUTOPLAY=1`) |
@@ -68,7 +68,6 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 |---|---|
 | `BORDER` | the border colour's register |
 | `SEED_TIMER`, `SEED_RASTER` | two registers that never stand still: a new year's seed |
-| `PHONE_PIC_ROW`, `PHONE_MENU_ROW` | the phone screen's picture and its menu |
 | `KEY_BACK`, `KEY_RETURN` | the PETSCII of "back" and return |
 | `INS_BASS`, `INS_LEAD`, `INS_BELL` | the songs' instruments |
 
@@ -76,8 +75,8 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 
 | Macro | What |
 |---|---|
-| `hub_draw` | draws the garage's picture and keeps a copy of its colours |
-| `hub_shown` | the status bar is drawn too, A = 0: show the picture |
+| `hub_draw` | draws the garage's picture from row `HUB_ROW` on and keeps a copy of its colours |
+| `hub_shown` | the bars and the panel are drawn too: show the picture |
 | `hub_light_tables`, `hub_light_row`, `hub_light_get`, `hub_lighter` | the flashing point: tables; `ptr1` / `ptr3` to a row's colours on the screen / as drawn; A = the byte at `(ptr3),y` (Y kept); a lighter colour byte |
 | `text_mode_done` | the end of `text_mode`: wait until the whole screen shows text |
 

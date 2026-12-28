@@ -30,9 +30,7 @@ title_init:
     lda #0
     sta in_year
     jsr music_play       ; the title song (it rolls on if it plays)
-    lda #<txt_t_none
-    ldx #>txt_t_none
-    jsr scr_begin
+    +screen PLACE_GARAGE, txt_t_none
     +ink BLACK
     ldx #1
     ldy #2
@@ -159,6 +157,7 @@ title_new:
     eor ui_flash
     sta seed+1
     jsr new_year
+    jsr cash_seen
     jsr music_stop
     lda #1
     sta in_year
@@ -174,9 +173,7 @@ title_new:
     +sfx SFX_OK
     ; fall through
 year_card:
-    lda #<txt_t_year
-    ldx #>txt_t_year
-    jsr scr_begin
+    +screen PLACE_GARAGE, txt_t_year
     +say 3, 2, WHITE, txt_yc1
     +say 4, 2, LGREY, txt_yc2
     +say 6, 2, YELLOW, txt_yc3
@@ -216,9 +213,7 @@ end_screen:
     jsr music_play       ; new year's eve
     lda #0
     sta in_year
-    lda #<txt_t_end
-    ldx #>txt_t_end
-    jsr scr_begin
+    +screen PLACE_GARAGE, txt_t_end
     lda #1
     sta g_over
     jsr score
@@ -527,9 +522,7 @@ ri_name3:
     rts
 
 records_open:
-    lda #<txt_t_records
-    ldx #>txt_t_records
-    jsr scr_begin
+    +screen PLACE_GARAGE, txt_t_records
     lda ui_len
     pha
     lda #0
