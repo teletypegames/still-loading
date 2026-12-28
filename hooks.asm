@@ -17,54 +17,45 @@ RASTER_LINE = VIC_RASTER
     lda (ptr1),y
 }
 
-; ---- tables of the flashing point's code ----
+; ---- tables of the garage's light ----
 !macro hub_light_tables {
-; a lighter colour for each
-lighter:   !byte 11, 1, 10, 1, 14, 13, 14, 1, 10, 8, 7, 12, 15, 1, 3, 1
+; each colour in the dark: a grey, the wall's black
+dimmed:    !byte 0, 15, 12, 12, 11, 12, 11, 15, 12, 11, 12, 0, 11, 15, 12, 12
 }
 
-; ---- the garage's picture into HUB_ROWS rows from HUB_ROW on (pic_row and pic_h are set), and a copy of its colours for the flashing point ----
+; ---- the garage's picture into HUB_ROWS rows from HUB_ROW on (pic_row and pic_h are set), still black: its colours
+; go to HUBSCR and HUBCOL ----
 !macro hub_draw {
     lda #<hub
     ldx #>hub
     jsr pic_cells
-    jsr hub_year         ; before it shows
-    jsr pic_paint
-    ldx #0               ; the picture's screen colours, for the flashing point
-.copy:
-    !for p, 0, 2 {
-    lda SCREEN + HUB_ROW * 40 + p * 200,x
-    sta HUBSCR + p * 200,x
-    }
-    inx
-    cpx #200
-    bne .copy
+    jsr hub_year
+    jsr pic_band
+    lda #>HUBSCR
+    jsr pd_colours
+    lda #>HUBCOL
+    jsr pd_colours
 }
 
-; ---- row X of the picture: ptr1 the colour bytes on the screen, ptr3 the ones as drawn ----
+; ---- row X of the picture: the cells' colours on the screen, ptr3 and ptr4 as drawn (Y kept) ----
 !macro hub_light_row {
     lda mul40lo+HUB_ROW,x
     sta ptr1
     sta ptr2
+    sta ptr3
+    sta ptr4
     lda mul40hi+HUB_ROW,x
     clc
     adc #>SCREEN
     sta ptr1+1
+    adc #COLOFF
+    sta ptr2+1
     lda mul40hi+HUB_ROW,x
     clc
-    adc #>COLRAM
-    sta ptr2+1
-    lda mul40lo,x
-    sta ptr3
-    lda mul40hi,x        ; ptr3: the picture's screen colours of the row
-    sta ptr3+1
-    lda ptr3
-    clc
-    adc #<HUBSCR
-    sta ptr3
-    lda ptr3+1
     adc #>HUBSCR
     sta ptr3+1
+    adc #(>HUBCOL) - (>HUBSCR)
+    sta ptr4+1
 }
 
 ; ---- A = a colour byte as drawn (it lies in the RAM under the KERNAL) ----
@@ -78,25 +69,49 @@ lighter:   !byte 11, 1, 10, 1, 14, 13, 14, 1, 10, 8, 7, 12, 15, 1, 3, 1
     cli
 }
 
-; ---- A = a colour byte as drawn -> A = the same, lighter (uses tmp4) ----
-!macro hub_lighter {
+; ---- the light is on the point ui_hot ----
+!macro hub_light_ink {
+}
+
+; ---- the cell in column Y in the light (tmp3 not 0) or in the dark (Y kept) ----
+!macro hub_light_cell {
+    sei
+    ldx #BANK_IO             ; the KERNAL out, the I/O in
+    stx CPU_PORT
+    lda (ptr4),y
+    sta tmp4
+    lda (ptr3),y
+    ldx #BANK_KERNAL
+    stx CPU_PORT
+    cli
+    ldx tmp3
+    bne .put
     pha
     and #15
     tax
-    lda lighter,x
-    sta tmp4
+    lda dimmed,x
+    sta tmp5
     pla
     lsr
     lsr
     lsr
     lsr
     tax
-    lda lighter,x
+    lda dimmed,x
     asl
     asl
     asl
     asl
-    ora tmp4
+    ora tmp5
+    ldx tmp4
+    pha
+    lda dimmed,x
+    sta tmp4
+    pla
+.put:
+    sta (ptr1),y
+    lda tmp4
+    sta (ptr2),y
 }
 
 ; ---- the end of text_mode: wait until the whole screen shows text ----

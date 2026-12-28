@@ -27,11 +27,12 @@ At a stall, left / right sets your offer and FIRE says it.
 
 The top bar shows where you are, your cash (it flashes when it changes) and the date; the bottom bar
 the space on your shelves, your reputation and your grails. Under the garage a panel tells what is known
-about the spot you stand on. Not sure what to do? The spots with something to do flash. Grandpa Karl
-calls with a word of advice the first time it fits. A stall's ask and a BidBox listing are marked a
-good buy, fair or too dear against your estimate. Each year has five small goals (a sale on BidBox,
-a bench job, a flea market stand, an expo, a deal with a collector): the first time, each one is
-worth a point of reputation.
+about the spot you stand on. The spot you stand on is in full colour, the rest of the garage is dark and
+grey. Not sure what to do? Where there is something to do, a light is on: the PC's screen, the lamp on the
+workbench, the car's headlight, the sun of the poster, the red days of the calendar. Grandpa Karl calls with
+a word of advice the first time it fits. A stall's ask and a BidBox listing are marked a good buy, fair or
+too dear against your estimate. Each year has five small goals (a sale on BidBox, a bench job, a flea market
+stand, an expo, a deal with a collector): the first time, each one is worth a point of reputation.
 
 The game asks for the language first: English or Hungarian (`magyar`). A new year asks which one: 1987, 1994, 2027 or
 2038, each with its own machines, prices, news and grails. Each language and year is a file on the disk, loaded when it
