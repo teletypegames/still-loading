@@ -676,14 +676,14 @@ solder_draw:
     lda solder_pad,x
     sta pcol
     +ink YELLOW
-    lda #$51             ; a ball: the pad
+    lda #BALL_MARK       ; the pad
     jsr print_ch
     lda #SOLDER_ROW
     sta prow
     lda ui_mg+1
     sta pcol
     +ink LRED
-    lda #$5e             ; the iron
+    lda #IRON_MARK
     jsr print_ch
     +say 15, 3, LGREY, txt_so_joint
     lda ui_mg
@@ -1527,4 +1527,4 @@ cmk_next:
 cmk_done:
     rts
 ;              none month market expo auc sale bench trade news family work grail end
-ev_letter: !scr " ", " ", "m", "e", "a", "s", "w", " ", " ", "f", "j", " ", "x"
+ev_letter: !scr " ", " ", "M", "E", "A", "S", "W", " ", " ", "F", "J", " ", "X"

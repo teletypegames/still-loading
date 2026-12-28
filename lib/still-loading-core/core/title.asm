@@ -20,7 +20,7 @@ TTG_INTRO_WASH     = introwash
 introwash:
     !byte BLUE, BLUE, LBLUE, LBLUE, CYAN, WHITE, WHITE, CYAN
     !byte LBLUE, BLUE, BLUE, BLUE, BLUE, BLUE, BLUE, BLUE
-txt_ttgname:  !scr "teletype games"
+txt_ttgname:  !scr "Teletype Games"
 txt_presents: !scr "presents"
 
 ; ============================================================
@@ -467,6 +467,7 @@ nd_loop:
 nd_ink:
     sta pcolor
     lda ui_name,x
+    ora #FIRST_CAPITAL - 1  ; a name is kept as 1-26
     jsr print_ch
     inc ui_i
     lda ui_i
@@ -712,18 +713,21 @@ ro_entry:
     adc rec_x
     tay
     lda rec_name,y
+    ora #FIRST_CAPITAL - 1
     jsr print_ch
     lda rec_x
     asl
     adc rec_x
     tay
     lda rec_name+1,y
+    ora #FIRST_CAPITAL - 1
     jsr print_ch
     lda rec_x
     asl
     adc rec_x
     tay
     lda rec_name+2,y
+    ora #FIRST_CAPITAL - 1
     jsr print_ch
     lda #14
     sta pcol

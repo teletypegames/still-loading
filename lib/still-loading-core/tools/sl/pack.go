@@ -9,15 +9,20 @@ import (
 // FirstToken on is an entry of the pair table: two bytes, each of them a code or a token again.
 // Zero ends a text. print_zt in core/text.asm reads them.
 const (
-	FirstToken = 0x4a
+	FirstToken = FirstAccent + 18
 	Newline    = 0xff
 	MaxTokens  = Newline - FirstToken
 )
 
-// accents are the Hungarian letters of the game's character set (gfx/accents.asm), from FirstAccent on.
+// The game's character set is the ROM's lower and upper case one: a-z from 1, A-Z from FirstCapital on.
+// accents are its Hungarian letters (gfx/accents.asm), from FirstAccent on; the two marks after them are
+// for the 6502 code only, so their codes may be tokens in a packed text.
 const (
-	FirstAccent = 0x41
-	accents     = "áéíóöőúüű"
+	FirstCapital = 0x41
+	FirstAccent  = 0x5b
+	accents      = "áéíóöőúüűÁÉÍÓÖŐÚÜŰ"
+	BallMark     = FirstAccent + 18
+	IronMark     = BallMark + 1
 )
 
 // screenCodes turns a text into screen codes.
@@ -32,6 +37,8 @@ func screenCodes(text string) ([]byte, error) {
 			codes = append(codes, Newline)
 		case char >= 'a' && char <= 'z':
 			codes = append(codes, byte(char-'a'+1))
+		case char >= 'A' && char <= 'Z':
+			codes = append(codes, byte(char-'A'+FirstCapital))
 		case char == '[':
 			codes = append(codes, 0x1b)
 		case char == ']':
