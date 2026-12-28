@@ -40,8 +40,12 @@ hand_go_hi: !byte >hand_expo, >cal_open, >hand_down, >call_item, >sell_item, >ha
 hub_init:
     lda g_goals          ; a small goal reached: its screen first
     cmp ui_goalsseen
-    beq hi_karl
+    beq hi_grail
     jmp goal_screen
+hi_grail:
+    jsr grail_new        ; a grail, the same way
+    bcc hi_karl
+    jmp grail_screen
 hi_karl:
     jsr hint_scan
     jsr karl_pick

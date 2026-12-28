@@ -45,10 +45,12 @@ title_init:
     +opt 17, TI_LEFT, title_new, txt_ti_new
     +opt 18, TI_LEFT, title_load, txt_ti_load
     +opt 19, TI_LEFT, title_save, txt_ti_save
+    +opt 20, TI_LEFT, showcase_open, txt_ti_showcase
     jmp ti_right
 ti_closed:
     +opt 16, TI_LEFT, title_new, txt_ti_new
     +opt 17, TI_LEFT, title_load, txt_ti_load
+    +opt 18, TI_LEFT, showcase_open, txt_ti_showcase
 ti_right:
     +opt 16, TI_RIGHT, title_longer, txt_ti_length
     +opt 17, TI_RIGHT, records_open, txt_ti_records
