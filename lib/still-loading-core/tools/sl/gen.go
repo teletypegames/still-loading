@@ -209,8 +209,8 @@ func generate(root string) error {
 		return err
 	}
 	for name, content := range files {
-		if err := os.WriteFile(filepath.Join(root, "gen", name), []byte(content), 0o644); err != nil {
-			return err
+		if problem := os.WriteFile(filepath.Join(root, "gen", name), []byte(content), 0o644); problem != nil {
+			return problem
 		}
 	}
 	return writeSelftest(root)

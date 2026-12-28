@@ -306,6 +306,7 @@ lgl_bad:
 ; a saved year: the SAVE_PAGES pages of STATE
 ; ============================================================
 SAVE_PAGES = 5
+SAVE_PICKS = 6           ; the items chosen for a stand or the expo (ui_pick)
 SAVE_ID    = $5301       ; "s" and the format's version: a new one when the year's state changes
 
 ; ---- carry set when the year could not be written ----
@@ -316,7 +317,7 @@ year_save:
     sta sv_rng+1
     lda karl_seen
     sta sv_karl
-    ldx #5
+    ldx #SAVE_PICKS - 1
 ysv_pick:
     lda ui_pick,x
     sta sv_pick,x
@@ -403,7 +404,7 @@ yld_copy:
     lda sv_karl          ; what Karl has said in either
     ora karl_seen
     sta karl_seen
-    ldx #5
+    ldx #SAVE_PICKS - 1
 yld_pick:
     lda sv_pick,x
     sta ui_pick,x
