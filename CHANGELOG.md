@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.1 — 2026-12-28
+
+A new car in the garage.
+
+- The car is a blue three-door hatchback now
+- Its headlight stays inside the bodywork when it is off
+
 ## 1.6.0 — 2026-12-28
 
 The garage says what is selected and what waits for you, without mixing the two.
