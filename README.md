@@ -11,7 +11,8 @@ a version tag releases it.
 You collect old computers in 2027 and run a small retro business to pay for it. There are no
 turns and no clock: the calendar jumps from one event to the next (a flea market, an auction
 closing, a birthday). In the garage you choose what to look at with the joystick (port 2) or
-the cursor keys, and FIRE / RETURN opens it; `N` jumps to the next event, `<-` goes back.
+the cursor keys, and FIRE / RETURN opens it; `[next event]` at the bottom
+(or `N`) jumps to the next event. Hold FIRE to go back (or press `<-`).
 
 - **PC (BidBox)**: bid on auctions, or list your items for a week with a reserve.
 - **Car**: the next flea markets; book a stand, and haggle at the stalls.
@@ -19,6 +20,10 @@ the cursor keys, and FIRE / RETURN opens it; `N` jumps to the next event, `<-` g
 - **Phone**: collectors call with trades; call around about an item.
 - **Poster**: book a booth at the retro expo and put six items on the table.
 - **Calendar, shelf**: what comes, what you have, the year's five grails.
+
+Take a machine off the shelf and carry it: with it in your hand the PC sells it, the bench fixes it,
+the phone asks around for a buyer, the car puts it on your stand and the poster on the expo's table.
+At a stall, left / right sets your offer and FIRE says it.
 
 Not sure what to do? The line under the garage gives a tip, and the spots with something to
 do flash. Grandpa Karl calls with a word of advice the first time it fits. A stall's ask and

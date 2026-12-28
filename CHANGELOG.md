@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+Easier controls: fewer menus, more garage.
+
+- Take a machine off the shelf and carry it to the PC, the bench, the phone, the car or the poster
+- Hold FIRE to go back from any screen
+- "Next event" is a spot of the garage: FIRE again and again steps through the calendar
+- Haggling is one slider, and the seller answers on the same screen
+- Lists and stalls open where you left them
+- A mystery box with only cables says so
+
 ## 1.3.0 — 2026-12-28
 
 New pictures: all ten drawings are redone.
