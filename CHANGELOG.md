@@ -1,11 +1,14 @@
 # Changelog
 
+## 1.6.2 — 2026-12-28
+
+The game is the same as 1.6.1; only the notes of that version are corrected.
+
 ## 1.6.1 — 2026-12-28
 
 A new car in the garage.
 
 - The car is a blue three-door hatchback now
-- Its headlight stays inside the bodywork when it is off
 
 ## 1.6.0 — 2026-12-28
 
