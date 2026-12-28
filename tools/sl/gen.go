@@ -34,15 +34,15 @@ func (a *asm) f(format string, args ...any) {
 }
 
 // text keeps a text for the packed texts at the end of the file (packed).
-func (a *asm) text(label, s string, max int) {
-	for _, row := range strings.Split(s, "\n") {
+func (a *asm) text(label, words string, max int) {
+	for _, row := range strings.Split(words, "\n") {
 		if len(row) > max {
 			a.errs = append(a.errs, fmt.Sprintf("%s: %q is %d long, at most %d", label, row, len(row), max))
 		}
 	}
-	codes, err := screenCodes(s)
-	if err != nil {
-		a.errs = append(a.errs, fmt.Sprintf("%s: %v", label, err))
+	codes, problem := screenCodes(words)
+	if problem != nil {
+		a.errs = append(a.errs, fmt.Sprintf("%s: %v", label, problem))
 	}
 	a.labels = append(a.labels, label)
 	a.texts = append(a.texts, codes)
@@ -50,8 +50,8 @@ func (a *asm) text(label, s string, max int) {
 
 // lines keeps rows that follow each other under one label; $ff ends them.
 func (a *asm) lines(label string, rows []string) {
-	for i, row := range rows {
-		if i > 0 {
+	for index, row := range rows {
+		if index > 0 {
 			label = ""
 		}
 		a.text(label, row, MaxRow)
@@ -65,21 +65,21 @@ func (a *asm) lines(label string, rows []string) {
 func (a *asm) packed() {
 	packed, table := packTexts(a.texts)
 	var first, second []int
-	for _, p := range table {
-		first = append(first, int(p[0]))
-		second = append(second, int(p[1]))
+	for _, entry := range table {
+		first = append(first, int(entry[0]))
+		second = append(second, int(entry[1]))
 	}
 	a.f("TEXT_TOKEN = $%02x", FirstToken)
 	a.bytes("text_first", first)
 	a.bytes("text_second", second)
 	written := map[string]string{}
-	for i, text := range packed {
-		label := a.labels[i]
-		if slices.Contains(a.lineEnds, i) {
+	for index, text := range packed {
+		label := a.labels[index]
+		if slices.Contains(a.lineEnds, index) {
 			a.f("    !byte $ff")
 			continue
 		}
-		if same, ok := written[string(text)]; ok && label != "" && !a.starts(i) {
+		if same, ok := written[string(text)]; ok && label != "" && !a.starts(index) {
 			a.f("%s = %s", label, same)
 			continue
 		}
@@ -95,9 +95,9 @@ func (a *asm) packed() {
 	}
 }
 
-// starts: text i is the first of the rows of lines.
-func (a *asm) starts(i int) bool {
-	return i+1 < len(a.labels) && a.labels[i+1] == ""
+// starts: text index is the first of the rows of lines.
+func (a *asm) starts(index int) bool {
+	return index+1 < len(a.labels) && a.labels[index+1] == ""
 }
 
 func (a *asm) bytes(label string, vals []int) {

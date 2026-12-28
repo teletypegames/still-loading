@@ -8,9 +8,9 @@ import (
 func TestPackTextsUnpacksToTheSameCodes(t *testing.T) {
 	var texts [][]byte
 	for _, words := range []string{"the bench", "the shelf", "", "aaaa", "[x] the \"best\"\nof the bench", "the bench: the end"} {
-		codes, err := screenCodes(words)
-		if err != nil {
-			t.Fatal(err)
+		codes, problem := screenCodes(words)
+		if problem != nil {
+			t.Fatal(problem)
 		}
 		texts = append(texts, codes)
 	}
@@ -18,16 +18,16 @@ func TestPackTextsUnpacksToTheSameCodes(t *testing.T) {
 	if len(table) == 0 {
 		t.Fatal("no pair was packed")
 	}
-	for i := range texts {
-		if got := unpackText(packed[i], table); !bytes.Equal(got, texts[i]) {
-			t.Errorf("text %d: got %v, want %v", i, got, texts[i])
+	for index := range texts {
+		if got := unpackText(packed[index], table); !bytes.Equal(got, texts[index]) {
+			t.Errorf("text %d: got %v, want %v", index, got, texts[index])
 		}
 	}
 }
 
 func TestScreenCodesRefusesWhatTheScreenCannotShow(t *testing.T) {
 	for _, words := range []string{"Alex", "ő", "a\\b"} {
-		if _, err := screenCodes(words); err == nil {
+		if _, problem := screenCodes(words); problem == nil {
 			t.Errorf("%q was taken", words)
 		}
 	}
