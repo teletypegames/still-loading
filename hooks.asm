@@ -4,7 +4,7 @@
 ; -----------------------------------------------------------
 
 BORDER = VIC_BORDER
-SEED_TIMER  = $dc04      ; CIA 1's timer A
+SEED_TIMER  = CIA1_TALO
 SEED_RASTER = VIC_RASTER
 PHONE_PIC_ROW  = 15
 PHONE_MENU_ROW = 12

@@ -27,6 +27,7 @@ SID_V1AD = $d405
 SID_V1SR = $d406
 CIA1_PA  = $dc00
 CIA1_PB  = $dc01
+CIA1_TALO = $dc04        ; timer A
 CIA2_PA  = $dd00
 
 JOY_UP    = $01
@@ -39,10 +40,7 @@ RAS_TOP  = 20            ; raster line of the top interrupt (in the border)
 
 ; ---- the machine's own zero page ----
 jmask   = $31
-keyprev = $34
-keynew  = $35
 d011v   = $3e
-irqa    = $6d
 musptr  = $fb            ; the tracker's pattern pointer
 
 !src "lib/still-loading-core/core/defs.asm"
