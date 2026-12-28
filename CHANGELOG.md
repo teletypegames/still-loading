@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 — 2026-12-28
 
 Four years to choose from, a showcase for the grails, and a family album.
 

@@ -2,13 +2,13 @@
   "name": "still-loading",
   "title": "Still Loading",
   "author": "Teletype Games",
-  "desc": "A retro-business sim for the Commodore 64: buy, restore, trade and show old computers to fund the hobby, chase a dream collection through 2027 - and don't miss your kid's school play.",
+  "desc": "A retro-business sim for the Commodore 64: buy, restore, trade and show old computers to fund the hobby, chase a dream collection through 1987, 1994, 2027 or 2038 - and don't miss your kid's school play.",
   "site": "https://git.teletypegames.org/games/still-loading",
   "repo": "https://git.teletypegames.org/games/still-loading",
   "license": "MIT",
   "category": "game",
   "directory_name": "STILLLOADING",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "tags": {
     "origin": "original",
     "content": "ai_generated"
