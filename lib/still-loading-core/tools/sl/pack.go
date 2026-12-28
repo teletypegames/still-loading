@@ -1,21 +1,33 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // Packed texts: a byte below FirstToken is a screen code (Newline starts the next row), a byte from
 // FirstToken on is an entry of the pair table: two bytes, each of them a code or a token again.
 // Zero ends a text. print_zt in core/text.asm reads them.
 const (
-	FirstToken = 0x40
+	FirstToken = 0x4a
 	Newline    = 0xff
 	MaxTokens  = Newline - FirstToken
+)
+
+// accents are the Hungarian letters of the game's character set (gfx/accents.asm), from FirstAccent on.
+const (
+	FirstAccent = 0x41
+	accents     = "áéíóöőúüű"
 )
 
 // screenCodes turns a text into screen codes.
 func screenCodes(text string) ([]byte, error) {
 	var codes []byte
 	for _, char := range text {
+		accent := slices.Index([]rune(accents), char)
 		switch {
+		case accent >= 0:
+			codes = append(codes, byte(FirstAccent+accent))
 		case char == '\n':
 			codes = append(codes, Newline)
 		case char >= 'a' && char <= 'z':

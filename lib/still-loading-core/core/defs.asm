@@ -216,8 +216,14 @@ ui_goalsseen = STATE + $1f  ; the goals the player has been told about
 g_trend     = STATE + $20   ; 8
 g_grails    = STATE + $28   ; 6: item type of each grail of the year
 g_seed0     = STATE + $2e   ; 2: the year's seed (records, self-test)
-it_res_lo   = STATE + $6c0  ; 40: an item's reserve on BidBox
-it_res_hi   = STATE + $6e8
+
+; what a saved year needs beside its state (disk.asm)
+sv_id       = STATE + $30   ; 2
+sv_sum      = STATE + $32   ; 2
+sv_rng      = STATE + $34   ; 2
+sv_karl     = STATE + $36
+sv_npick    = STATE + $37
+sv_pick     = STATE + $38   ; 6
 
 it_type     = STATE + $40   ; 40 each
 it_cond     = STATE + $68
@@ -290,6 +296,10 @@ st_min_hi   = STATE + $488
 st_rounds   = STATE + $494
 st_state    = STATE + $4a0
 
+it_res_lo   = STATE + $4b0  ; 40: an item's reserve on BidBox
+it_res_hi   = STATE + $4d8
+; ---- a saved year is all of the above: $500 bytes ----
+
 ; the screens' own
 ui_list     = STATE + $500  ; 48: the item indexes a list shows
 ui_count    = STATE + $530
@@ -318,6 +328,7 @@ ui_titleend = STATE + $555  ; the column after the title in row 1
 ui_cashseen = STATE + $556  ; 3: the cash the bar shows; a change flashes
 ui_cashink  = STATE + $559  ; the flash's colour
 ui_cashflash = STATE + $55a ; its frames left
+year_open   = STATE + $55b  ; 1: a year is in the garage (in_year is 0 while the main menu shows)
 ui_offer    = STATE + $551  ; the haggling slider's step
 firehold    = STATE + $552  ; frames the stick's fire is held; 0: up, or the hold is used up
 fire_now    = STATE + $553  ; 1: fire counts when pressed, not when released (the solder game)

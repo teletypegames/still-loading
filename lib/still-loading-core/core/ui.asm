@@ -99,11 +99,16 @@ scr_open:
     sta ui_place
     iny
     lda (inlptr),y
-    sta ptr4
+    sta txtlo
     iny
     lda (inlptr),y
-    sta ptr4+1
+    sta txthi
     jsr inline_skip
+    jsr text_of
+    lda txtlo
+    sta ptr4
+    lda txthi
+    sta ptr4+1
     lda #0
     sta scr_pic
     jsr text_mode
@@ -375,7 +380,7 @@ menu_opt:
     sta txthi
     inc menu_count
     jsr inline_skip
-    jmp print_zt
+    jmp print_place
 
 ; ---- "back" does what the entry added last does ----
 menu_back:
@@ -747,7 +752,7 @@ print_evt:
     sta txtlo
     lda evtext+1,y
     sta txthi
-    jsr print_zt
+    jsr print_place
     lda e_type
     cmp #EV_MARKET
     bne pev_expo

@@ -84,9 +84,10 @@ say_no:
     jsr clear_rows
     +at 22, 1
     pla
-    tax
+    sta txthi
     pla
-    jmp print_z
+    sta txtlo
+    jmp print_place
 
 ; ---- the condition of ui_item ----
 print_item_cond:
@@ -203,7 +204,7 @@ bo_menu:
     sta selvec+1
     jmp menu_start
 
-; ---- "19 jun" of day v ----
+; ---- "19 jun" of day v, or "jun 19" ----
 print_short_day:
     lda g_day
     pha
@@ -215,22 +216,17 @@ print_short_day:
     sta g_day+1
     jsr month_of_day
     sta ui_month
-    tax
-    lda g_day
-    sec
-    sbc month_start_lo,x
-    sta num
-    lda g_day+1
-    sbc month_start_hi,x
-    sta num+1
-    lda #0
-    sta num+2
-    inc num
-    jsr print_num
-    lda #$20
-    jsr print_ch
-    ldx ui_month
-    +prtab tx_mon1_lo, tx_mon1_hi
+    lda text_order
+    bne psd_month
+    jsr print_monthday
+    jsr print_blank
+    jsr print_month
+    jmp psd_done
+psd_month:
+    jsr print_month
+    jsr print_blank
+    jsr print_monthday
+psd_done:
     pla
     sta g_day+1
     pla
@@ -906,10 +902,9 @@ shl_item:
     sta pcol
     +ink LBLUE
     ldx it
-    ldy it_loc,x
-    lda loc_lo,y
-    ldx loc_hi,y
-    jsr print_z
+    lda it_loc,x
+    tax
+    +prtab tx_loc_lo, tx_loc_hi
 shl_val:
     lda #32
     sta pcol
@@ -920,8 +915,6 @@ shl_val:
     jmp print_v_r
 shl_done:
     rts
-loc_lo: !byte <txt_back, <txt_back, <txt_loc_bench, <txt_loc_listed, <txt_loc_expo
-loc_hi: !byte >txt_back, >txt_back, >txt_loc_bench, >txt_loc_listed, >txt_loc_expo
 
 shelf_pick:
     jsr list_item

@@ -161,7 +161,7 @@ hs_or:
 ; ---- the points with something to do, lit (A = 1) or as drawn (A = 0); not the selected one ----
 hub_attention:
     sta tmp5
-    ldx #NUM_HOT-1
+    ldx #HOT_NEXT
 ha_loop:
     cpx ui_hot
     beq ha_next
@@ -185,8 +185,6 @@ ha_next:
 NUM_KARL = 5
 ; the hint each call waits for (0: the first visit of the garage)
 karl_when:  !byte 0, HINT_WRECK, HINT_SELL, HINT_FAMILY, HINT_EXPO
-karl_lo:    !byte <txt_karl0, <txt_karl1, <txt_karl2, <txt_karl3, <txt_karl4
-karl_hi:    !byte >txt_karl0, >txt_karl1, >txt_karl2, >txt_karl3, >txt_karl4
 karl_seen:  !byte 0
 karl_day:   !word $ffff
 
@@ -234,14 +232,12 @@ karl_screen:
     +at 4, 3
     +ink LBLUE
     ldx ui_i
-    +prtab karl_lo, karl_hi
+    +prtab tx_karl_lo, tx_karl_hi
     jmp ok_menu
 
 ; ============================================================
 ; the small goals
 ; ============================================================
-goal_lo: !byte <txt_goal0, <txt_goal1, <txt_goal2, <txt_goal3, <txt_goal4
-goal_hi: !byte >txt_goal0, >txt_goal1, >txt_goal2, >txt_goal3, >txt_goal4
 
 ; ---- a goal reached since the player last saw the garage ----
 goal_screen:
@@ -278,7 +274,7 @@ gs_open:
     +sayc DIM, txt_gl_open
 gs_name:
     ldx ui_i
-    +prtab goal_lo, goal_hi
+    +prtab tx_goal_lo, tx_goal_hi
     inc ui_i
     lda ui_i
     cmp #NUM_GOALS
@@ -291,8 +287,6 @@ gs_new: !byte 0
 ; the price marks: an ask against the estimate
 ; ============================================================
 verdict_ink: !byte LGREEN, YELLOW, LRED
-verdict_lo:  !byte <txt_vd_good, <txt_vd_fair, <txt_vd_dear
-verdict_hi:  !byte >txt_vd_good, >txt_vd_fair, >txt_vd_dear
 vd_a: !word 0
 vd_b: !word 0
 
@@ -393,6 +387,6 @@ print_verdict:
     lda #$20
     jsr print_ch
     ldx sv_x
-    +prtab verdict_lo, verdict_hi
+    +prtab tx_verdict_lo, tx_verdict_hi
     rts
 sv_x: !byte 0

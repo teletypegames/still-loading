@@ -462,12 +462,6 @@ ny_clear:
     sta STATE+$400,x
     inx
     bne ny_clear
-    ldx #MAX_ITEMS-1
-ny_clres:
-    sta it_res_lo,x
-    sta it_res_hi,x
-    dex
-    bpl ny_clres
     lda ui_len
     sta g_len
     lda seed

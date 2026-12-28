@@ -4,9 +4,9 @@
 
 story_open:
     +screen PLACE_GARAGE, txt_t_story
-    lda #<story_text
+    lda story_text
     sta ptr2
-    lda #>story_text
+    lda story_text+1
     sta ptr2+1
     lda #3
     sta prow
@@ -43,9 +43,9 @@ so_menu:
 
 credits_open:
     +screen PLACE_GARAGE, txt_t_credits
-    lda #<credits_text
+    lda credits_text
     sta ptr2
-    lda #>credits_text
+    lda credits_text+1
     sta ptr2+1
     lda #3
     sta prow

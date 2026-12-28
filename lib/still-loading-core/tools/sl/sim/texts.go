@@ -48,9 +48,6 @@ var ScreenTexts = []Text{
 	{"txt_cant_job", "no: the bench is busy or no cash."},
 	{"txt_cant_ext", "no: $250, and alex has to agree."},
 	{"txt_cant_expo", "no: $80 and at least one item."},
-	{"txt_loc_bench", "bench"},
-	{"txt_loc_listed", "bidbox"},
-	{"txt_loc_expo", "expo"},
 
 	// the queue's events
 	{"txt_ev_none", ""},
@@ -95,23 +92,11 @@ var ScreenTexts = []Text{
 	{"txt_t_credits", "credits"},
 
 	// the hub
-	{"txt_hot0", "poster: the next retro expo"},
-	{"txt_hot1", "calendar: next event"},
-	{"txt_hot2", "shelf: your items, the grails"},
-	{"txt_hot3", "phone: trades"},
-	{"txt_hot4", "pc: bidbox auctions"},
-	{"txt_hot5", "workbench"},
-	{"txt_hot6", "car: flea markets"},
-	{"txt_hot7", "to the next event"},
 	{"txt_next", "[next]"},
+	{"txt_menu", "[menu]"},
+	{"txt_in_menu", "continue, save or load a year"},
 
 	// an item in the hand
-	{"txt_hand0", "poster: on the expo table"},
-	{"txt_hand2", "shelf: put it back"},
-	{"txt_hand3", "phone: ask who wants it"},
-	{"txt_hand4", "pc: sell it on bidbox"},
-	{"txt_hand5", "workbench: fix it"},
-	{"txt_hand6", "car: on the market stand"},
 	{"txt_hand", "in hand: "},
 	{"txt_status_grails", " grails "},
 
@@ -312,16 +297,31 @@ var ScreenTexts = []Text{
 	{"txt_cal_month", "next month"},
 
 	// the title
-	{"txt_logo", "s t i l l   l o a d i n g"},
 	{"txt_tagline", "a retro life in 2027"},
+	{"txt_ti_continue", "continue"},
 	{"txt_ti_new", "new year"},
+	{"txt_ti_load", "load a year"},
+	{"txt_ti_save", "save the year"},
+	{"txt_ti_length", "length: "},
 	{"txt_ti_records", "hall of records"},
 	{"txt_ti_story", "story"},
 	{"txt_ti_credits", "credits"},
-	{"txt_ti_length", "year length:"},
+	{"txt_ti_language", "language"},
 	{"txt_ti_copy", "(c) teletype games"},
 	{"txt_ti_loading", "loading...      "},
 	{"txt_ti_still", "still loading..."},
+
+	// saving and loading a year
+	{"txt_sv_wait", "one moment..."},
+	{"txt_sv_saved", "saved."},
+	{"txt_sv_failed", "not saved: disk full or protected?"},
+	{"txt_sv_none", "no saved year on this disk."},
+	{"txt_sv_damaged", "the saved year is damaged."},
+	{"txt_sv_nodisk", "the disk does not answer."},
+	{"txt_t_lose", "the open year"},
+	{"txt_lo_year", "a year is open in the garage."},
+	{"txt_lo_gone", "it is gone unless you have saved it."},
+	{"txt_lo_go", "go on"},
 
 	// a new year
 	{"txt_yc1", "a new year. a hobby that costs money."},
@@ -349,29 +349,22 @@ var ScreenTexts = []Text{
 	// help.asm: tips, grandpa Karl, the small goals, the price marks
 	{"txt_tip_goal", "goal: "},
 	{"txt_t_karl", "grandpa karl calls"},
-	{"txt_karl0", "\"kid! welcome to the hobby.\nthe joystick walks the garage, fire\nopens a spot, hold it to go back.\ntake a machine off the shelf and\ncarry it to the bench or the pc.\nbuy low, fix it, sell dear.\""},
-	{"txt_karl1", "\"that one on your shelf needs work.\ntake it to the bench: a clean tests\nit, a recap lifts the condition.\na fixed machine sells for more.\""},
-	{"txt_karl2", "\"now that's a nice machine! list it\non bidbox with a reserve, or book a\nstand at the next flea market. the\nhot category pays the most.\""},
-	{"txt_karl3", "\"alex and lili have plans this week.\nthe machines will wait, the kids\nwon't. miss too much, and alex says\nno to the big buys.\""},
-	{"txt_karl4", "\"the expo is coming! put up to six\nmachines on the table: a computer,\na drive and a monitor draw a crowd.\nit makes your name, too.\""},
 	{"txt_t_goals", "small goals"},
 	{"txt_gl_head", "a goal reached: reputation +1"},
 	{"txt_gl_new", "[*] "},
 	{"txt_gl_done", "[x] "},
 	{"txt_gl_open", "[ ] "},
 	{"txt_gl_note", "each one, the first time this year,\nis worth a point of reputation."},
-	{"txt_goal0", "sell an item on bidbox"},
-	{"txt_goal1", "finish a bench job"},
-	{"txt_goal2", "run a stand at a flea market"},
-	{"txt_goal3", "show at an expo"},
-	{"txt_goal4", "make a deal with a collector"},
-	{"txt_vd_good", "a good buy"},
-	{"txt_vd_fair", "fair"},
-	{"txt_vd_dear", "too dear"},
 }
 
 // ScreenTables are the words a screen picks by a number.
 var ScreenTables = []TextTable{
+	{"tx_loc", []string{"", "", "bench", "bidbox", "expo"}},
+	{"tx_hot", []string{"poster: the next retro expo", "calendar: next event", "shelf: your items, the grails", "phone: trades", "pc: bidbox auctions", "workbench", "car: flea markets", "to the next event", "the main menu"}},
+	{"tx_hand", []string{"poster: on the expo table", "calendar: next event", "shelf: put it back", "phone: ask who wants it", "pc: sell it on bidbox", "workbench: fix it", "car: on the market stand", "to the next event", "the main menu"}},
+	{"tx_karl", []string{"\"kid! welcome to the hobby.\nthe joystick walks the garage, fire\nopens a spot, hold it to go back.\ntake a machine off the shelf and\ncarry it to the bench or the pc.\nbuy low, fix it, sell dear.\"", "\"that one on your shelf needs work.\ntake it to the bench: a clean tests\nit, a recap lifts the condition.\na fixed machine sells for more.\"", "\"now that's a nice machine! list it\non bidbox with a reserve, or book a\nstand at the next flea market. the\nhot category pays the most.\"", "\"alex and lili have plans this week.\nthe machines will wait, the kids\nwon't. miss too much, and alex says\nno to the big buys.\"", "\"the expo is coming! put up to six\nmachines on the table: a computer,\na drive and a monitor draw a crowd.\nit makes your name, too.\""}},
+	{"tx_goal", []string{"sell an item on bidbox", "finish a bench job", "run a stand at a flea market", "show at an expo", "make a deal with a collector"}},
+	{"tx_verdict", []string{"a good buy", "fair", "too dear"}},
 	{"tx_place", []string{"garage", "bidbox", "workbench", "phone", "flea market", "retro expo", "home", "office"}},
 	{"tx_jobinfo", []string{"tells the condition, finds fakes", "better by 1 or 2, 1 in 10 goes bad", "better in summer, else a gamble", "better by 2", "3 hits: better by 2, 0 hits: worse", ""}},
 	{"tx_monthname", []string{"january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"}},
@@ -428,4 +421,15 @@ var CreditsLines = []string{
 	"",
 	"product names belong to their owners.",
 	"the people and the news are made up.",
+}
+
+// OwnTexts are in the program itself, unpacked: the words it needs before a language file is loaded.
+var OwnTexts = []Text{
+	{"txt_la_none", ""},
+	{"txt_la_logo", "s t i l l   l o a d i n g"},
+	{"txt_la_english", "english"},
+	{"txt_la_hungarian", "magyar"},
+	{"txt_la_loading", "loading..."},
+	{"txt_la_failed", "the disk cannot be read."},
+	{"txt_la_failed2", "a lemez nem olvasható."},
 }
