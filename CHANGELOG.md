@@ -12,6 +12,7 @@ Easier controls: fewer menus, more garage.
 - Haggling is one slider, and the seller answers on the same screen
 - Lists and stalls open where you left them
 - A mystery box with only cables says so
+- The calendar never steps back: a trade offer no longer comes with an earlier date than the last event
 
 ## 1.3.0 — 2026-12-28
 
