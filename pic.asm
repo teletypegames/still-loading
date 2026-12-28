@@ -73,6 +73,11 @@ rl_byte:
 ; ---- draw the packed picture at A/X (lo/hi): its top pic_h rows to the screen rows from pic_row
 ; on; the bitmap of the row above and of the row below is cleared ----
 pic_draw:
+    jsr pic_cells
+    jmp pic_paint
+
+; ---- its first half: the bitmap, its cells black ----
+pic_cells:
     sta pd_src
     stx pd_src+1
     lda pd_src           ; the dictionary at src+1, the stream after it
@@ -124,6 +129,7 @@ pd_noabove:
     tax
     jsr clear_bmrow
 pd_nobelow:
+    jsr pic_black
     ; -- pass 1: the cells' bitmap bytes --
     lda pic_row
     jsr bm_row_ptr
@@ -176,7 +182,11 @@ pd_cells_done:
     sec
     sbc pic_h
     jsr times40
-    jsr rl_skip
+    jmp rl_skip
+
+; ---- its second half: the band shows, the colours come ----
+pic_paint:
+    jsr pic_band         ; the bitmap shows, still black
     ; -- pass 2 and 3: the colour pairs to screen RAM, the third colours to colour RAM --
     lda #>SCREEN
     jsr pd_colours
@@ -242,13 +252,7 @@ band_set:
 ; ---- a picture in a band: A/X the picture, Y its first screen row, pic_h its rows ----
 pic_show:
     sty pic_row
-    jsr pic_draw
-    lda pic_row
-    clc
-    adc pic_h
-    tax
-    lda pic_row
-    jmp band_set
+    jmp pic_draw
 
 !ifndef AUTOPLAY {
 ; ---- the same, from a table entry: X the picture's number, Y the first screen row ----
@@ -271,5 +275,6 @@ pic_loaded:
     jmp pic_show
 }
 
+!src "lib/still-loading-core/core/pic_band.asm"
 !src "lib/still-loading-core/core/pic_vars.asm"
 !src "lib/still-loading-core/core/pic_table.asm"
