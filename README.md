@@ -74,7 +74,7 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 |---|---|
 | `hub_draw` | draws the garage's picture and keeps a copy of its colours |
 | `hub_shown` | the status bar is drawn too, A = 0: show the picture |
-| `hub_light_tables`, `hub_light_row`, `hub_lighter` | the flashing point: tables; `ptr1` / `ptr3` to a row's colours on the screen / as drawn; a lighter colour byte |
+| `hub_light_tables`, `hub_light_row`, `hub_light_get`, `hub_lighter` | the flashing point: tables; `ptr1` / `ptr3` to a row's colours on the screen / as drawn; A = the byte at `(ptr3),y` (Y kept); a lighter colour byte |
 | `text_mode_done` | the end of `text_mode`: wait until the whole screen shows text |
 
 **Routines:** `read_key` (sets `key`, and `joynew` for return and the cursor keys), `rec_load` / `rec_save` (the records

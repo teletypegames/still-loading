@@ -13,10 +13,10 @@ HOT_CAR      = 6
 NUM_HOT      = 7
 
 ; the points' cells on the picture (rows 0-14)
-hot_r0:    !byte 0, 0, 0, 6, 5, 7, 11
-hot_r1:    !byte 4, 4, 6, 10, 9, 10, 14
-hot_c0:    !byte 1, 15, 28, 1, 11, 25, 1
-hot_c1:    !byte 7, 23, 38, 5, 22, 39, 14
+hot_r0:    !byte 0, 0, 0, 6, 5, 6, 10
+hot_r1:    !byte 4, 4, 5, 9, 7, 8, 14
+hot_c0:    !byte 1, 15, 28, 1, 13, 25, 1
+hot_c1:    !byte 7, 23, 38, 5, 21, 39, 15
 ; the joystick between them
 hot_left:  !byte 2, 0, 1, 5, 3, 4, 6
 hot_right: !byte 1, 2, 0, 4, 5, 3, 6
@@ -177,7 +177,7 @@ hl2_row:
     ldx hl_pt
     ldy hot_c0,x
 hl2_col:
-    lda (ptr3),y         ; the picture's colour byte as drawn
+    +hub_light_get       ; the picture's colour byte as drawn
     ldx tmp3
     beq hl2_put
     +hub_lighter
