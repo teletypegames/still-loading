@@ -48,9 +48,11 @@ language_set:
     jsr music_stop
     ldx la_language
     jsr language_load
-    bcs lgs_failed
+    bcs language_said
     jmp title_init
-lgs_failed:
+language_failed:         ; from elsewhere: the words are gone
+    jsr language_open
+language_said:
     lda #0               ; no way back without the words
     sta backvec+1
     +sfx SFX_BAD

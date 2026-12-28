@@ -7,6 +7,8 @@ import (
 	"flag"
 	"fmt"
 	"os"
+
+	"stillloading/sl/sim"
 )
 
 func main() {
@@ -20,7 +22,9 @@ func main() {
 		fs := flag.NewFlagSet("report", flag.ExitOnError)
 		n := fs.Int("n", 1000, "years per length and strategy")
 		_ = fs.Parse(os.Args[2:])
-		report(*n)
+		for _, edition := range sim.Editions {
+			report(edition, *n)
+		}
 	case "gen":
 		fs := flag.NewFlagSet("gen", flag.ExitOnError)
 		root := fs.String("root", "../../core", "the folder gen/ is written into")
@@ -29,9 +33,10 @@ func main() {
 	case "play":
 		fs := flag.NewFlagSet("play", flag.ExitOnError)
 		seed := fs.Int("seed", 1977, "the year's seed")
+		year := fs.Int("year", 2027, "1987, 1994, 2027 or 2038")
 		length := fs.Int("len", 1, "0 short, 1 normal, 2 long")
 		_ = fs.Parse(os.Args[2:])
-		err = play(uint16(*seed), *length)
+		err = play(*year, uint16(*seed), *length)
 	default:
 		err = fmt.Errorf("unknown command %q", os.Args[1])
 	}

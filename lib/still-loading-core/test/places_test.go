@@ -85,19 +85,15 @@ func placements(t *testing.T, symbols map[string]uint16) []placement {
 	return found
 }
 
-// TestTextsFitWhereTheyArePrinted: no row of either language runs past the screen's last column.
+// TestTextsFitWhereTheyArePrinted: no row of any language file runs past the screen's last column.
 func TestTextsFitWhereTheyArePrinted(t *testing.T) {
-	hungarian, problem := sim.HungarianTexts()
-	if problem != nil {
-		t.Fatal(problem)
-	}
 	_, symbols := assemble(t)
 	places := placements(t, symbols)
 	const fewest = 200
 	if len(places) < fewest {
 		t.Fatalf("only %d texts found in the sources: the patterns do not match them any more", len(places))
 	}
-	for _, language := range []sim.Language{sim.EnglishTexts(), hungarian} {
+	for _, language := range languages(t) {
 		words := map[string][]string{}
 		for _, group := range language.Groups {
 			words[group.Label] = group.Words

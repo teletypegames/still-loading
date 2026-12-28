@@ -6,7 +6,7 @@ import "testing"
 func TestGoals(t *testing.T) {
 	all := 0
 	for seed := uint16(1); seed < 60; seed++ {
-		g := New(seed, 1)
+		g := New(Edition2027, seed, 1)
 		Play(g, Careful, nil)
 		all |= g.Goals
 		if g.Goals>>NumGoals != 0 {

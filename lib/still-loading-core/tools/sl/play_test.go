@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"strings"
 	"testing"
+
+	"stillloading/sl/sim"
 )
 
 // A scripted player that answers everything with a few fixed words reaches the year's end.
@@ -15,13 +17,14 @@ func TestPlayToTheEnd(t *testing.T) {
 		in.WriteString(words[i%len(words)] + "\n")
 	}
 	var out bytes.Buffer
-	for length := 0; length < 3; length++ {
+	for run := 0; run < 3*len(sim.Editions); run++ {
+		edition, length := sim.Editions[run/3], run%3
 		out.Reset()
-		if err := playIO(1977, length, strings.NewReader(in.String()), &out); err != nil {
+		if err := playIO(edition, 1977, length, strings.NewReader(in.String()), &out); err != nil {
 			t.Fatal(err)
 		}
 		if !strings.Contains(out.String(), "score") {
-			t.Fatalf("len %d: no year end in the output:\n%s", length, tail(out.String()))
+			t.Fatalf("%d, len %d: no year end in the output:\n%s", edition.Year, length, tail(out.String()))
 		}
 	}
 }

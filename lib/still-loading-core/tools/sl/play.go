@@ -12,8 +12,12 @@ import (
 )
 
 // play runs a year in the terminal: the garage's commands between events, the event screens' answers after NEXT.
-func play(seed uint16, length int) error {
-	return playIO(seed, length, os.Stdin, os.Stdout)
+func play(year int, seed uint16, length int) error {
+	edition, problem := editionOf(year)
+	if problem != nil {
+		return problem
+	}
+	return playIO(edition, seed, length, os.Stdin, os.Stdout)
 }
 
 type player struct {
@@ -23,11 +27,21 @@ type player struct {
 	seen int // the small goals already told
 }
 
-func playIO(seed uint16, length int, in io.Reader, out io.Writer) error {
+// editionOf is the edition of a year.
+func editionOf(year int) (*sim.Edition, error) {
+	for _, edition := range sim.Editions {
+		if edition.Year == year {
+			return edition, nil
+		}
+	}
+	return nil, fmt.Errorf("no such year: %d", year)
+}
+
+func playIO(edition *sim.Edition, seed uint16, length int, in io.Reader, out io.Writer) error {
 	if length < 0 || length > 2 {
 		return fmt.Errorf("len must be 0, 1 or 2")
 	}
-	p := &player{g: sim.New(seed, length), in: bufio.NewScanner(in), out: out}
+	p := &player{g: sim.New(edition, seed, length), in: bufio.NewScanner(in), out: out}
 	p.say("STILL LOADING - a %s year, seed %d. type help in the garage.", sim.Lengths[length].Name, seed)
 	p.grails()
 	for !p.g.Over {
@@ -68,16 +82,16 @@ func num(w []string, i int) int {
 
 func in(i, n int) bool { return i >= 0 && i < n }
 
-func date(d int) string {
+func (p *player) date(d int) string {
 	m := 0
 	for m < 11 && sim.MonthStart[m+1] <= d {
 		m++
 	}
-	return fmt.Sprintf("%s %d %s", sim.DayNames[sim.Weekday(d)], d-sim.MonthStart[m]+1, sim.MonthNames[m])
+	return fmt.Sprintf("%s %d %s", sim.DayNames[p.g.Edition.Weekday(d)], d-sim.MonthStart[m]+1, sim.MonthNames[m])
 }
 
-func itemName(t, cond, flags int) string {
-	s := sim.Items[t].Name
+func (p *player) itemName(t, cond, flags int) string {
+	s := p.g.Edition.Items[t].Name
 	if flags&sim.FUnknown != 0 {
 		s += " (untested)"
 	} else {
@@ -94,14 +108,14 @@ func itemName(t, cond, flags int) string {
 
 func (p *player) status() {
 	g := p.g
-	p.say("-- %s 2027  cash $%d  space %d/%d  rep %d  grails %d/%d  bench %v  stand %v",
-		date(g.Day), g.Cash, g.SpaceUsed(), g.Cap, g.Rep, g.GrailsOwned(), len(g.Grails), g.BenchBusy, g.Stand)
+	p.say("-- %s %d  cash $%d  space %d/%d  rep %d  grails %d/%d  bench %v  stand %v",
+		p.date(g.Day), g.Edition.Year, g.Cash, g.SpaceUsed(), g.Cap, g.Rep, g.GrailsOwned(), len(g.Grails), g.BenchBusy, g.Stand)
 }
 
 func (p *player) grails() {
-	p.say("the grails of 2027:")
+	p.say("the grails of %d:", p.g.Edition.Year)
 	for _, t := range p.g.Grails {
-		p.say("  %s", sim.Items[t].Name)
+		p.say("  %s", p.g.Edition.Items[t].Name)
 	}
 }
 
@@ -146,7 +160,7 @@ func (p *player) garage() bool {
 				if i == 8 {
 					break
 				}
-				p.say("  %-14s %s", date(e.Day), evName(e))
+				p.say("  %-14s %s", p.date(e.Day), p.evName(e))
 			}
 			continue
 		case "shelf":
@@ -156,7 +170,7 @@ func (p *player) garage() bool {
 					if it.Flags&sim.FStand != 0 {
 						where += "+stand"
 					}
-					p.say("  %2d %-32s %-12s est $%d", i, itemName(it.Type, it.Cond, it.Flags), where,
+					p.say("  %2d %-32s %-12s est $%d", i, p.itemName(it.Type, it.Cond, it.Flags), where,
 						g.Estimate(it.Type, it.Cond, it.Flags))
 				}
 			}
@@ -164,8 +178,8 @@ func (p *player) garage() bool {
 		case "bb":
 			for i, l := range g.List {
 				if l.Active {
-					p.say("  %d %-32s bid $%d ends %s  (%s)  my max $%d", i, itemName(l.Type, l.Cond, l.Flags),
-						l.Start, date(l.End), sim.BidderNames[l.Bot], l.MyBid)
+					p.say("  %d %-32s bid $%d ends %s  (%s)  my max $%d", i, p.itemName(l.Type, l.Cond, l.Flags),
+						l.Start, p.date(l.End), sim.BidderNames[l.Bot], l.MyBid)
 				}
 			}
 			continue
@@ -213,7 +227,7 @@ func (p *player) garage() bool {
 			continue
 		case "trends":
 			for c, t := range g.Trend {
-				p.say("  %-9s %d%%", sim.CatNames[c], t)
+				p.say("  %-9s %d%%", p.g.Edition.CatNames[c], t)
 			}
 			continue
 		default:
@@ -229,14 +243,14 @@ func (p *player) garage() bool {
 	}
 }
 
-func evName(e sim.Event) string {
+func (p *player) evName(e sim.Event) string {
 	switch e.Type {
 	case sim.EvMonth:
 		return "month end"
 	case sim.EvMarket:
 		return "flea market"
 	case sim.EvExpo:
-		return sim.ExpoNames[e.A]
+		return p.g.Edition.ExpoNames[e.A]
 	case sim.EvAucEnd, sim.EvGrailAuc:
 		return "auction ends"
 	case sim.EvSaleEnd:
@@ -244,9 +258,9 @@ func evName(e sim.Event) string {
 	case sim.EvBench:
 		return "bench job ready"
 	case sim.EvFamily:
-		return sim.Family[e.A].Title
+		return p.g.Edition.Family[e.A].Title
 	case sim.EvWork:
-		return sim.Work[e.A].Title
+		return p.g.Edition.Work[e.A].Title
 	case sim.EvEnd:
 		return "new year's eve"
 	}
@@ -274,7 +288,7 @@ func (p *player) choice(prompt string, opts ...string) string {
 func (p *player) answer(pd *sim.Pending) *sim.Pending {
 	g := p.g
 	p.say("")
-	p.say("== %s ==", date(g.Day))
+	p.say("== %s ==", p.date(g.Day))
 	switch pd.Kind {
 	case sim.PkMonth:
 		p.say("month end. in $%d, out $%d, cash $%d.", g.MonthIn, g.MonthOut, g.Cash)
@@ -288,7 +302,7 @@ func (p *player) answer(pd *sim.Pending) *sim.Pending {
 			}
 		}
 	case sim.PkNews:
-		n := sim.NewsList[pd.Ev.A]
+		n := p.g.Edition.News[pd.Ev.A]
 		p.say(">>> RETRO WIRE <<<")
 		for _, l := range n.Lines {
 			if l != "" {
@@ -297,9 +311,9 @@ func (p *player) answer(pd *sim.Pending) *sim.Pending {
 		}
 	case sim.PkRumour:
 		l := g.List[pd.Item]
-		p.say("rumour: a grail just went up on BidBox: %s, slot %d, starts at $%d, ends %s.", sim.Items[l.Type].Name, pd.Item, l.Start, date(l.End))
+		p.say("rumour: a grail just went up on BidBox: %s, slot %d, starts at $%d, ends %s.", p.g.Edition.Items[l.Type].Name, pd.Item, l.Start, p.date(l.End))
 	case sim.PkClash:
-		p.say("two things on the same day:  [a] %s   [b] %s", evName(pd.Ev), evName(pd.Ev2))
+		p.say("two things on the same day:  [a] %s   [b] %s", p.evName(pd.Ev), p.evName(pd.Ev2))
 		opts := []string{"a", "b"}
 		if pd.Compromise {
 			p.say("  [c] the market at dawn, then the family")
@@ -310,12 +324,12 @@ func (p *player) answer(pd *sim.Pending) *sim.Pending {
 	case sim.PkMarket:
 		p.market(pd)
 	case sim.PkExpo:
-		p.say("%s: tickets and tips $%d.", sim.ExpoNames[pd.Ev.A], pd.Tickets)
+		p.say("%s: tickets and tips $%d.", p.g.Edition.ExpoNames[pd.Ev.A], pd.Tickets)
 	case sim.PkAucWon:
-		p.say("you won %s for $%d (+5%% fee).", sim.Items[g.Items[pd.Item].Type].Name, pd.Price)
+		p.say("you won %s for $%d (+5%% fee).", p.g.Edition.Items[g.Items[pd.Item].Type].Name, pd.Price)
 	case sim.PkAucLast:
 		l := g.List[pd.Ev.A]
-		p.say("last minute: %s, current $%d by %s.", sim.Items[l.Type].Name, pd.Price, sim.BidderNames[l.Bot])
+		p.say("last minute: %s, current $%d by %s.", p.g.Edition.Items[l.Type].Name, pd.Price, sim.BidderNames[l.Bot])
 		switch p.choice(fmt.Sprintf("raise +%d, +%d, or let go?", sim.RaiseSteps[0], sim.RaiseSteps[1]), "0", "1", "no") {
 		case "0":
 			return g.Raise(pd, 0)
@@ -336,14 +350,14 @@ func (p *player) answer(pd *sim.Pending) *sim.Pending {
 		}
 	case sim.PkBench:
 		it := g.Items[pd.Item]
-		p.say("bench: %s, now worth about $%d.", itemName(it.Type, it.Cond, it.Flags), g.Value(it))
+		p.say("bench: %s, now worth about $%d.", p.itemName(it.Type, it.Cond, it.Flags), g.Value(it))
 	case sim.PkTrade:
 		return p.trade(pd)
 	case sim.PkFamily:
-		f := sim.Family[pd.Ev.A]
+		f := p.g.Edition.Family[pd.Ev.A]
 		p.say("%s: %s", f.Title, f.Line)
 	case sim.PkFamilyReq:
-		f := sim.Family[pd.Ev.A]
+		f := p.g.Edition.Family[pd.Ev.A]
 		p.say("%s: %s (it costs $%d)", f.Title, f.Line, f.Cost)
 		g.FamilyAnswer(pd, p.choice("yes?", "y", "n") == "y")
 	case sim.PkOvertime:
@@ -372,7 +386,7 @@ func (p *player) market(pd *sim.Pending) {
 			}
 			for j, s := range pd.Stalls[k] {
 				state := [...]string{"", "sold", "final", "insulted"}[s.State]
-				p.say("     %d %-32s asks $%d %s", j, itemName(s.Type, s.Cond, s.Flags), s.Ask, state)
+				p.say("     %d %-32s asks $%d %s", j, p.itemName(s.Type, s.Cond, s.Flags), s.Ask, state)
 			}
 		}
 		w := p.ask("market (h STALL ITEM PCT, buy STALL ITEM, box, leave)> ")
@@ -403,7 +417,7 @@ func (p *player) market(pd *sim.Pending) {
 					p.say("  the box: cables. only cables.")
 				} else {
 					it := g.Items[pd.BoxResult]
-					p.say("  the box: %s!", itemName(it.Type, it.Cond, it.Flags))
+					p.say("  the box: %s!", p.itemName(it.Type, it.Cond, it.Flags))
 				}
 			} else {
 				p.say("  not possible.")
@@ -416,10 +430,10 @@ func (p *player) market(pd *sim.Pending) {
 func (p *player) trade(pd *sim.Pending) *sim.Pending {
 	g := p.g
 	for {
-		p.say("phone: %s offers %s.", sim.Collectors[pd.Collector].Name, itemName(pd.HisType, pd.HisCond, 0))
+		p.say("phone: %s offers %s.", sim.Collectors[pd.Collector].Name, p.itemName(pd.HisType, pd.HisCond, 0))
 		if pd.Item >= 0 {
 			it := g.Items[pd.Item]
-			p.say("  wants your %s", itemName(it.Type, it.Cond, it.Flags))
+			p.say("  wants your %s", p.itemName(it.Type, it.Cond, it.Flags))
 		}
 		if pd.CashDiff > 0 {
 			p.say("  and pays you $%d", pd.CashDiff)
@@ -454,7 +468,7 @@ func (p *player) end() {
 	if g.Bankrupt {
 		p.say("the money ran out. the year is over.")
 	} else {
-		p.say("31 december 2027. the year is over.")
+		p.say("31 december %d. the year is over.", g.Edition.Year)
 	}
 	p.say("cash $%d, grails %d of %d, score %d.", g.Cash, g.GrailsOwned(), len(g.Grails), g.Score())
 }

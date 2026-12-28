@@ -156,7 +156,7 @@ var hungarian = map[string][]string{
 	"txt_t_grail":    {"tiéd egy grál"},
 	"txt_t_showcase": {"a vitrin"},
 	"txt_sc_found":   {"grálok eddig: "},
-	"txt_sc_of":      {" / 8"},
+	"txt_sc_of":      {" / 16"},
 	"txt_t_credits":  {"készítők"},
 
 	// the hub
@@ -403,6 +403,19 @@ var hungarian = map[string][]string{
 	"txt_lo_gone":    {"elvész, ha nem mentetted el."},
 	"txt_lo_go":      {"mehet"},
 
+	// the choice of the year
+	"txt_t_years": {"melyik év?"},
+	"txt_yr_wait": {"töltöm az évet..."},
+	"txt_yr_1987": {"1987"},
+	"txt_yr_1994": {"1994"},
+	"txt_yr_2027": {"2027"},
+	"txt_yr_2038": {"2038"},
+	"tx_yearline": {
+		"az aranykor. a c64 még új, a régi\ngépek a hetvenes évekből valók.", "mindenki pc-t vesz. a gyerekkorod\na kuka mellett áll.",
+		"a régi gépek többet érnek, mint\nvalaha.", "elmúltak ötvenévesek, és még\nmindig töltenek.",
+	},
+	"tx_grail": {"arany c64", "c65 prototípus", "commodore lcd", "c900 prototípus", "max machine", "pet 2001 chiclet", "amiga sidecar", "bontatlan elite", "kim-1", "altair 8800", "vic-1001", "amiga 3000+", "amiga aaa alaplap", "az 1-es számú c64", "az utolsó képcső", "a still loading"},
+
 	// a new year
 	"txt_yc1":   {"új év. egy hobbi, ami pénzbe kerül."},
 	"txt_yc2":   {"egy család, amely otthon várna."},
@@ -413,6 +426,10 @@ var hungarian = map[string][]string{
 	"txt_yc7":   {"ne maradj le arról, ami számít."},
 	"txt_yc_go": {"irány a garázs"},
 
+	// the album of the year
+	"txt_t_album": {"a családi album"},
+	"txt_al_find": {"az év fogása: "},
+
 	// the year's end
 	"txt_es_over":   {"vége az évnek. még mindig tölt..."},
 	"txt_es_broke":  {"elfogyott a pénz. vége az évnek."},
@@ -421,7 +438,6 @@ var hungarian = map[string][]string{
 	"txt_es_all":    {"mind megvan: +$1000"},
 	"txt_es_score":  {"pontszám"},
 	"txt_es_record": {"rekord, "},
-	"txt_es_home":   {"...és otthon"},
 	"txt_es_new":    {"új rekord! a neved:"},
 	"txt_ro_empty":  {"-"},
 	"txt_ro_grails": {" grál"},
@@ -471,26 +487,14 @@ var hungarian = map[string][]string{
 		"füstöl. rosszabbul jön vissza.", "tart. se jobb, se rosszabb.", "tiszta pontok. egy fokkal jobb.",
 		"tökéletes. mintha gyári lenne.",
 	},
-	"tx_epil": {
-		"lili még mindig kérdez a régi", "lili segített a standodon.", "lili jobban viszi a standot, mint",
-		"lili a barátaival volt egész évben.",
+	"tx_album": {
+		"lili még mindig kérdez a régi\ngépekről. talán jövőre.",
+		"lili segített a standodon.\nsaját c64-et kér a szülinapjára.",
+		"lili jobban viszi a standot, mint\nte. a neve: still loading.",
+		"lili a barátaival volt egész évben.\na garázs előtte mindig zárva volt.",
+		"alex szerint kicsi a garázs.\nde mosolyogva mondja.",
+		"alex már nem kérdezi, mikor\nérsz haza. ennél nincs rosszabb.",
 	},
-	"tx_epil2": {
-		"gépekről. talán jövőre.", "saját c64-et kér a szülinapjára.", "te. a neve: still loading.",
-		"a garázs előtte mindig zárva volt.",
-	},
-	"tx_grailstory": {
-		"németország, 1986: egymillió eladott\nc64. az ünneplők aranyozottat\nkaptak.",
-		"a c64 utóda, 1991. leállították,\nmielőtt elkészült; az utolsókat a\nbútorokkal együtt árulták ki.",
-		"hordozható gép 1985-ből. a vevőknek\ntetszett. a cégnek nem.",
-		"unixos gép 1985-ből. aztán jött az\namiga, és ez otthon maradt.",
-		"japán, 1982: a c64 kishúga. 2k\nmemória, basic pedig csak\nkártyáról.",
-		"1977: képernyő, kazetta, billentyűzet\negy házban. a gombjai olyanok, mint\na rágógumi. tapintásra is.",
-		"1986: egy egész pc, ami egy amiga\n1000 oldalára csatlakozik.",
-		"nyolc galaxis egy kazettán, és 40\néve nem bontotta ki senki. te sem\nfogod.",
-	},
-	"tx_epia":  {"alex szerint kicsi a garázs.", "alex már nem kérdezi, mikor"},
-	"tx_epia2": {"de mosolyogva mondja.", "érsz haza. ennél nincs rosszabb."},
 
 	"story_text": {
 		"2027-et írunk. az 1982-es gépek",

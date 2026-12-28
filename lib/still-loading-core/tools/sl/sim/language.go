@@ -20,6 +20,7 @@ const (
 const (
 	RowWidth  = 38 // a screen's own words
 	LineWidth = 36 // a whole line, two columns of margin
+	TextRows  = 20 // a page of rows (LineText), above its "back"
 )
 
 // TextGroup is a label of the language file and the words it names. Width is the longest row that fits.
@@ -30,10 +31,12 @@ type TextGroup struct {
 	Words []string
 }
 
-// Language is a file of texts on the disk. The groups are the same in every language, in the same order.
+// Language is a file of texts on the disk, a language's words for an edition. The groups are the same in every
+// file, in the same order.
 type Language struct {
 	Name       string // the file's name
-	MonthFirst bool   // "mar 14 sat" instead of "sat 14 mar"
+	Edition    *Edition
+	MonthFirst bool // "mar 14 sat" instead of "sat 14 mar"
 	Groups     []TextGroup
 }
 
@@ -46,23 +49,67 @@ func column[Entry any](entries []Entry, text func(Entry) string) []string {
 	return words
 }
 
+// fileName is a language's name; the editions after 2027's add the year's last two digits.
+func (edition *Edition) fileName(language string) string {
+	if edition.ID == 0 {
+		return language
+	}
+	return fmt.Sprintf("%s%02d", language, edition.Year%100)
+}
+
+// replaceWords puts an edition's words in the place of the base's: whole groups, or single texts of them.
+func replaceWords(language *Language, changes map[string][]string) error {
+	used := 0
+	for index := range language.Groups {
+		group := &language.Groups[index]
+		if words, found := changes[group.Label]; found {
+			if group.Kind != LineText && len(words) != len(group.Words) {
+				return fmt.Errorf("%s: %s has %d texts, not %d", language.Name, group.Label, len(words), len(group.Words))
+			}
+			group.Words = slices.Clone(words)
+			used++
+		}
+		for place := range group.Words {
+			if words, found := changes[fmt.Sprintf("%s/%d", group.Label, place)]; found {
+				group.Words = slices.Clone(group.Words)
+				group.Words[place] = words[0]
+				used++
+			}
+		}
+	}
+	if used != len(changes) {
+		return fmt.Errorf("%s: %d changed texts are in no screen", language.Name, len(changes)-used)
+	}
+	return nil
+}
+
+// Languages are an edition's files: English, Hungarian.
+func (edition *Edition) Languages() ([]Language, error) {
+	english, problem := edition.EnglishTexts()
+	if problem != nil {
+		return nil, problem
+	}
+	hungarian, problem := edition.HungarianTexts()
+	return []Language{english, hungarian}, problem
+}
+
 // EnglishTexts is the base language: every other one translates its groups.
-func EnglishTexts() Language {
+func (edition *Edition) EnglishTexts() (Language, error) {
 	groups := []TextGroup{
-		{"item_name", TableText, 18, column(Items, func(item ItemType) string { return item.Name })},
+		{"item_name", TableText, 18, column(edition.Items, func(item ItemType) string { return item.Name })},
 		{"tx_cond", TableText, 5, CondNames[:]},
-		{"tx_cat", TableText, 8, CatNames[:]},
+		{"tx_cat", TableText, 8, edition.CatNames[:]},
 		{"tx_coll", TableText, 14, column(Collectors, func(collector Collector) string { return collector.Name })},
 		{"tx_collint", TableText, 18, column(Collectors, func(collector Collector) string { return collector.Interest })},
-		{"tx_fam", TableText, 24, column(Family, func(event FamilyEvent) string { return event.Title })},
-		{"tx_famline", TableText, LineWidth, column(Family, func(event FamilyEvent) string { return event.Line })},
-		{"tx_work", TableText, 24, column(Work, func(event WorkEvent) string { return event.Title })},
-		{"tx_workline", TableText, LineWidth, column(Work, func(event WorkEvent) string { return event.Line })},
-		{"tx_news1", TableText, 30, column(NewsList, func(news News) string { return news.Lines[0] })},
-		{"tx_news2", TableText, 30, column(NewsList, func(news News) string { return news.Lines[1] })},
-		{"tx_news3", TableText, 30, column(NewsList, func(news News) string { return news.Lines[2] })},
-		{"tx_newstag", TableText, 12, column(NewsList, func(news News) string { return news.Tag })},
-		{"tx_expo", TableText, 20, ExpoNames[:]},
+		{"tx_fam", TableText, 24, column(edition.Family, func(event FamilyEvent) string { return event.Title })},
+		{"tx_famline", TableText, LineWidth, column(edition.Family, func(event FamilyEvent) string { return event.Line })},
+		{"tx_work", TableText, 24, column(edition.Work, func(event WorkEvent) string { return event.Title })},
+		{"tx_workline", TableText, LineWidth, column(edition.Work, func(event WorkEvent) string { return event.Line })},
+		{"tx_news1", TableText, 30, column(edition.News, func(news News) string { return news.Lines[0] })},
+		{"tx_news2", TableText, 30, column(edition.News, func(news News) string { return news.Lines[1] })},
+		{"tx_news3", TableText, 30, column(edition.News, func(news News) string { return news.Lines[2] })},
+		{"tx_newstag", TableText, 12, column(edition.News, func(news News) string { return news.Tag })},
+		{"tx_expo", TableText, 20, edition.ExpoNames[:]},
 		{"tx_stall", TableText, 14, StallNames[:]},
 		{"tx_stallblurb", TableText, 16, StallBlurbs[:]},
 		{"tx_job", TableText, 14, JobNames[:]},
@@ -81,20 +128,37 @@ func EnglishTexts() Language {
 	groups = append(groups,
 		TextGroup{"story_text", LineText, RowWidth, StoryLines},
 		TextGroup{"credits_text", LineText, RowWidth, CreditsLines})
-	return Language{Name: "english", Groups: groups}
+	language := Language{Name: edition.fileName("english"), Edition: edition, Groups: groups}
+	return language, replaceWords(&language, edition.English)
 }
 
-// HungarianTexts is the Hungarian file: the English groups with their translations.
-func HungarianTexts() (Language, error) {
-	language := Language{Name: "magyar", MonthFirst: true}
+// HungarianTexts is the Hungarian file: the English groups with their translations. A group an edition has other
+// English words for needs other Hungarian ones too.
+func (edition *Edition) HungarianTexts() (Language, error) {
+	language := Language{Name: edition.fileName("magyar"), Edition: edition, MonthFirst: true}
+	english, problem := edition.EnglishTexts()
+	if problem != nil {
+		return language, problem
+	}
+	base, problem := Edition2027.EnglishTexts()
+	if problem != nil {
+		return language, problem
+	}
 	used := map[string]bool{}
-	for _, group := range EnglishTexts().Groups {
+	for index, group := range english.Groups {
 		words, found := hungarian[group.Label]
 		if !found {
 			return language, fmt.Errorf("magyar: %s is not translated", group.Label)
 		}
 		if group.Kind != LineText && len(words) != len(group.Words) {
 			return language, fmt.Errorf("magyar: %s has %d texts, not %d", group.Label, len(words), len(group.Words))
+		}
+		_, whole := edition.Hungarian[group.Label]
+		for place, word := range group.Words {
+			_, single := edition.Hungarian[fmt.Sprintf("%s/%d", group.Label, place)]
+			if !whole && !single && (place >= len(base.Groups[index].Words) || word != base.Groups[index].Words[place]) {
+				return language, fmt.Errorf("%s: %s %d (%q) is the edition's own, its translation is not there", language.Name, group.Label, place, word)
+			}
 		}
 		used[group.Label] = true
 		group.Words = slices.Clone(words)
@@ -105,7 +169,7 @@ func HungarianTexts() (Language, error) {
 			return language, fmt.Errorf("magyar: %s is in no screen", label)
 		}
 	}
-	return language, nil
+	return language, replaceWords(&language, edition.Hungarian)
 }
 
 // Columns is how many columns a row takes.

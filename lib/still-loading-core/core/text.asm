@@ -417,9 +417,9 @@ pd_month:
     ; fall through
 
 print_weekday:
-    lda g_day            ; weekday = (day + 4) mod 7
+    lda g_day            ; weekday = (day + 1 January's) mod 7
     clc
-    adc #4
+    adc first_weekday
     sta m_r
     lda g_day+1
     adc #0

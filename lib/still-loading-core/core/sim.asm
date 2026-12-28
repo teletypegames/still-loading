@@ -322,13 +322,13 @@ po_end:
     dec g_evcount
     rts
 
-; ---- n_day = the Saturday of week A (8 + 7w, the last one 358) ----
+; ---- n_day = the Saturday of week A (first_saturday + 7w, in the year) ----
 saturday:
     ldx #7
     jsr mul8
     lda m_r
     clc
-    adc #8
+    adc first_saturday
     sta n_day
     lda m_r+1
     adc #0
@@ -348,7 +348,7 @@ monday:
     jsr mul8
     lda m_r
     clc
-    adc #FIRST_MONDAY
+    adc first_monday
     sta n_day
     lda m_r+1
     adc #0
@@ -477,8 +477,10 @@ ny_seed:
     sta rng
     lda g_seed0+1
     sta rng+1
-    lda #FIRST_MONDAY
+    lda first_monday
     sta g_nextmon
+    lda year_edition
+    sta g_edition
     lda #<START_CASH
     sta g_cash
     lda #>START_CASH

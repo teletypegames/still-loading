@@ -10,18 +10,20 @@ var rowsStay = []string{
 }
 
 func TestTranslationKeepsTheColumns(t *testing.T) {
-	hungarianTexts, problem := HungarianTexts()
-	if problem != nil {
-		t.Fatal(problem)
-	}
-	words := map[string]string{}
-	for _, group := range EnglishTexts().Groups {
-		words[group.Label] = group.Words[0]
-	}
-	for _, group := range hungarianTexts.Groups {
-		for _, label := range rowsStay {
-			if group.Label == label && Columns(group.Words[0]) != Columns(words[label]) {
-				t.Errorf("%s: %q is not as long as %q", label, group.Words[0], words[label])
+	for _, edition := range Editions {
+		languages, problem := edition.Languages()
+		if problem != nil {
+			t.Fatal(problem)
+		}
+		words := map[string]string{}
+		for _, group := range languages[0].Groups {
+			words[group.Label] = group.Words[0]
+		}
+		for _, group := range languages[1].Groups {
+			for _, label := range rowsStay {
+				if group.Label == label && Columns(group.Words[0]) != Columns(words[label]) {
+					t.Errorf("%d %s: %q is not as long as %q", edition.Year, label, group.Words[0], words[label])
+				}
 			}
 		}
 	}

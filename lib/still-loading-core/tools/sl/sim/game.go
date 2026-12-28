@@ -75,6 +75,7 @@ type Event struct {
 
 // Game is the whole state of a year.
 type Game struct {
+	Edition    *Edition
 	R          Rng
 	Len        int
 	Day        int
@@ -144,12 +145,12 @@ const (
 	NumCov
 )
 
-// New starts a year from a seed (not 0) and a length (0 short, 1 normal, 2 long).
-func New(seed uint16, length int) *Game {
+// New starts a year of an edition from a seed (not 0) and a length (0 short, 1 normal, 2 long).
+func New(edition *Edition, seed uint16, length int) *Game {
 	if seed == 0 {
 		seed = 1
 	}
-	g := &Game{R: Rng{S: seed}, Len: length, NextMonday: FirstMonday, Cash: StartCash, Cap: SpaceStart, Hist: 7}
+	g := &Game{Edition: edition, R: Rng{S: seed}, Len: length, NextMonday: edition.FirstMonday, Cash: StartCash, Cap: SpaceStart, Hist: 7}
 	for c := range g.Trend {
 		g.Trend[c] = 100
 	}
@@ -173,11 +174,11 @@ func New(seed uint16, length int) *Game {
 		g.Push(Event{MonthStart[m+1] - 1, EvMonth, m, 0})
 	}
 	for e := 0; e < 3; e++ {
-		g.Push(Event{ExpoDays[e], EvExpo, e, 0})
+		g.Push(Event{g.Edition.ExpoDays[e], EvExpo, e, 0})
 	}
 	for w := 0; w < 52; w++ {
-		d := saturday(w)
-		if d == ExpoDays[0] || d == ExpoDays[1] || d == ExpoDays[2] {
+		d := g.Edition.saturday(w)
+		if d == g.Edition.ExpoDays[0] || d == g.Edition.ExpoDays[1] || d == g.Edition.ExpoDays[2] {
 			continue
 		}
 		if int(g.R.Next()) < L.Market {
@@ -185,34 +186,34 @@ func New(seed uint16, length int) *Game {
 		}
 	}
 
-	g.Push(Event{saturday(g.R.N(52)), EvFamily, 0, 0})
-	g.Push(Event{saturday(g.R.N(52)), EvFamily, 1, 0})
-	g.Push(Event{saturday(g.R.N(52)), EvFamily, 2, 0})
-	g.Push(Event{saturday(26 + g.R.N(8)), EvFamily, 3, 0})
+	g.Push(Event{g.Edition.saturday(g.R.N(52)), EvFamily, 0, 0})
+	g.Push(Event{g.Edition.saturday(g.R.N(52)), EvFamily, 1, 0})
+	g.Push(Event{g.Edition.saturday(g.R.N(52)), EvFamily, 2, 0})
+	g.Push(Event{g.Edition.saturday(26 + g.R.N(8)), EvFamily, 3, 0})
 	g.Push(Event{357, EvFamily, 4, 0})
 	for k := 0; k < L.Family; k++ {
-		f := NumFixedFamily + g.R.N(len(Family)-NumFixedFamily)
+		f := NumFixedFamily + g.R.N(len(g.Edition.Family)-NumFixedFamily)
 		var d int
-		if Family[f].Kind == FamRequest {
-			d = saturday(g.R.N(52)) + 1
+		if g.Edition.Family[f].Kind == FamRequest {
+			d = g.Edition.saturday(g.R.N(52)) + 1
 		} else {
 			d = g.clashDay()
 		}
 		g.Push(Event{d, EvFamily, f, 0})
 	}
 	for k := 0; k < L.Work; k++ {
-		w := g.R.N(len(Work))
+		w := g.R.N(len(g.Edition.Work))
 		var d int
-		if Work[w].Kind == WorkOvertime {
-			d = monday(g.R.N(52)) + 1 + g.R.N(3)
+		if g.Edition.Work[w].Kind == WorkOvertime {
+			d = g.Edition.monday(g.R.N(52)) + 1 + g.R.N(3)
 		} else {
 			d = g.clashDay()
 		}
 		g.Push(Event{d, EvWork, w, 0})
 	}
-	start := g.R.N(len(NewsList))
+	start := g.R.N(len(g.Edition.News))
 	for k := 0; k < L.NewsN; k++ {
-		id := (start + k*7) % len(NewsList)
+		id := (start + k*7) % len(g.Edition.News)
 		d := 5 + g.R.N(250) + g.R.N(105)
 		g.Push(Event{d, EvNews, id, 0})
 	}
@@ -240,18 +241,6 @@ func New(seed uint16, length int) *Game {
 	return g
 }
 
-func saturday(w int) int {
-	d := FirstMonday + 5 + 7*w
-	if d > 363 {
-		d -= 7
-	}
-	return d
-}
-
-func monday(w int) int {
-	return FirstMonday + 7*w
-}
-
 // clashDay is a Saturday: half the time one with a flea market on it.
 func (g *Game) clashDay() int {
 	if g.R.N(2) == 0 {
@@ -273,7 +262,7 @@ func (g *Game) clashDay() int {
 			}
 		}
 	}
-	return saturday(g.R.N(52))
+	return g.Edition.saturday(g.R.N(52))
 }
 
 // rumour attaches a grail to the first free flea market on or after day d.
@@ -311,19 +300,14 @@ func Month(d int) int {
 	return m
 }
 
-// Weekday of a day, 0 Monday (1 Jan 2027 is a Friday).
-func Weekday(d int) int {
-	return (d + 4) % 7
-}
-
 // ---- values ----
 
 func (g *Game) value(t, cond, flags int, fake bool) int {
-	v := Pct(Items[t].Base, CondPct[cond])
+	v := Pct(g.Edition.Items[t].Base, CondPct[cond])
 	if flags&FBoxed != 0 {
 		v += v >> 1
 	}
-	v = Pct(v, g.Trend[Items[t].Cat])
+	v = Pct(v, g.Trend[g.Edition.Items[t].Cat])
 	if fake {
 		v /= 10
 	}
@@ -354,7 +338,7 @@ func (g *Game) SpaceUsed() int {
 	n := 0
 	for _, it := range g.Items {
 		if it.Loc != LocNone {
-			n += Items[it.Type].Size
+			n += g.Edition.Items[it.Type].Size
 		}
 	}
 	return n
@@ -371,7 +355,7 @@ func (g *Game) freeSlot() int {
 
 // Fits tells whether an item of type t has room in the garage and in the list.
 func (g *Game) Fits(t int) bool {
-	return g.freeSlot() >= 0 && g.SpaceUsed()+Items[t].Size <= g.Cap
+	return g.freeSlot() >= 0 && g.SpaceUsed()+g.Edition.Items[t].Size <= g.Cap
 }
 
 func (g *Game) add(t, cond, flags, paid int) int {
@@ -479,7 +463,7 @@ func (g *Game) weekTick(day int) {
 func (g *Game) randomType(mask int) int {
 	for {
 		t := g.R.N(NumCommon)
-		if mask&(1<<Items[t].Cat) != 0 {
+		if mask&(1<<g.Edition.Items[t].Cat) != 0 {
 			return t
 		}
 	}
@@ -551,7 +535,7 @@ func (g *Game) Sell(i, reserve int) bool {
 // JobOK tells whether a bench job can start on an item.
 func (g *Game) JobOK(i, job int) bool {
 	it := g.Items[i]
-	return !g.BenchBusy && it.Loc == LocShelf && JobCats[job]&(1<<Items[it.Type].Cat) != 0 && g.Cash >= g.jobCost(job, 0)
+	return !g.BenchBusy && it.Loc == LocShelf && JobCats[job]&(1<<g.Edition.Items[it.Type].Cat) != 0 && g.Cash >= g.jobCost(job, 0)
 }
 
 func (g *Game) jobCost(job, solder int) int {
@@ -611,7 +595,7 @@ func (g *Game) BookStand() bool {
 // NextExpo is the index of the next exhibition still to come, or -1.
 func (g *Game) NextExpo() int {
 	for e := 0; e < 3; e++ {
-		if ExpoDays[e] > g.Day {
+		if g.Edition.ExpoDays[e] > g.Day {
 			return e
 		}
 	}
@@ -620,7 +604,7 @@ func (g *Game) NextExpo() int {
 
 // BookExpo pays the booth and puts up to six shelf items on the table.
 func (g *Game) BookExpo(e int, items []int) bool {
-	if e < 0 || g.ExpoBooked[e] || ExpoDays[e] <= g.Day || g.Cash < ExpoFee || len(items) == 0 || len(items) > MaxExpo {
+	if e < 0 || g.ExpoBooked[e] || g.Edition.ExpoDays[e] <= g.Day || g.Cash < ExpoFee || len(items) == 0 || len(items) > MaxExpo {
 		return false
 	}
 	for _, i := range items {
@@ -644,7 +628,7 @@ func (g *Game) CallAbout(i int) int {
 	if it.Loc != LocShelf {
 		return -1
 	}
-	c := g.collectorFor(Items[it.Type].Cat)
+	c := g.collectorFor(g.Edition.Items[it.Type].Cat)
 	if c < 0 {
 		return -1
 	}
