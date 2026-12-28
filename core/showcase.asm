@@ -1,9 +1,9 @@
 ; -----------------------------------------------------------
 ; showcase.asm - the grails of every year so far: a new one's
-; own screen, the showcase from the main menu. Each has a
-; picture on the disk (grail1 .. grail8), loaded to LOADBUF: its
-; rows, its colour (Plus/4), the packed picture; the game's
-; pic_loaded draws it at row Y
+; own screen, the showcase from the main menu. Each has a file
+; on the disk (grail01 ...), loaded to LOADBUF: its picture and
+; its story in both languages. The game's pic_loaded draws the
+; picture at row Y
 ; -----------------------------------------------------------
 
 SC_NAME_ROW = 3
@@ -11,7 +11,40 @@ SC_TEXT_ROW = 5
 SC_PIC_ROW  = 11
 SC_LIST_ROW = 5
 
-sc_grail:  !byte 0       ; the grail shown, 0 .. NUM_GRAILS - 1
+; ---- the file of a picture: rows, colour (Plus/4), the picture's address; a grail's goes on ----
+PF_ROWS    = LOADBUF
+PF_INK     = LOADBUF + 1
+PF_PICTURE = LOADBUF + 2 ; 2
+PF_STORIES = LOADBUF + 4 ; 2 each: the story in English, in Hungarian
+
+sc_grail:  !byte 0       ; the grail shown, 0 .. NUM_ALL_GRAILS - 1
+
+; ---- is grail A in the showcase? A = 0: no; X its byte of rec_showcase, tmp1 its bit there ----
+showcase_has:
+    pha
+    and #7
+    tax
+    lda bitmask,x
+    sta tmp1
+    pla
+    lsr
+    lsr
+    lsr
+    tax
+    lda rec_showcase,x
+    and tmp1
+    rts
+
+; ---- grail A into the showcase: Z clear when it was there already ----
+showcase_add:
+    jsr showcase_has
+    bne sca_done
+    lda rec_showcase,x
+    ora tmp1
+    sta rec_showcase,x
+    lda #0
+sca_done:
+    rts
 
 ; ---- a grail of the year the player has not seen the screen of: carry set, A its number ----
 grail_new:
@@ -38,8 +71,8 @@ gnw_found:
     lda ui_grailseen
     ora bitmask,x
     sta ui_grailseen
-    lda g_grails,x
-    sbc #NUM_COMMON      ; carry set
+    ldy g_grails,x
+    lda grail_number - NUM_COMMON,y
     sec
     rts
 
@@ -49,12 +82,9 @@ grail_screen:
     +screen PLACE_GARAGE, txt_t_grail
     +sfx SFX_CASH
     jsr grail_show
-    ldx sc_grail
-    lda rec_showcase
-    ora bitmask,x
-    cmp rec_showcase
-    beq gsc_menu         ; there since an earlier year
-    sta rec_showcase
+    lda sc_grail
+    jsr showcase_add
+    bne gsc_menu         ; there since an earlier year
     jsr rec_save
 gsc_menu:
     jmp ok_menu
@@ -63,17 +93,19 @@ gsc_menu:
 grail_show:
     +at SC_NAME_ROW, 3
     +ink YELLOW
-    lda sc_grail
-    clc
-    adc #NUM_COMMON
-    jsr print_item
-    +at SC_TEXT_ROW, 3
-    +ink LGREY
     ldx sc_grail
-    +prtab tx_grailstory_lo, tx_grailstory_hi
+    +prtab tx_grail_lo, tx_grail_hi
     ldx sc_grail
     jsr picture_load
-    bcs gsh_done         ; no picture: the words alone
+    bcs gsh_done         ; no file: the name alone
+    +at SC_TEXT_ROW, 3
+    +ink LGREY
+    lda la_language
+    asl
+    tay
+    lda PF_STORIES,y
+    ldx PF_STORIES + 1,y
+    jsr print_z
     ldy #SC_PIC_ROW
     jsr pic_loaded
 gsh_done:
@@ -86,26 +118,27 @@ showcase_open:
     +screen PLACE_GARAGE, txt_t_showcase
     +say SC_NAME_ROW, 2, LGREY, txt_sc_found
     lda #0
-    tax
+    sta ui_i
     sta ui_j
 sco_count:
-    lda rec_showcase
-    and bitmask,x
+    lda ui_i
+    tax
+    sta ui_list,x
+    jsr showcase_has
     beq sco_next
     inc ui_j
 sco_next:
-    txa
-    sta ui_list,x
-    inx
-    cpx #NUM_GRAILS
+    inc ui_i
+    lda ui_i
+    cmp #NUM_ALL_GRAILS
     bne sco_count
-    stx ui_count
+    sta ui_count
     jsr list_add_back
     +ink WHITE
     lda ui_j
     jsr print_a
     +prc txt_sc_of
-    +list SC_LIST_ROW, NUM_GRAILS + 1, showcase_line, showcase_pick, title_init
+    +list SC_LIST_ROW, NUM_ALL_GRAILS + 1, showcase_line, showcase_pick, title_init
     jmp list_start
 
 showcase_line:
@@ -114,14 +147,13 @@ showcase_line:
     +prc txt_back
     rts
 scl_grail:
-    lda rec_showcase
-    and bitmask,x
+    sta sc_grail
+    jsr showcase_has
     beq scl_missing
     +ink WHITE
-    txa
-    clc
-    adc #NUM_COMMON
-    jmp print_item
+    ldx sc_grail
+    +prtab tx_grail_lo, tx_grail_hi
+    rts
 scl_missing:
     +sayc DIM, txt_unknown
     rts
@@ -131,13 +163,12 @@ showcase_pick:
     bne scp_grail
     jmp title_init
 scp_grail:
-    lda rec_showcase
-    and bitmask,x
+    sta sc_grail
+    jsr showcase_has
     bne scp_show
     +sfx SFX_BAD
     rts
 scp_show:
-    stx sc_grail
     jsr music_stop       ; the drive is busy
     +screen PLACE_GARAGE, txt_t_showcase
     +sfx SFX_OK

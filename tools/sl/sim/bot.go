@@ -75,7 +75,7 @@ func botHub(g *Game, strat int) {
 		if i := shelfIndex(g, func(it Inst) bool { return it.Flags&FUnknown != 0 }); i >= 0 {
 			g.StartJob(i, JobClean, 0)
 		} else if i := shelfIndex(g, func(it Inst) bool {
-			return it.Cond <= 2 && JobCats[JobRecap]&(1<<Items[it.Type].Cat) != 0
+			return it.Cond <= 2 && JobCats[JobRecap]&(1<<g.Edition.Items[it.Type].Cat) != 0
 		}); i >= 0 && g.Cash >= 100 {
 			g.StartJob(i, JobRecap, 0)
 		}
@@ -88,7 +88,7 @@ func botHub(g *Game, strat int) {
 	}
 	if l.Active && l.MyBid == 0 && l.End > g.Day {
 		est := g.Estimate(l.Type, l.Cond, l.Flags)
-		isGrail := Items[l.Type].Grail
+		isGrail := g.Edition.Items[l.Type].Grail
 		want := est
 		if isGrail {
 			want = Pct(est, 120)
@@ -100,13 +100,13 @@ func botHub(g *Game, strat int) {
 		}
 	}
 	if g.Cash < 200 {
-		if i := shelfIndex(g, func(it Inst) bool { return !Items[it.Type].Grail && it.Flags&FKnownFake == 0 }); i >= 0 {
+		if i := shelfIndex(g, func(it Inst) bool { return !g.Edition.Items[it.Type].Grail && it.Flags&FKnownFake == 0 }); i >= 0 {
 			g.Sell(i, g.Estimate(g.Items[i].Type, g.Items[i].Cond, g.Items[i].Flags))
 		}
 	}
 	if strat == Risky || strat == BusinessOnly {
 		if i := shelfIndex(g, func(it Inst) bool {
-			return !Items[it.Type].Grail && it.Flags&(FUnknown|FKnownFake) == 0 && it.Cond >= 3 && it.Paid > 0 &&
+			return !g.Edition.Items[it.Type].Grail && it.Flags&(FUnknown|FKnownFake) == 0 && it.Cond >= 3 && it.Paid > 0 &&
 				Pct(g.Estimate(it.Type, it.Cond, it.Flags), 70) > it.Paid
 		}); i >= 0 {
 			g.Sell(i, Pct(g.Estimate(g.Items[i].Type, g.Items[i].Cond, g.Items[i].Flags), 105))
@@ -133,7 +133,7 @@ func botHub(g *Game, strat int) {
 	if !g.Stand && g.Cash >= standCash {
 		n := 0
 		for i, it := range g.Items {
-			if n < 2 && it.Loc == LocShelf && !Items[it.Type].Grail && it.Flags&FUnknown == 0 && it.Cond >= 2 {
+			if n < 2 && it.Loc == LocShelf && !g.Edition.Items[it.Type].Grail && it.Flags&FUnknown == 0 && it.Cond >= 2 {
 				if g.ToggleStand(i) {
 					n++
 				}
@@ -153,7 +153,7 @@ func botAnswer(g *Game, p *Pending, strat int) *Pending {
 	case PkMonth:
 		if strat == Careful {
 			if i := shelfIndex(g, func(it Inst) bool {
-				return !Items[it.Type].Grail && it.Flags&(FUnknown|FKnownFake) == 0 && it.Cond >= 3
+				return !g.Edition.Items[it.Type].Grail && it.Flags&(FUnknown|FKnownFake) == 0 && it.Cond >= 3
 			}); i >= 0 {
 				g.CallAbout(i)
 			}
@@ -220,7 +220,7 @@ func botMarket(g *Game, p *Pending, strat int) {
 		}
 		for j := 0; j < 3; j++ {
 			s := &p.Stalls[k][j]
-			if Items[s.Type].Grail {
+			if g.Edition.Items[s.Type].Grail {
 				if g.CanPay(s.Ask) && g.Fits(s.Type) {
 					g.BuyAsk(p, k, j)
 				}

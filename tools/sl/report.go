@@ -7,14 +7,15 @@ import (
 	"stillloading/sl/sim"
 )
 
-func report(n int) {
+func report(edition *sim.Edition, n int) {
+	fmt.Printf("%d\n", edition.Year)
 	fmt.Printf("%-7s %-14s %7s %7s %7s %6s %6s %6s %6s %6s\n", "length", "strategy", "score", "p10", "p90", "bank%", "grail", "all%", "decis", "clash")
 	for l := 0; l < 3; l++ {
 		for s := 0; s < sim.NumStrategies; s++ {
 			var scores []int
 			var bank, grails, all, dec, clash int
 			for k := 0; k < n; k++ {
-				g := sim.New(uint16(k*7919+1), l)
+				g := sim.New(edition, uint16(k*7919+1), l)
 				sim.Play(g, s, nil)
 				scores = append(scores, g.Score())
 				if g.Bankrupt {

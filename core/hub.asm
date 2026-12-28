@@ -63,12 +63,74 @@ hi_draw:
     lda #HUB_ROWS
     sta pic_h
     +hub_draw
+    jsr hub_year
     jsr hub_status
     lda #0
     sta ui_flash
     +hub_shown
     +setupd hub_update
     rts
+
+; ---- the year on the wall's calendar: the picture shows 2027, each digit a cell of the bitmap. A cell's
+; first byte is the paper, its third one starts with a dot of the digit; year_digits.asm has the shapes ----
+HUB_YEAR_COL = 18
+HUB_YEAR = BITMAP + HUB_ROW * 320 + HUB_YEAR_COL * 8
+hub_year:
+    lda #<HUB_YEAR
+    sta ptr3
+    lda #>HUB_YEAR
+    sta ptr3+1
+    lda g_edition
+    asl
+    asl
+    sta ui_i
+hy_cell:
+    ldy #0
+    +hub_light_get
+    sta tmp1             ; the paper
+    ldy #2
+    +hub_light_get
+    and #%11000000       ; the ink: the same colour in all four dots
+    sta tmp2
+    lsr
+    lsr
+    ora tmp2
+    sta tmp2
+    lsr
+    lsr
+    lsr
+    lsr
+    ora tmp2
+    eor tmp1
+    sta tmp2             ; what turns paper into ink
+    ldx ui_i
+    lda hy_digits,x
+    tax                  ; the digit * 8
+    ldy #0
+hy_line:
+    lda year_digits,x
+    and tmp2
+    eor tmp1
+    sta (ptr3),y
+    inx
+    iny
+    cpy #8
+    bne hy_line
+    lda ptr3
+    clc
+    adc #8
+    sta ptr3
+    bcc hy_next
+    inc ptr3+1
+hy_next:
+    inc ui_i
+    lda ui_i
+    and #3
+    bne hy_cell
+    rts
+hy_digits:               ; 2027, 1987, 1994, 2038
+    !byte 2 * 8, 0 * 8, 2 * 8, 7 * 8, 1 * 8, 9 * 8, 8 * 8, 7 * 8
+    !byte 1 * 8, 9 * 8, 9 * 8, 4 * 8, 2 * 8, 0 * 8, 3 * 8, 8 * 8
 
 ; ---- rows 18-24: the point, its panel, the bottom bar; rows 1 and 17 stay empty, the raster
 ; switches there ----
@@ -434,7 +496,7 @@ pk_screens:
     !word hub_init, month_screen, month_screen, news_screen, rumour_screen, clash_screen
     !word market_screen, expo_screen, aucwon_screen, auclast_screen, auclost_screen
     !word sale_screen, benchres_screen, trade_screen, family_screen, famreq_screen
-    !word overtime_screen, deadline_screen, end_screen
+    !word overtime_screen, deadline_screen, album_open
 
 ; ---- an answer is done: back to the hub ----
 answer_done:

@@ -32,28 +32,43 @@ contract below.
 | `core/texts.asm` | the intro's variables |
 | `core/ui.asm`, `hub.asm`, `info.asm`, `help.asm`, `screens.asm`, `shop.asm`, `title.asm`, `story.asm` | menus and screens |
 | `core/pic_stream.asm`, `pic_colours.asm`, `pic_vars.asm`, `pic_table.asm` | the machine-independent parts of the picture code |
-| `core/disk.asm` | the files on the disk: a language, the records (`SL.REC`), the saved year (`SL.SAV`) |
+| `core/disk.asm` | the files on the disk: the texts, the pictures, the records (`SL.REC`), the saved year (`SL.SAV`) |
 | `core/language.asm` | the choice of a language, at the start and from the main menu |
+| `core/editions.asm` | the choice of the year |
+| `core/showcase.asm`, `album.asm` | the showcase of grails, the family album at the year's end |
 | `core/songs.asm` | the two songs, in acmelib's tracker format |
 | `core/selftest.asm` | the self-test build's screen (`-DAUTOPLAY=1`) |
-| `core/gen/` | tables, the packed texts of each language (`english.asm`, `magyar.asm`) and the self-test's expected states, written by `make gen`, never by hand |
-| `tools/sl` | the Go rule book: `go run . gen`, `report`, `play` (`-len 0\|1\|2`, `-seed N`; `help` lists the commands) |
+| `core/gen/` | tables, the packed texts of each language and year (`english.asm`, `magyar87.asm` …), the grails' stories, and each year's numbers and self-test states, written by `make gen`, never by hand |
+| `tools/sl` | the Go rule book: `go run . gen`, `report`, `play` (`-year 1987\|1994\|2027\|2038`, `-len 0\|1\|2`, `-seed N`; `help` lists the commands) |
 | `test/` | the self-test on an emulated 6502 |
 
 ```sh
-make check    # Go tests, core/gen/ matches tools/sl, four years on an emulated 6502 (needs Go and ACME)
+make check    # Go tests, core/gen/ matches tools/sl, self-test years of every edition on an emulated 6502 (needs Go and ACME)
 make gen      # core/gen/ from the rules in tools/sl
 make report   # the economy over many simulated years
 ```
 
-The words are in `tools/sl/sim/texts.go` (screens) and `data.go` (items, people, news); the Hungarian ones in
+The words are in `tools/sl/sim/texts.go` (screens), `data.go` (people, the bench) and `edition_<year>.go` (items, news); the Hungarian ones in
 `hungarian.go`, found by the English label: a missing or a surplus translation stops `make gen`. It packs a language's
 texts together: the most frequent pair of bytes becomes one token, again and again (`tools/sl/pack.go`); `print_z`
 unpacks while it prints.
 
+## The years
+
+The player chooses the year: 1987, 1994, 2027 or 2038. An edition (`sim/edition.go`) has its own things, prices, news,
+expo days, eight of the grails of `sim/grails.go`, and the words that differ from the base, in both languages. The
+rules and the size of every table are the same, and `make report` shows that no year pays much better than another.
+The numbers of an edition lie in its language file, after the head (`year_tables`): a file is a language and a year.
+An edition's id is in the saved year and in the records; 0 is 2027. The self-test loads no file: it assembles
+`core/gen/year_<year>.asm` at a label `year_tables` of its own.
+
+A new year: its `edition_<year>.go`, its place in `Editions`, its row in `core/editions.asm`, `core/title.asm` (records),
+`core/hub.asm` (the calendar on the wall) and `core/disk.asm` (the file's digits), and in both games a folder for each
+language. No leap years: the tables have 365 days.
+
 ## Languages
 
-Each language is a file of its own on the disk, loaded to `TEXTS` (`TEXTS_SIZE` bytes). Its head is the same in every
+Each language is, for each year, a file of its own on the disk, loaded to `TEXTS` (`TEXTS_SIZE` bytes). Its head is the same in every
 language: an id made from the layout, its end, the order of a date, and the place of each text's address. The program
 only knows the places (`txt_*`, `tx_*_lo` / `tx_*_hi`), so a new language needs no change of the program's code but its
 row in the menu of `core/language.asm`. A file of another version has another id and is refused. The few words needed
@@ -73,9 +88,10 @@ needs a new `SAVE_ID`.
 ## The showcase
 
 A grail owned in any year stays in the showcase (`core/showcase.asm`, from the main menu): a bit per grail at the end
-of `SL.REC`, after the records. Each has a picture of its own on the disk, `GRAIL1` … `GRAIL8`: its rows, its colour
-(the Plus/4's `$ff16`), then WarpEngine Paint's packed picture, assembled to `LOADBUF`. The game's `pic_loaded` draws
-the loaded picture from row Y on. Without its file a grail's screen has only the words.
+of `SL.REC`, after the records. Each has a file on the disk, `GRAIL01` … `GRAIL16`, assembled to `LOADBUF`: its rows, its
+colour (the Plus/4's `$ff16`), the address of its picture (WarpEngine Paint's packed one), its story in both languages
+(`core/gen/grail01.asm` …). The game's `pic_loaded` draws the loaded picture from row Y on. Without its file a grail's
+screen has only the name. The photos of the family album, `PHOTO1` … `PHOTO6`, are the same without a story.
 
 The rules live twice, in Go and in 6502 assembly. The self-test proves that they agree bit for bit: the careful bot
 plays four years, and after every step the state's hash has to equal Go's.
@@ -90,7 +106,7 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 
 **Before `core/defs.asm`:** `SCREEN`, `COLRAM`, `COLOFF`, `BITMAP`, `STATE` (the year's state: `$780` bytes),
 `DIM` (a faint text colour), `TEXTS` and `TEXTS_SIZE` (a language's texts),
-`LOADBUF` ($500 bytes: a saved year on its way in, or a picture from the disk), `JOY_UP` … `JOY_FIRE`, and the machine's own zero page
+`LOADBUF` and `LOADBUF_SIZE` (`$600` bytes: a saved year on its way in, or a picture from the disk), `JOY_UP` … `JOY_FIRE`, and the machine's own zero page
 (`$31`, `$34`, `$35`, `$3e`, `$6d`, and `$91` up).
 
 **Names:**
@@ -113,8 +129,8 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 | `disk_peek` | A = the RAM's byte at `(ptr1),y` while the ROMs are in |
 | `text_mode_done` | the end of `text_mode`: wait until the whole screen shows text |
 
-**Routines:** `read_key` (sets `key`, and `joynew` for return and the cursor keys), `pic_draw`, `pic_at`, `band_set`, `rl_get` (the pictures), `sfx_play` with a table entry
-for each `SFX_*`, and in `gfx/` the pictures `core/pic_table.asm` lists, `hub`, `glyph_t` and `glyph_g`.
+**Routines:** `read_key` (sets `key`, and `joynew` for return and the cursor keys), `pic_draw`, `pic_at`, `pic_loaded`, `band_set`, `rl_get` (the pictures), `sfx_play` with a table entry
+for each `SFX_*`, and in `gfx/` the pictures `core/pic_table.asm` lists, `hub`, `year_digits` (ten characters, for the calendar on the wall), `glyph_t` and `glyph_g`.
 
 **Input:** the game sets `joyb` (held) and `joynew` (pressed this frame); `read_repeat` turns the stick's fire into a
 choice when it is released, or into `KEY_BACK` when it is held for `HOLD_FRAMES`. The return key chooses at once.

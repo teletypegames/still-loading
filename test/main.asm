@@ -49,5 +49,23 @@ row_hi:
 !source "core/sim2.asm"
 !source "core/sim3.asm"
 !source "core/gen/data.asm"
-!source "core/gen/selftest.asm"
+; the year of the self-test: -DEDITION=1987 ...
+!ifndef EDITION { EDITION = 2027 }
+year_tables:
+!if EDITION = 1987 {
+!source "core/gen/year_1987.asm"
+!source "core/gen/selftest_1987.asm"
+}
+!if EDITION = 1994 {
+!source "core/gen/year_1994.asm"
+!source "core/gen/selftest_1994.asm"
+}
+!if EDITION = 2027 {
+!source "core/gen/year_2027.asm"
+!source "core/gen/selftest_2027.asm"
+}
+!if EDITION = 2038 {
+!source "core/gen/year_2038.asm"
+!source "core/gen/selftest_2038.asm"
+}
 !if * > TEXTS { !error "the test program runs into the texts" }

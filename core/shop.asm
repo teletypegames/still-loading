@@ -1384,7 +1384,7 @@ cs2_m:
     ldx ui_slot
     lda month_start_lo,x
     clc
-    adc #4
+    adc first_weekday
     sta m_r
     lda month_start_hi,x
     adc #0

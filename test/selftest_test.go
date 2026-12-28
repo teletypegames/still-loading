@@ -33,11 +33,12 @@ var accents = []rune("áéíóöőúüű")
 var symbolLine = regexp.MustCompile(`^\s*(\w+)\s*=\s*\$([0-9a-f]+)`)
 
 // acme assembles a source from the repo's root; it returns the file's bytes and ACME's symbols.
-func acme(t *testing.T, source string) ([]byte, map[string]uint16) {
+func acme(t *testing.T, source string, defines ...string) ([]byte, map[string]uint16) {
 	t.Helper()
 	directory := t.TempDir()
 	programPath, listPath := filepath.Join(directory, "test.prg"), filepath.Join(directory, "sym.txt")
-	command := exec.Command("acme", "-f", "cbm", "-DAUTOPLAY=1", "-l", listPath, "-o", programPath, source)
+	arguments := append(defines, "-f", "cbm", "-DAUTOPLAY=1", "-l", listPath, "-o", programPath, source)
+	command := exec.Command("acme", arguments...)
 	command.Dir = ".."
 	if output, problem := command.CombinedOutput(); problem != nil {
 		t.Fatalf("acme: %v\n%s", problem, output)
@@ -139,14 +140,24 @@ func printedTexts(language sim.Language, symbols map[string]uint16) []printed {
 	return texts
 }
 
-// TestPrintsEveryText prints every text of both languages on the 6502 and reads it back from the screen.
-func TestPrintsEveryText(t *testing.T) {
-	hungarian, problem := sim.HungarianTexts()
-	if problem != nil {
-		t.Fatal(problem)
+// languages are the files of every edition.
+func languages(t *testing.T) []sim.Language {
+	t.Helper()
+	var all []sim.Language
+	for _, edition := range sim.Editions {
+		files, problem := edition.Languages()
+		if problem != nil {
+			t.Fatal(problem)
+		}
+		all = append(all, files...)
 	}
+	return all
+}
+
+// TestPrintsEveryText prints every text of every language file on the 6502 and reads it back from the screen.
+func TestPrintsEveryText(t *testing.T) {
 	program, symbols := assemble(t)
-	for _, language := range []sim.Language{sim.EnglishTexts(), hungarian} {
+	for _, language := range languages(t) {
 		t.Run(language.Name, func(t *testing.T) {
 			memory, processor := load(program)
 			file := languageFile(t, language.Name, symbols)
@@ -192,8 +203,19 @@ func printAndRead(t *testing.T, memory *cpu.FlatMemory, processor *cpu.CPU, symb
 	}
 }
 
+// TestSelftest plays the self-test years of every edition on the 6502.
 func TestSelftest(t *testing.T) {
-	program, symbols := assemble(t)
+	for _, edition := range sim.Editions {
+		t.Run(strconv.Itoa(edition.Year), func(t *testing.T) {
+			t.Parallel()
+			playSelftest(t, edition)
+		})
+	}
+}
+
+func playSelftest(t *testing.T, edition *sim.Edition) {
+	t.Helper()
+	program, symbols := acme(t, "test/main.asm", fmt.Sprintf("-DEDITION=%d", edition.Year))
 	for _, name := range []string{"selftest", "ui_fail", "ui_slot", "ui_step", "hash", "p_score"} {
 		if _, ok := symbols[name]; !ok {
 			t.Fatalf("no symbol %s", name)

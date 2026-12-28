@@ -127,7 +127,7 @@ force_list:
     lda ui_count
     bne fl_some
     jsr check_bankrupt
-    jmp end_screen
+    jmp album_open
 fl_some:
     lda #4
     sta list_row0

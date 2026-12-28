@@ -82,9 +82,9 @@ func (g *Game) isPresence(e Event) bool {
 	case EvExpo:
 		return g.ExpoBooked[e.A]
 	case EvFamily:
-		return Family[e.A].Kind == FamPresence
+		return g.Edition.Family[e.A].Kind == FamPresence
 	case EvWork:
-		return Work[e.A].Kind == WorkDeadline
+		return g.Edition.Work[e.A].Kind == WorkDeadline
 	}
 	return false
 }
@@ -149,7 +149,7 @@ func (g *Game) dispatch(e Event) *Pending {
 	case EvNews:
 		return g.news(e)
 	case EvFamily:
-		f := Family[e.A]
+		f := g.Edition.Family[e.A]
 		if f.Kind == FamRequest {
 			g.Decisions++
 			return &Pending{Kind: PkFamilyReq, Ev: e}
@@ -158,7 +158,7 @@ func (g *Game) dispatch(e Event) *Pending {
 		g.familyResult(f.Member, true)
 		return &Pending{Kind: PkFamily, Ev: e}
 	case EvWork:
-		if Work[e.A].Kind == WorkOvertime {
+		if g.Edition.Work[e.A].Kind == WorkOvertime {
 			g.Decisions++
 			return &Pending{Kind: PkOvertime, Ev: e}
 		}
@@ -185,7 +185,7 @@ func (g *Game) missed(e Event) {
 			}
 		}
 	case EvFamily:
-		g.familyResult(Family[e.A].Member, false)
+		g.familyResult(g.Edition.Family[e.A].Member, false)
 	case EvWork:
 		g.spend(DeadlinePenalty)
 		g.Cov[CovDeadline]++
@@ -201,7 +201,7 @@ func (g *Game) Choose(p *Pending, c int) *Pending {
 			mk, fam = fam, mk
 		}
 		late := g.R.N(2) == 0
-		f := Family[fam.A]
+		f := g.Edition.Family[fam.A]
 		if late {
 			g.familyResult(f.Member, false)
 			g.Cov[CovDawnLate]++
@@ -265,7 +265,7 @@ func (g *Game) CheckBankrupt() bool {
 // ---- news ----
 
 func (g *Game) news(e Event) *Pending {
-	n := NewsList[e.A]
+	n := g.Edition.News[e.A]
 	switch n.Effect {
 	case NewsTrend:
 		t := g.Trend[n.A] + n.B
@@ -494,7 +494,7 @@ func (g *Game) expo(e Event) *Pending {
 			a = 20
 		}
 		n += a
-		c := Items[it.Type].Cat
+		c := g.Edition.Items[it.Type].Cat
 		switch c {
 		case CatMachine:
 			m = true
@@ -503,7 +503,7 @@ func (g *Game) expo(e Event) *Pending {
 		case CatMonitor:
 			mon = true
 		}
-		if c == ExpoThemes[e.A] {
+		if c == g.Edition.ExpoThemes[e.A] {
 			n += 10
 		}
 		it.Loc = LocShelf
@@ -724,7 +724,7 @@ func (g *Game) trade(e Event) *Pending {
 		p.Item = i
 	} else {
 		for i, it := range g.Items {
-			if it.Loc == LocShelf && !Items[it.Type].Grail && likes&(1<<Items[it.Type].Cat) != 0 {
+			if it.Loc == LocShelf && !g.Edition.Items[it.Type].Grail && likes&(1<<g.Edition.Items[it.Type].Cat) != 0 {
 				p.Item = i
 				break
 			}
@@ -757,7 +757,7 @@ func (g *Game) TradeOK(p *Pending) bool {
 		return g.Fits(p.HisType)
 	}
 	yours := g.Items[p.Item]
-	return yours.Loc == LocShelf && g.SpaceUsed()-Items[yours.Type].Size+Items[p.HisType].Size <= g.Cap
+	return yours.Loc == LocShelf && g.SpaceUsed()-g.Edition.Items[yours.Type].Size+g.Edition.Items[p.HisType].Size <= g.Cap
 }
 
 // Accept takes the offer.
@@ -801,7 +801,7 @@ func (g *Game) Counter(p *Pending) bool {
 
 // FamilyAnswer answers a request: yes costs its price and counts as being there.
 func (g *Game) FamilyAnswer(p *Pending, yes bool) {
-	f := Family[p.Ev.A]
+	f := g.Edition.Family[p.Ev.A]
 	if yes {
 		g.spend(f.Cost)
 	}
@@ -819,9 +819,9 @@ func (g *Game) OvertimeAnswer(yes bool) {
 // TrendCheck runs a trend news on a trend set to start and returns the new trend and the branch it ran (CovTrendHigh,
 // CovTrendLow, or -1): the self-test's check of the clamp, which a played year does not reach (the trends drift
 // back to 100 every week, and no news moves one by more than 60).
-func TrendCheck(start, news int) (int, int) {
-	g := New(1, 1)
-	n := NewsList[news]
+func TrendCheck(edition *Edition, start, news int) (int, int) {
+	g := New(edition, 1, 1)
+	n := g.Edition.News[news]
 	g.Trend[n.A] = start
 	g.news(Event{Type: EvNews, A: news})
 	switch {

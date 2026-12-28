@@ -244,6 +244,7 @@ li_end_hi   = STATE + $153
 li_bid_lo   = STATE + $158
 li_bid_hi   = STATE + $15d
 li_bot      = STATE + $162
+g_edition   = STATE + $167  ; the year's edition: 0 is 2027, as in the saved years of the first versions
 
 ev_day_lo   = STATE + $180  ; 128 each
 ev_day_hi   = STATE + $200
@@ -338,7 +339,8 @@ rec_score_mi = STATE + $64f
 rec_score_hi = STATE + $65e
 rec_name    = STATE + $66d  ; 15 x 3 letters
 rec_grails  = STATE + $6a0  ; 15
-rec_showcase = STATE + $6af ; bit per grail owned in any year; with the records on the disk
+rec_showcase = STATE + $6af ; 2: bit per grail owned in any year; with the records on the disk
+rec_edition = STATE + $6b1  ; 15: the edition of a record's year
 ui_name     = STATE + $5d0  ; 3
 num_rec     = STATE + $5d3  ; 3
 ui_item     = STATE + $5d6

@@ -87,12 +87,13 @@ var ScreenTexts = []Text{
 	{"txt_t_car", "car - flea markets"},
 	{"txt_t_cal", "calendar"},
 	{"txt_t_year", "a new year"},
+	{"txt_t_years", "which year?"},
 	{"txt_t_records", "hall of records"},
 	{"txt_t_story", "story"},
 	{"txt_t_grail", "a grail is yours"},
 	{"txt_t_showcase", "the showcase"},
 	{"txt_sc_found", "grails so far: "},
-	{"txt_sc_of", " of 8"},
+	{"txt_sc_of", " of 16"},
 	{"txt_t_credits", "credits"},
 
 	// the hub
@@ -328,6 +329,13 @@ var ScreenTexts = []Text{
 	{"txt_lo_gone", "it is gone unless you have saved it."},
 	{"txt_lo_go", "go on"},
 
+	// the choice of the year
+	{"txt_yr_wait", "the year is loading..."},
+	{"txt_yr_1987", "1987"},
+	{"txt_yr_1994", "1994"},
+	{"txt_yr_2027", "2027"},
+	{"txt_yr_2038", "2038"},
+
 	// a new year
 	{"txt_yc1", "a new year. a hobby that costs money."},
 	{"txt_yc2", "a family that wants you at home."},
@@ -338,6 +346,10 @@ var ScreenTexts = []Text{
 	{"txt_yc7", "don't miss what matters."},
 	{"txt_yc_go", "into the garage"},
 
+	// the album of the year
+	{"txt_t_album", "the family album"},
+	{"txt_al_find", "the find of the year: "},
+
 	// the year's end
 	{"txt_es_over", "the year is over. still loading..."},
 	{"txt_es_broke", "the money ran out. the year is over."},
@@ -346,7 +358,6 @@ var ScreenTexts = []Text{
 	{"txt_es_all", "all of them: +$1000"},
 	{"txt_es_score", "score"},
 	{"txt_es_record", "record "},
-	{"txt_es_home", "...and at home"},
 	{"txt_es_new", "a new record! your name:"},
 	{"txt_ro_empty", "-"},
 	{"txt_ro_grails", " grails"},
@@ -380,23 +391,9 @@ var ScreenTables = []TextTable{
 	{"tx_lenhint", []string{"about 60 decisions, 10 min ", "about 80 decisions, 20 min ", "about 100 decisions, 30 min"}},
 	{"tx_jobnote", []string{"safe", "risk", "sun", "+2"}},
 	{"tx_solder", []string{"smoke. it will come back worse.", "it holds. no better, no worse.", "clean joints. a step better.", "perfect. like from the factory."}},
-	{"tx_epil", []string{"lili still asks about the old", "lili helped at your stand. she", "lili runs the stand better than", "lili spent the year with friends."}},
-	{"tx_epil2", []string{"machines. maybe next year.", "wants her own c64 for her birthday.", "you. she calls it: still loading.", "the garage was always closed to her."}},
-	{"tx_grailstory", GrailStories},
-	{"tx_epia", []string{"alex says the garage is too small.", "alex has stopped asking when"}},
-	{"tx_epia2", []string{"but says it smiling.", "you'll be home. that is the worst."}},
-}
-
-// GrailStories are the grails' own words, in the order of Items.
-var GrailStories = []string{
-	"germany, 1986: a million c64s sold.\nthe party guests got a gilded one.",
-	"the c64's heir, 1991. cancelled\nbefore it was ready; the last ones\nwere sold off with the furniture.",
-	"a portable from 1985. the buyers\nliked it. the company did not.",
-	"a unix machine from 1985. then came\nthe amiga, and this one stayed home.",
-	"japan, 1982: the c64's little sister.\n2k of memory, and no basic without\na cartridge.",
-	"1977: screen, tape and keyboard in\none case. the keys look like\nchewing gum, and feel like it.",
-	"1986: a whole pc that docks to the\nside of an amiga 1000.",
-	"eight galaxies on one tape, and in\n40 years nobody has opened it.\nneither will you.",
+	{"tx_album", []string{"lili still asks about the old\nmachines. maybe next year.", "lili helped at your stand. she\nwants her own c64 for her birthday.", "lili runs the stand better than\nyou. she calls it: still loading.", "lili spent the year with friends.\nthe garage was always closed to her.", "alex says the garage is too small.\nbut says it smiling.", "alex has stopped asking when\nyou'll be home. that is the worst."}},
+	{"tx_yearline", []string{"the golden age. the c64 is new, the\nold ones are of the seventies.", "everybody buys a pc. your childhood\nstands beside the bin.", "the old machines are worth more\nthan ever.", "over fifty years old, and still\nloading."}},
+	{"tx_grail", column(GrailList, func(grail Grail) string { return grail.Name })},
 }
 
 // StoryLines is the title's story, a row each.
