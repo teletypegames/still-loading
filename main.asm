@@ -154,17 +154,17 @@ copy_charset:
     ldx #0
 cc_loop:
     !for p, 0, 7 {
-    lda CHARSET + p * $100,x
+    lda CHARS_ROM + p * $100,x
     sta CHARSET + p * $100,x
     }
     inx
     bne cc_loop
-    ldx #accents_end - accents - 1
+    ldx #accents_end - accents
 cc_accents:              ; the Hungarian letters over graphics characters the game does not use
-    lda accents,x
-    sta CHARSET + FIRST_ACCENT * 8,x
+    lda accents - 1,x
+    sta CHARSET + FIRST_ACCENT * 8 - 1,x
     dex
-    bpl cc_accents
+    bne cc_accents
     lda #BANK_KERNAL
     sta CPU_PORT
     rts

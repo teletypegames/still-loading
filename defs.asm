@@ -9,6 +9,7 @@ TEXTS_SIZE = $2800
 LOADBUF  = $9200         ; a saved year on its way in, until it is known to be whole; a picture from the disk
 LOADBUF_SIZE = $600
 CHARSET  = $d000         ; the ROM's characters, copied to the RAM under them (VIC bank 3 sees it)
+CHARS_ROM = $d800        ; the ROM's lower and upper case set
 SCREEN   = $c800         ; text screen; the picture's rows hold the hub bitmap's colours
 COLRAM   = $d800
 COLOFF   = (>COLRAM) - (>SCREEN)

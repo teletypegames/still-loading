@@ -8,6 +8,7 @@ Four years to choose from, a showcase for the grails, and a family album.
 - The showcase: a grail you once owned stays there from year to year, with its picture and its story; there are sixteen
 - New year's eve opens the family album: photos of Lili, of Alex and of the find of the year, by how the year went
 - The hall of records shows which year a score was made in
+- The texts are in lower and upper case instead of capitals only, with the accented capitals of Hungarian
 - The screen stays still while the drive works (language, saved year), and no garbage flashes when a picture comes or goes
 - Saved years and records of 1.4.0 still load
 
