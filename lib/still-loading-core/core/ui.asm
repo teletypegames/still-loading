@@ -49,6 +49,7 @@ rh_done:
 
 ; ---- the directions repeat while held: joyrep = joynew + the repeats ----
 read_repeat:
+    jsr bar_flash
     jsr read_hold
     lda joyb
     and #JOY_UP | JOY_DOWN | JOY_LEFT | JOY_RIGHT
@@ -90,26 +91,197 @@ rr_none:
 ; the frame of a screen: title row 0, a line on row 1, status row 24
 ; ============================================================
 
-; ---- a new text screen with the title at A (lo) X (hi) ----
-scr_begin:
+; ---- +screen: place, title follow the jsr ----
+scr_open:
+    jsr inline_args
+    ldy #1
+    lda (inlptr),y
+    sta ui_place
+    iny
+    lda (inlptr),y
     sta ptr4
-    stx ptr4+1
+    iny
+    lda (inlptr),y
+    sta ptr4+1
+    jsr inline_skip
     lda #0
     sta scr_pic
     jsr text_mode
     jsr clear_screen
+    jsr menu_reset
+    ldx #1
+    jsr line_row
+    lda in_year
+    bne so_year
+    sta ui_cashflash     ; before and after a year: the title alone
     +at 0, 1
     +ink WHITE
+    jmp so_title
+so_year:
+    jsr bar_draw
+    jsr status_row
+    lda #2
+    sta ui_titleend
+    ldy #0
+    lda (ptr4),y
+    beq so_done
+    jsr title_more
+    jsr so_title
+title_close:             ; the space after the title
+    lda pcol
+    sta ui_titleend
+    lda #$20
+    jmp print_ch
+so_title:
     lda ptr4
     ldx ptr4+1
-    jsr print_z
-    lda #DIM
+    jmp print_z
+so_done:
+    rts
+
+; ---- the cursor to the title's end, to add to it; title_close ends it ----
+title_more:
+    lda #1
+    sta prow
+    lda ui_titleend
+    sta pcol
+    +ink YELLOW
+    lda #$20
+    jmp print_ch
+
+; ============================================================
+; the top bar, row 0: the place, the cash, the date
+; ============================================================
+CASH_END    = 27         ; the cash's last column
+CASH_WIDTH  = 8
+FLASH_TIME  = 48         ; frames
+
+bar_draw:
+    +ink WHITE
+    ldx #0
+    ldy #1
+    jsr clear_rows
+    +at 0, 1
+    ldx ui_place
+    +prtab tx_place_lo, tx_place_hi
+    lda #29              ; the date ends in column 38
+    sta pcol
+    +ink LGREY
+    jsr print_date
+    lda pcol
+    cmp #39
+    beq bar_cash
+    +at 0, 29
+    lda #$20
+    jsr print_ch
+    jsr print_date
+bar_cash:
+    sec                  ; more or less than the bar showed?
+    lda g_cash
+    sbc ui_cashseen
+    sta tmp1
+    lda g_cash+1
+    sbc ui_cashseen+1
+    sta tmp2
+    lda g_cash+2
+    sbc ui_cashseen+2
+    tax
+    ora tmp1
+    ora tmp2
+    beq bc_print
+    lda #LGREEN
+    cpx #$80
+    bcc bc_ink
+    lda #LRED
+bc_ink:
+    sta ui_cashink
+    lda #FLASH_TIME
+    sta ui_cashflash
+    jsr cash_seen
+bc_print:
+    jsr cash_ink
     sta pcolor
-    ldx #1
-    lda #HLINE
-    jsr hline
-    jsr menu_reset
-    jmp status_row
+    lda g_cash+2
+    bmi bc_neg
+    sta num+2
+    lda g_cash+1
+    sta num+1
+    lda g_cash
+    sta num
+    jmp bc_digits
+bc_neg:
+    sec
+    lda #0
+    sbc g_cash
+    sta num
+    lda #0
+    sbc g_cash+1
+    sta num+1
+    lda #0
+    sbc g_cash+2
+    sta num+2
+bc_digits:
+    jsr to_dec
+    sta tmp3             ; the digits
+    lda #0
+    sta prow
+    lda #CASH_END
+    sec
+    sbc tmp3
+    sta pcol
+    bit g_cash+2
+    bpl bc_dollar
+    dec pcol
+    lda #$2d             ; '-'
+    jsr print_ch
+bc_dollar:
+    lda #$24             ; '$'
+    jsr print_ch
+    ldx tmp3
+    jmp print_digits
+
+; ---- the bar knows the cash ----
+cash_seen:
+    lda g_cash
+    sta ui_cashseen
+    lda g_cash+1
+    sta ui_cashseen+1
+    lda g_cash+2
+    sta ui_cashseen+2
+    rts
+
+; ---- A = the cash's colour at rest ----
+cash_ink:
+    lda #LGREEN
+    bit g_cash+2
+    bpl ci_done
+    lda #LRED
+ci_done:
+    rts
+
+; ---- a frame of the flash ----
+bar_flash:
+    lda ui_cashflash
+    beq bf_done
+    dec ui_cashflash
+    beq bf_rest
+    and #8
+    beq bf_white
+    lda ui_cashink
+    bne bf_put
+bf_white:
+    lda #WHITE
+    bne bf_put
+bf_rest:
+    jsr cash_ink
+bf_put:
+    ldy #CASH_WIDTH - 1
+bf_loop:
+    sta COLRAM + CASH_END + 1 - CASH_WIDTH,y
+    dey
+    bpl bf_loop
+bf_done:
+    rts
 
 ; ---- the text mode for the whole screen (the hub's split off) ----
 text_mode:
@@ -120,23 +292,27 @@ text_mode:
     jsr band_set
     +text_mode_done
 
-; ---- row 24: the cash, the date ----
+; ---- the bottom bar, row 24: space, reputation, grails ----
 status_row:
-    lda #LGREY
-    sta pcolor
+    lda in_year
+    beq sr_done
+    ldx #23
+    jsr line_row
+    +ink LGREY
     ldx #24
     ldy #25
     jsr clear_rows
-    lda in_year
-    bne sr_go
+    +say 24, 1, LGREY, txt_space
+    +ink WHITE
+    jsr print_space
+    +sayc LGREY, txt_rep
+    +ink YELLOW
+    jsr print_rep
+    +sayc LGREY, txt_status_grails
+    +ink WHITE
+    jmp print_grails
+sr_done:
     rts
-sr_go:
-    +at 24, 1
-    +ink LGREEN
-    +prmoney g_cash
-    +at 24, 26
-    +ink LGREY
-    jmp print_date
 
 ; ---- a line on row X ----
 line_row:
@@ -765,6 +941,10 @@ ls_new:
 ls_top:
     stx ui_top
     jsr list_draw
+    lda selvec+1
+    beq ls_go
+    jsr mu_callsel
+ls_go:
     +setupd list_update
     rts
 

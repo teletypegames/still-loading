@@ -32,13 +32,11 @@ ok_menu:
 ; the month's end
 ; ============================================================
 month_screen:
-    lda #<txt_t_month
-    ldx #>txt_t_month
-    jsr scr_begin
-    +at 0, 8
-    +ink WHITE
+    +screen PLACE_GARAGE, txt_t_month
+    jsr title_more
     ldx pe_a
     +prtab tx_monthname_lo, tx_monthname_hi
+    jsr title_close
     +say 3, 3, LGREY, txt_m_allow
     +at 3, 28
     +ink LGREEN
@@ -123,10 +121,7 @@ cv_next:
 
 ; ---- in debt: pick what goes at 60% ----
 force_list:
-    lda #<txt_t_force
-    ldx #>txt_t_force
-    jsr scr_begin
-    +say 2, 1, LRED, txt_m_debt
+    +screen PLACE_GARAGE, txt_t_force
     lda #$ff
     jsr collect_items
     lda ui_count
@@ -175,22 +170,13 @@ force_pick:
 ; news, a grail rumour
 ; ============================================================
 news_screen:
-    jsr text_mode
-    jsr clear_screen
-    jsr menu_reset
-    jsr status_row
-    lda #0
-    sta scr_pic
+    +screen PLACE_GARAGE, txt_wire
     +setpic PIC_NEWS, 12
     +ink LGREY
-    ldx #2
+    ldx #3
     jsr box_row
     ldx #10
     jsr box_row
-    +say 3, 4, YELLOW, txt_wire
-    +at 3, 26
-    +ink LGREY
-    jsr print_date
     +at 5, 4
     +ink WHITE
     ldx pe_a
@@ -215,9 +201,7 @@ box_row:
     jmp hline
 
 rumour_screen:
-    lda #<txt_t_rumour
-    ldx #>txt_t_rumour
-    jsr scr_begin
+    +screen PLACE_GARAGE, txt_t_rumour
     +setpic PIC_PHONE, 12
     +say 4, 3, WHITE, txt_rum1
     +at 6, 5
@@ -240,10 +224,7 @@ rumour_screen:
 ; a clash
 ; ============================================================
 clash_screen:
-    lda #<txt_t_clash
-    ldx #>txt_t_clash
-    jsr scr_begin
-    +say 0, 24, YELLOW, txt_clash
+    +screen PLACE_GARAGE, txt_t_clash
     +say 3, 2, WHITE, txt_cl_two
     +say 5, 2, YELLOW, txt_cl_a
     +ink WHITE
@@ -326,12 +307,7 @@ clash_go:
 ; the flea market
 ; ============================================================
 market_screen:
-    lda #<txt_t_market
-    ldx #>txt_t_market
-    jsr scr_begin
-    +at 0, 26
-    +ink LGREY
-    jsr print_date
+    +screen PLACE_MARKET, txt_t_market
     lda p_open
     cmp #$0f
     beq mk_full
@@ -458,18 +434,12 @@ stall_pick:
     jmp box_screen
 
 stall_screen:
-    lda #<txt_t_stall
-    ldx #>txt_t_stall
-    jsr scr_begin
+    +screen PLACE_MARKET, txt_t_stall
     +setpic PIC_MARKET, 14
-    +at 0, 1
-    +ink WHITE
+    jsr title_more
     ldx ui_slot
     +prtab tx_stall_lo, tx_stall_hi
-    +at 2, 1
-    +ink DIM
-    ldx ui_slot
-    +prtab tx_stallblurb_lo, tx_stallblurb_hi
+    jsr title_close
     +say 4, 3, LGREY, txt_st_head
     lda #0
     sta ui_j
@@ -489,7 +459,7 @@ ss_item:
     ldx ui_i
     lda st_type,x
     jsr print_item
-    lda #20
+    lda #21
     sta pcol
     +ink LGREY
     ldx ui_i
@@ -551,11 +521,35 @@ ss_add:
 ss_done:
     +ink LGREY
     +optback 9, 3, market_screen, txt_back
-    +say 10, 3, DIM, txt_ask_legend
-    +say 12, 1, LGREY, txt_cash_space
-    +ink WHITE
-    jsr print_space
+    lda #<stall_detail
+    sta selvec
+    lda #>stall_detail
+    sta selvec+1
     jmp menu_start
+
+; ---- row 11: the estimate of the item under the cursor ----
+stall_detail:
+    +ink LGREY
+    ldx #11
+    ldy #12
+    jsr clear_rows
+    lda menu_sel
+    cmp #3
+    bcs sd_done
+    lda ui_slot
+    asl
+    adc ui_slot
+    adc menu_sel
+    sta ui_item
+    +say 11, 3, LGREY, txt_hg_est
+    +ink WHITE
+    ldx ui_item
+    jsr stall_band
+    ldx ui_item
+    jsr stall_verdict
+    jmp print_verdict
+sd_done:
+    rts
 
 haggle_pick:
     lda menu_sel
@@ -569,19 +563,19 @@ haggle_pick:
     sta ui_msg
     lda #1
     sta ui_offer
-    lda #<txt_t_haggle
-    ldx #>txt_t_haggle
-    jsr scr_begin
+    +screen PLACE_MARKET, txt_t_haggle
     +setpic PIC_MARKET, 14
-    +at 0, 17
-    +ink WHITE
+    jsr title_more
     ldx ui_slot
     +prtab tx_stall_lo, tx_stall_hi
+    jsr title_close
     jsr haggle_body
     jmp menu_start
 
 ; ---- the seller's answer, on the same screen ----
 haggle_again:
+    jsr bar_draw
+    jsr status_row
     jsr haggle_body
     jmp menu_draw
 
@@ -636,9 +630,6 @@ hs_asks:
 hs_round:
     jsr print_a
     +prc txt_of3
-    +say 12, 1, LGREY, txt_cash_space
-    +ink WHITE
-    jsr print_space
     +at 8, 3
     ldx ui_item
     lda st_state,x
@@ -711,7 +702,8 @@ haggle_leave:
     jsr stall_screen
     pla
     sta menu_sel
-    jmp menu_draw
+    jsr menu_draw
+    jmp stall_detail
 
 ; ---- left / right: the next step of the slider ----
 haggle_adjust:
@@ -885,13 +877,10 @@ print_band:
     jmp print_v
 
 box_screen:
-    lda #<txt_t_box
-    ldx #>txt_t_box
-    jsr scr_begin
+    +screen PLACE_MARKET, txt_t_box
     +setpic PIC_MARKET, 12
-    +say 3, 3, WHITE, txt_box1
-    +say 4, 3, LGREY, txt_box2
-    +say 6, 3, LGREEN, txt_box3
+    +say 4, 3, WHITE, txt_box2
+    +say 5, 3, LGREY, txt_box3
     +ink LGREY
     +opt 9, 3, box_buy, txt_box_buy
     +optback 10, 3, market_screen, txt_back
@@ -909,9 +898,7 @@ bb_no:
 ; the expo's day
 ; ============================================================
 expo_screen:
-    lda #<txt_t_exres
-    ldx #>txt_t_exres
-    jsr scr_begin
+    +screen PLACE_EXPO, txt_t_exres
     +setpic PIC_EXPO, 12
     +at 3, 3
     +ink WHITE
@@ -932,16 +919,13 @@ expo_screen:
     bne ex2_done
     +say 8, 3, LBLUE, txt_ex_lili
 ex2_done:
-    +say 10, 3, DIM, txt_ex_back
     jmp ok_menu
 
 ; ============================================================
 ; BidBox: won, the last minute, lost; a sale
 ; ============================================================
 aucwon_screen:
-    lda #<txt_t_auction
-    ldx #>txt_t_auction
-    jsr scr_begin
+    +screen PLACE_BIDBOX, txt_t_auction
     +setpic PIC_AUCTION, 12
     +sfx SFX_CASH
     +say 3, 3, LGREEN, txt_au_won
@@ -961,9 +945,7 @@ aucwon_screen:
     jmp ok_menu
 
 auclast_screen:
-    lda #<txt_t_auction
-    ldx #>txt_t_auction
-    jsr scr_begin
+    +screen PLACE_BIDBOX, txt_t_auction
     +at 3, 3
     +ink WHITE
     ldx pe_a
@@ -1036,9 +1018,7 @@ raise_go:
     jmp show_pending
 
 auclost_screen:
-    lda #<txt_t_auction
-    ldx #>txt_t_auction
-    jsr scr_begin
+    +screen PLACE_BIDBOX, txt_t_auction
     +setpic PIC_AUCTION, 12
     +sfx SFX_BAD
     +at 3, 3
@@ -1056,9 +1036,7 @@ al_outbid:
     jmp ok_menu
 
 sale_screen:
-    lda #<txt_t_sale
-    ldx #>txt_t_sale
-    jsr scr_begin
+    +screen PLACE_BIDBOX, txt_t_sale
     +setpic PIC_AUCTION, 12
     +at 3, 3
     +ink WHITE
@@ -1098,9 +1076,7 @@ sa_done:
 ; the bench's result
 ; ============================================================
 benchres_screen:
-    lda #<txt_t_bench
-    ldx #>txt_t_bench
-    jsr scr_begin
+    +screen PLACE_BENCH, txt_t_bench
     +setpic PIC_BENCH, 13
     +at 3, 3
     +ink WHITE
@@ -1145,12 +1121,7 @@ br_done:
 ; a trade offer on the phone
 ; ============================================================
 trade_screen:
-    lda #<txt_t_trade
-    ldx #>txt_t_trade
-    jsr scr_begin
-    +at 0, 26
-    +ink LGREY
-    jsr print_date
+    +screen PLACE_PHONE, txt_t_trade
     +say 3, 2, LGREY, txt_tr_from
     +ink WHITE
     ldx p_coll
@@ -1261,9 +1232,7 @@ trade_counter:
     jmp trade_screen
 tc_no:
     +sfx SFX_BAD
-    lda #<txt_t_trade
-    ldx #>txt_t_trade
-    jsr scr_begin
+    +screen PLACE_PHONE, txt_t_trade
     +say 4, 3, LRED, txt_tr_hungup
     lda #0
     sta ui_msg
@@ -1277,14 +1246,9 @@ trade_decline:
 ; family and work
 ; ============================================================
 family_screen:
-    lda #<txt_t_family
-    ldx #>txt_t_family
-    jsr scr_begin
+    +screen PLACE_HOME, txt_t_family
     +setpic PIC_FAMILY, 12
     +sfx SFX_FAMILY
-    +at 0, 26
-    +ink LGREY
-    jsr print_date
     +at 3, 3
     +ink WHITE
     ldx pe_a
@@ -1311,9 +1275,7 @@ fa_hist:
     jmp ok_menu
 
 famreq_screen:
-    lda #<txt_t_family
-    ldx #>txt_t_family
-    jsr scr_begin
+    +screen PLACE_HOME, txt_t_family
     +setpic PIC_FAMILY, 12
     +at 3, 3
     +ink WHITE
@@ -1348,9 +1310,7 @@ famreq_no:
     jmp answer_done
 
 overtime_screen:
-    lda #<txt_t_work
-    ldx #>txt_t_work
-    jsr scr_begin
+    +screen PLACE_OFFICE, txt_t_work
     +setpic PIC_WORK, 12
     +at 3, 3
     +ink WHITE
@@ -1377,9 +1337,7 @@ ot_no:
     jmp answer_done
 
 deadline_screen:
-    lda #<txt_t_work
-    ldx #>txt_t_work
-    jsr scr_begin
+    +screen PLACE_OFFICE, txt_t_work
     +setpic PIC_WORK, 12
     +at 3, 3
     +ink WHITE

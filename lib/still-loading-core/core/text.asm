@@ -210,6 +210,7 @@ td_loop:
 print_num:
     jsr to_dec
     tax
+print_digits:            ; the X digits to_dec left
 pn_loop:
     dex
     stx tmp4

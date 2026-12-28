@@ -4,7 +4,8 @@
 ; (no bytes)
 ; -----------------------------------------------------------
 
-HUB_ROWS = 15            ; the bitmap's character rows on the hub
+HUB_ROW  = 2             ; the garage's picture: its first screen row, and its rows
+HUB_ROWS = 15
 
 ; ---- the event types (tools/sl/sim/game.go) ----
 EV_NONE     = 0
@@ -312,6 +313,11 @@ ui_month    = STATE + $54c
 ui_hand     = STATE + $54d  ; the item in the player's hand + 1 (0: none)
 ui_listof   = STATE + $54e  ; 2: the last list's pick handler: the same list opens where it was left
 ui_listsel  = STATE + $550
+ui_place    = STATE + $554  ; where the player is (PLACE_*), the top bar's left end
+ui_titleend = STATE + $555  ; the column after the title in row 1
+ui_cashseen = STATE + $556  ; 3: the cash the bar shows; a change flashes
+ui_cashink  = STATE + $559  ; the flash's colour
+ui_cashflash = STATE + $55a ; its frames left
 ui_offer    = STATE + $551  ; the haggling slider's step
 firehold    = STATE + $552  ; frames the stick's fire is held; 0: up, or the hold is used up
 fire_now    = STATE + $553  ; 1: fire counts when pressed, not when released (the solder game)
@@ -387,6 +393,23 @@ STATE_END   = STATE + $780
 !macro ink .color {
     lda #.color
     sta pcolor
+}
+
+; ---- the places of the top bar (tx_place) ----
+PLACE_GARAGE = 0
+PLACE_BIDBOX = 1
+PLACE_BENCH  = 2
+PLACE_PHONE  = 3
+PLACE_MARKET = 4
+PLACE_EXPO   = 5
+PLACE_HOME   = 6
+PLACE_OFFICE = 7
+
+; ---- a new text screen: the place in the top bar, the title in the line under it ----
+!macro screen .place, .title {
+    jsr scr_open
+    !byte .place
+    !word .title
 }
 
 ; a menu entry, printed in pcolor: fire runs the handler

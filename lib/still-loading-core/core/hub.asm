@@ -1,6 +1,6 @@
 ; -----------------------------------------------------------
-; hub.asm - the garage: the picture's seven points, the
-; status bar below it, NEXT
+; hub.asm - the garage: the picture's seven points and NEXT,
+; the item in the hand (the panel below is info.asm)
 ; -----------------------------------------------------------
 
 HOT_POSTER   = 0
@@ -12,9 +12,10 @@ HOT_BENCH    = 5
 HOT_CAR      = 6
 HOT_NEXT     = 7         ; not on the picture: the words at the end of row 24
 NUM_HOT      = 8
-NEXT_COL     = 25
+NEXT_COL     = 33
+LABEL_ROW    = 18
 
-; the points' cells on the picture (rows 0-14)
+; the points' cells on the picture (its rows 0-14)
 hot_r0:    !byte 0, 0, 0, 6, 5, 6, 10
 hot_r1:    !byte 4, 4, 5, 9, 7, 8, 14
 hot_c0:    !byte 1, 15, 28, 1, 13, 25, 1
@@ -49,9 +50,12 @@ hi_karl:
     jmp karl_screen
 hi_draw:
     jsr hand_check
+    lda #PLACE_GARAGE
+    sta ui_place
     jsr text_mode
     jsr clear_screen
-    lda #0
+    jsr bar_draw
+    lda #HUB_ROW
     sta pic_row
     lda #HUB_ROWS
     sta pic_h
@@ -59,53 +63,17 @@ hi_draw:
     jsr hub_status
     lda #0
     sta ui_flash
-    +hub_shown           ; (A = 0)
+    +hub_shown
     +setupd hub_update
     rts
 
-; ---- the status bar, rows 16-24; row 15 stays empty, so the raster split
-; never shows text in bitmap mode ----
+; ---- rows 18-24: the point, its panel, the bottom bar; rows 1 and 17 stay empty, the raster
+; switches there ----
 hub_status:
-    +ink BLACK
-    ldx #15
-    ldy #16
-    jsr clear_rows
-    +at 16, 1
-    +ink WHITE
-    jsr print_date
-    lda #$20
-    jsr print_ch
-    +prc txt_2027
-    +at 16, 28
-    +ink LGREEN
-    +prmoney g_cash
-    +say 17, 1, LGREY, txt_space
-    +ink WHITE
-    jsr print_space
-    +sayc LGREY, txt_rep
-    +ink YELLOW
-    jsr print_rep
-    +say 17, 28, LGREY, txt_grails
-    +ink WHITE
-    jsr print_grails
-    +at 18, 1
-    jsr print_trends
-    jsr hub_label
-    lda ui_hand
-    beq hs_empty
-    jsr hand_status
-    jmp hs_help
-hs_empty:
-    lda #2
-    ldx #20
-    jsr print_upcoming
-    jsr hub_tip
-hs_help:
-    ldx #23
-    jsr line_row
-    +say 24, 1, DIM, txt_hub_help
+    jsr status_row
     +say 24, NEXT_COL, LGREY, txt_next
-    rts
+    jsr hub_label
+    jmp hub_info
 
 ; ---- the hottest and the coldest category ----
 print_trends:
@@ -138,7 +106,7 @@ pt_next:
     jsr print_a
     lda #$25
     jsr print_ch
-    lda #21
+    lda #20
     sta pcol
     +sayc LGREY, txt_cold
     +ink LBLUE
@@ -152,13 +120,13 @@ pt_next:
     lda #$25
     jmp print_ch
 
-; ---- row 19: the selected point's name on the line ----
+; ---- the selected point's name on the line ----
 hub_label:
     +ink DIM
-    ldx #19
+    ldx #LABEL_ROW
     lda #HLINE
     jsr hline
-    +at 19, 2
+    +at LABEL_ROW, 2
     +ink YELLOW
     lda #$20
     jsr print_ch
@@ -213,7 +181,7 @@ hl2_put:
 hl_next:
     lda #NEXT_COL
     sta ui_i
-    lda #39
+    lda #38
     sta ui_j
     lda #LGREY
     ldx tmp3
@@ -288,6 +256,7 @@ hu_move:
     lda #16
     sta ui_flash
     jsr hub_label
+    jsr hub_info
     +sfx SFX_MOVE
 hu_fire:
     lda joynew
@@ -348,39 +317,13 @@ hand_check:
 hc_done:
     rts
 
-; ---- rows 20-22: what is in the hand ----
-hand_status:
-    +say 20, 1, LGREY, txt_hand
-    +ink WHITE
-    ldx ui_hand
-    dex
-    stx ui_item
-    lda it_type,x
-    jsr print_item
-    lda #$20
-    jsr print_ch
-    +ink LGREY
-    jsr print_item_cond
-    +say 21, 1, LGREY, txt_paid
-    jsr print_paid
-    +sayc LGREY, txt_worth
-    +ink LGREEN
-    ldx ui_item
-    jsr estimate_item
-    jsr print_band
-    +say 22, 1, YELLOW, txt_hand_help
-    rts
-
 ; ---- back on the shelf ----
 hand_down:
     lda #0
     sta ui_hand
     +sfx SFX_MOVE
-    +ink LGREY
-    ldx #16
-    ldy #25
-    jsr clear_rows
-    jmp hub_status
+    jsr hub_label
+    jmp hub_info
 
 ; ---- "back" of a screen the hand's item opened: the garage; else the list the item came from ----
 sell_back:

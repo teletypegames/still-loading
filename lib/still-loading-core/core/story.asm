@@ -3,9 +3,7 @@
 ; -----------------------------------------------------------
 
 story_open:
-    lda #<txt_t_story
-    ldx #>txt_t_story
-    jsr scr_begin
+    +screen PLACE_GARAGE, txt_t_story
     lda #<story_text
     sta ptr2
     lda #>story_text
@@ -44,9 +42,7 @@ so_menu:
     jmp menu_start
 
 credits_open:
-    lda #<txt_t_credits
-    ldx #>txt_t_credits
-    jsr scr_begin
+    +screen PLACE_GARAGE, txt_t_credits
     lda #<credits_text
     sta ptr2
     lda #>credits_text
