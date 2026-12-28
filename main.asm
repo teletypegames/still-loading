@@ -121,7 +121,7 @@ read_input:
     rts
 
 !ifndef AUTOPLAY {
-; ---- the pictures loaded at $c000 go under the I/O area, to $d800 ----
+; ---- the pictures loaded at $c000 go under the I/O area, to $d800; the one at $c800 to $0400 ----
 copy_hipics:
     lda #$34             ; RAM everywhere
     sta $01
@@ -130,6 +130,14 @@ chp_loop:
 !for i, 0, 7 {
     lda STATE + i*$100,x
     sta HIPICS + i*$100,x
+}
+!for i, 0, 3 {
+    lda SCREEN + i*$100,x
+    sta LOWPIC + i*$100,x
+}
+    lda #$20             ; no picture data on the text screen while the records load
+!for i, 0, 3 {
+    sta SCREEN + i*$100,x
 }
     inx
     bne chp_loop
@@ -266,8 +274,6 @@ irq_text:
 !src "gfx/hub.asm"
 !ifndef AUTOPLAY {
 !src "gfx/pic_title.asm"
-!src "gfx/pic_family.asm"
-!src "gfx/pic_work.asm"
 !src "gfx/pic_bench.asm"
 !src "gfx/pic_news.asm"
 !src "gfx/pic_expo.asm"
@@ -278,17 +284,31 @@ program_end:
     !error "the program runs into the year's state at $c000"
 }
 
-; ---- pictures that live in the RAM under the I/O area: loaded over the year's state at $c000,
-; moved to $d800 before the state is cleared ----
+; ---- pictures outside the program: two under the I/O area (loaded over the year's state at $c000,
+; moved to $d800 before the state is cleared), one at $0400 (loaded over the text screen), one after
+; the text screen, where it is loaded ----
 !ifndef AUTOPLAY {
 * = STATE
 !pseudopc HIPICS {
 hipics:
+!src "gfx/pic_family.asm"
 !src "gfx/pic_auction.asm"
-!src "gfx/pic_market.asm"
 hipics_end:
 }
 !if hipics_end > HIPICS + $800 {
     !error "the pictures under the I/O area take more than 2K"
+}
+* = SCREEN
+!pseudopc LOWPIC {
+!src "gfx/pic_work.asm"
+lowpic_end:
+}
+!if lowpic_end > LOWPIC + $400 {
+    !error "the picture at $0400 takes more than 1K"
+}
+* = TOPPIC
+!src "gfx/pic_market.asm"
+!if * > TOPPIC + $400 {
+    !error "the picture after the text screen takes more than 1K"
 }
 }

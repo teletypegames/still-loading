@@ -62,6 +62,17 @@ lighter:   !byte 11, 1, 10, 1, 14, 13, 14, 1, 10, 8, 7, 12, 15, 1, 3, 1
     sta ptr3+1
 }
 
+; ---- A = a colour byte as drawn (it lies in the RAM under the KERNAL) ----
+!macro hub_light_get {
+    sei
+    ldx #$35             ; the KERNAL out, the I/O in
+    stx $01
+    lda (ptr3),y
+    ldx #$36
+    stx $01
+    cli
+}
+
 ; ---- A = a colour byte as drawn -> A = the same, lighter (uses tmp4) ----
 !macro hub_lighter {
     pha

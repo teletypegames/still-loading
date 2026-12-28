@@ -15,8 +15,11 @@ VIC_BANK3   = $00        ; $dd00 bits 0-1
 CLS_COLOR = LGREY
 DIM       = DGREY        ; faint text
 STATE     = $c000        ; the state of a year: $c000-$c77f
-HUBSCR    = $cc00        ; the hub picture's screen colours (rows 0-14), for the flashing point
+HUBSCR    = $fcc0        ; 600: the hub picture's screen colours (rows 0-14), for the flashing point (RAM under the
+                         ; KERNAL, the bitmap's rows 23-24: no picture reaches them while the hub shows)
 HIPICS    = $d800        ; 2K of packed pictures in the RAM under the I/O area
+LOWPIC    = $0400        ; 1K: a packed picture in the KERNAL's screen, which the game does not use
+TOPPIC    = $cc00        ; 1K: a packed picture after the text screen
 
 SID_V1FL = $d400
 SID_V1FH = $d401

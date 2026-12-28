@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 — 2026-12-28
+
+New pictures: all ten drawings are redone.
+
+- The garage: a real car with round wheels, the wall phone, a shelf of machines, a workbench with a lamp, boxes and the cat
+- The title, the family, the office, BidBox, the workbench, the news, the expo, the flea market and the phone
+- The flashing points follow the new garage
+- The screen stays blank while the records load at the start
+
 ## 1.2.1 — 2026-12-28
 
 - The car's screen shows how many items are chosen for the stand, not always 1
