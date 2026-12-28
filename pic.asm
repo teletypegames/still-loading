@@ -261,6 +261,14 @@ pic_at:
     tax
     pla
     jmp pic_show
+
+; ---- the picture loaded to LOADBUF: its rows, a byte for the Plus/4, the picture; Y the first screen row ----
+pic_loaded:
+    lda LOADBUF
+    sta pic_h
+    lda #<(LOADBUF + 2)
+    ldx #>(LOADBUF + 2)
+    jmp pic_show
 }
 
 !src "lib/still-loading-core/core/pic_vars.asm"

@@ -24,6 +24,38 @@
       "wrapper": "acme",
       "path": "gfx/glyph_t.asm"
     },
+    "assets_src/grail_c65.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_c65.asm"
+    },
+    "assets_src/grail_c900.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_c900.asm"
+    },
+    "assets_src/grail_elite.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_elite.asm"
+    },
+    "assets_src/grail_golden.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_golden.asm"
+    },
+    "assets_src/grail_lcd.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_lcd.asm"
+    },
+    "assets_src/grail_max.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_max.asm"
+    },
+    "assets_src/grail_pet.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_pet.asm"
+    },
+    "assets_src/grail_sidecar.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_sidecar.asm"
+    },
     "assets_src/hub.aseprite": {
       "wrapper": "acme",
       "path": "gfx/hub.asm"

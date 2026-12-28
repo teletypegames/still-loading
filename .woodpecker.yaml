@@ -3,5 +3,6 @@
 platform: c64
 # media: d64 - ACME builds the program, the pipeline writes the disk around it (cc1541).
 media: d64
-# the languages: english/main.asm and magyar/main.asm, each a file of its own on the disk
-programs: english magyar
+# the languages: english/main.asm and magyar/main.asm, each a file of its own on the disk;
+# the pictures of the grails too
+programs: english magyar pictures/grail1 pictures/grail2 pictures/grail3 pictures/grail4 pictures/grail5 pictures/grail6 pictures/grail7 pictures/grail8

@@ -17,6 +17,7 @@ include lib/acmelib/acmelib.mk
 include lib/still-loading-core/still-loading-core.mk
 DISK   = $(PROJECT).d64
 LANGUAGES = english.prg magyar.prg
+PICTURES  = $(patsubst pictures/%/main.asm,%.prg,$(sort $(wildcard pictures/*/main.asm)))
 
 METADATA = $(firstword $(wildcard we.metadata.json metadata.json) we.metadata.json)
 
@@ -48,13 +49,17 @@ $(TARGET): $(SRCS) $(ACMELIB_SRCS) $(STILL_LOADING_CORE_SRCS)
 $(LANGUAGES): %.prg: %/main.asm defs.asm $(ACMELIB_SRCS) $(STILL_LOADING_CORE_SRCS)
 	$(ASM) -f cbm -o $@ $<
 
+# a picture that is loaded when its screen opens
+$(PICTURES): %.prg: pictures/%/main.asm defs.asm $(wildcard gfx/*.asm) $(STILL_LOADING_CORE_SRCS)
+	$(ASM) -f cbm -o $@ $<
+
 # the release is the disk (cc1541 in CI, c1541 of VICE on a desktop)
-$(DISK): $(TARGET) $(LANGUAGES)
+$(DISK): $(TARGET) $(LANGUAGES) $(PICTURES)
 	rm -f $@
 	@if command -v cc1541 >/dev/null 2>&1; then \
-	  cc1541 -q -n "$(DISKNAME)" -i "$(DISKID)" -f "$(PRGNAME)" -w $(TARGET) $(foreach file,$(LANGUAGES),-f "$(basename $(file))" -w $(file)) $@; \
+	  cc1541 -q -n "$(DISKNAME)" -i "$(DISKID)" -f "$(PRGNAME)" -w $(TARGET) $(foreach file,$(LANGUAGES) $(PICTURES),-f "$(basename $(file))" -w $(file)) $@; \
 	else \
-	  c1541 -format "$(DISKNAME),$(DISKID)" d64 $@ -write $(TARGET) "$(PRGNAME)" $(foreach file,$(LANGUAGES),-write $(file) "$(basename $(file))") >/dev/null; \
+	  c1541 -format "$(DISKNAME),$(DISKID)" d64 $@ -write $(TARGET) "$(PRGNAME)" $(foreach file,$(LANGUAGES) $(PICTURES),-write $(file) "$(basename $(file))") >/dev/null; \
 	fi
 
 run: build
@@ -66,7 +71,7 @@ selftest:
 	$(EMU) -default -console -warp -autostartprgmode 1 -limitcycles 600000000 -exitscreenshot selftest.png $(PROJECT)-selftest.prg >/dev/null 2>&1 || true
 
 clean:
-	rm -f $(TARGET) $(LANGUAGES) $(DISK) selftest.png $(PROJECT)-*.prg $(PROJECT)-*.metadata.json $(VERSION_FILE)
+	rm -f $(TARGET) $(LANGUAGES) $(PICTURES) $(DISK) selftest.png $(PROJECT)-*.prg $(PROJECT)-*.metadata.json $(VERSION_FILE)
 
 rebuild: clean build
 
