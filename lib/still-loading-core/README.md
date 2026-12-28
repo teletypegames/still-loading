@@ -55,7 +55,8 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 `print_text`, `row_ptr`, `clear_screen`, `mul40lo` / `mul40hi`, `start_edge`, the tracker, the effects, the splash.
 
 **Before `core/defs.asm`:** `SCREEN`, `COLRAM`, `COLOFF`, `BITMAP`, `STATE` (the year's state: `$780` bytes),
-`DIM` (a faint text colour), `JOY_UP` … `JOY_FIRE`, and the machine's own zero page (from `$90` up).
+`DIM` (a faint text colour), `JOY_UP` … `JOY_FIRE`, and the machine's own zero page
+(`$31`, `$34`, `$35`, `$3e`, `$6d`, and `$91` up).
 
 **Names:**
 

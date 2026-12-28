@@ -21,46 +21,49 @@ const (
 	maxSteps = 500_000_000 // more than the self-test needs: it hangs
 )
 
-var symLine = regexp.MustCompile(`^\s*(\w+)\s*=\s*\$([0-9a-f]+)`)
+var symbolLine = regexp.MustCompile(`^\s*(\w+)\s*=\s*\$([0-9a-f]+)`)
 
 // assemble builds the test program; it returns the file's bytes and ACME's symbols.
 func assemble(t *testing.T) ([]byte, map[string]uint16) {
 	t.Helper()
-	dir := t.TempDir()
-	out, list := filepath.Join(dir, "test.prg"), filepath.Join(dir, "sym.txt")
-	cmd := exec.Command("acme", "-f", "cbm", "-DAUTOPLAY=1", "-l", list, "-o", out, "test/main.asm")
-	cmd.Dir = ".."
-	if b, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("acme: %v\n%s", err, b)
+	directory := t.TempDir()
+	programPath, listPath := filepath.Join(directory, "test.prg"), filepath.Join(directory, "sym.txt")
+	command := exec.Command("acme", "-f", "cbm", "-DAUTOPLAY=1", "-l", listPath, "-o", programPath, "test/main.asm")
+	command.Dir = ".."
+	if output, err := command.CombinedOutput(); err != nil {
+		t.Fatalf("acme: %v\n%s", err, output)
 	}
-	data, err := os.ReadFile(out)
+	program, err := os.ReadFile(programPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	f, err := os.Open(list)
+	listFile, err := os.Open(listPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer listFile.Close()
 	symbols := map[string]uint16{}
-	for s := bufio.NewScanner(f); s.Scan(); {
-		if m := symLine.FindStringSubmatch(s.Text()); m != nil {
-			v, _ := strconv.ParseUint(m[2], 16, 16)
-			symbols[m[1]] = uint16(v)
+	for scanner := bufio.NewScanner(listFile); scanner.Scan(); {
+		if match := symbolLine.FindStringSubmatch(scanner.Text()); match != nil {
+			value, err := strconv.ParseUint(match[2], 16, 16)
+			if err != nil {
+				continue // wider than an address
+			}
+			symbols[match[1]] = uint16(value)
 		}
 	}
-	return data, symbols
+	return program, symbols
 }
 
 func TestSelftest(t *testing.T) {
-	data, symbols := assemble(t)
+	program, symbols := assemble(t)
 	for _, name := range []string{"selftest", "ui_fail", "ui_slot", "ui_step", "hash", "p_score"} {
 		if _, ok := symbols[name]; !ok {
 			t.Fatalf("no symbol %s", name)
 		}
 	}
 	memory := cpu.NewFlatMemory()
-	memory.StoreBytes(uint16(data[0])|uint16(data[1])<<8, data[2:])
+	memory.StoreBytes(uint16(program[0])|uint16(program[1])<<8, program[2:])
 	processor := cpu.NewCPU(cpu.NMOS, memory)
 	memory.StoreAddress(0x1fe, sentinel-1)
 	processor.Reg.SP = 0xfd
