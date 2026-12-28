@@ -1,6 +1,6 @@
 ; -----------------------------------------------------------
 ; help.asm - help for a player who does not know what to do:
-; the hints (what glows in the garage), grandpa
+; the hints (what is on in the garage), grandpa
 ; Karl's calls, the small goals' screen, and the price marks (a good buy, fair, too dear)
 ; -----------------------------------------------------------
 
@@ -13,7 +13,7 @@ HINT_SELL   = 16         ; a good machine on the shelf
 HINT_BUY    = 32         ; little on the shelf
 NUM_HINTS   = 6
 
-; the garage point each hint makes glow
+; the garage point where each hint switches something on
 hint_point: !byte HOT_CALENDAR, HOT_BENCH, HOT_POSTER, HOT_CAR, HOT_PC, HOT_PC
 
 hint_mask:  !byte 0

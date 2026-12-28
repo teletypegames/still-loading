@@ -118,22 +118,27 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 | `SEED_TIMER` | a register that never stands still: with `RASTER_LINE` a new year's seed |
 | `RASTER_LINE` | the raster line, its low byte: `picture_off` waits for it |
 | `KEY_BACK`, `KEY_RETURN` | the PETSCII of "back" and return |
+| `HUBSAVE` | 288 bytes: what the frame in the garage covers |
+| `HUB_YELLOW`, `HUB_BLUE`, `HUB_OFF`, `HUB_DAY`, `HUB_DAY_OFF` | colour codes in the garage's picture: the lamps, the PC's screen, a lamp that is out, a red day, a plain one |
 | `INS_BASS`, `INS_LEAD`, `INS_BELL` | the songs' instruments |
 
 **Macros** (defined after `defs.asm`, before the first code):
 
 | Macro | What |
 |---|---|
-| `hub_draw` | draws the garage's picture from row `HUB_ROW` on, still black (`pic_cells`, `hub_year`, `pic_band`), and puts its colours as drawn aside (`pd_colours`); `hub_lights` shows them |
-| `hub_light_tables`, `hub_light_row`, `hub_light_cell` | the light in the garage: tables; the pointers to row X's colours, on the screen and as drawn (`ptr1`-`ptr4`); the cell in column Y as drawn (`tmp3` not 0) or in the dark, a grey (Y kept; may use `tmp4`, `tmp5`) |
-| `hub_light_ink` | the light is on the point `ui_hot`: a colour the whole picture shares follows it (may be empty) |
-| `hub_light_get` | A = the byte at `(ptr3),y` of the bitmap or of the colours as drawn (Y kept) |
+| `hub_draw` | draws the garage's picture from row `HUB_ROW` on, with `hub_year` between its halves (`pic_cells`, `pic_paint`) |
+| `hub_tables` | the garage's tables: `pulse`, the eight colours of the frame, the fifth its brightest |
+| `hub_peek`, `hub_peek_saved` | A = the bitmap's byte at `(ptr3),y`, the saved one at `(ptr2),y` (Y kept) |
+| `hub_row` | the pointers to the colours of the picture's row X (Y kept) |
+| `hub_recolour` | the cell in column Y: the colour code `tmp3` becomes another, `tmp4` = the two exclusive-ored (both codes in both halves of the byte; Y kept) |
+| `hub_frame_ink` | the frame's colour in the cell of column `ui_j`; with `tmp3` = `FRAME_INK` it ends with `rts` (may be empty where `hub_pulse_frame` does without `FRAME_INK`) |
+| `hub_pulse_frame` | the frame's colour becomes A; ends with `rts` or a jump |
 | `disk_in`, `disk_out` | around the KERNAL's disk calls: the ROMs in, the raster interrupt out, and back |
 | `disk_peek` | A = the RAM's byte at `(ptr1),y` while the ROMs are in |
 | `text_mode_done` | the end of `text_mode`: wait until the whole screen shows text |
 
 **Routines:** `read_key` (sets `key`, and `joynew` for return and the cursor keys), `pic_draw`, `pic_at`, `pic_loaded`, `band_set`, `rl_get` (the pictures), `sfx_play` with a table entry
-for each `SFX_*`, and in `gfx/` the pictures `core/pic_table.asm` lists, `hub`, `year_digits` (ten characters, for the calendar on the wall), `glyph_t` and `glyph_g`.
+for each `SFX_*`, and in `gfx/` the pictures `core/pic_table.asm` lists, `hub` (no `%11` in the cells of a frame, `frame_r0` … in `core/hub.asm`: that bit pair is the frame's), `year_digits` (ten characters, for the calendar on the wall), `glyph_t` and `glyph_g`.
 
 **Input:** the game sets `joyb` (held) and `joynew` (pressed this frame); `read_repeat` turns the stick's fire into a
 choice when it is released, or into `KEY_BACK` when it is held for `HOLD_FRAMES`. The return key chooses at once.

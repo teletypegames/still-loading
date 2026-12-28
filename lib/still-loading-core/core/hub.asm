@@ -18,17 +18,20 @@ NEXT_ROW     = 24
 MENU_ROW     = 23
 LABEL_ROW    = 18
 
-; the points' cells on the picture: the first row, the first of its spans, a span (first and last column) a row
-span_row:   !byte 0, 0, 0, 6, 5, 5, 10
-span_first: !byte 0, 5, 10, 16, 20, 24, 28, 33
-span_c0:    !byte 1, 1, 1, 1, 1, 15, 15, 15, 15, 15, 28, 28, 28, 28, 28, 28, 1, 1, 1, 1, 13, 13, 13, 11, 33, 32, 26, 25, 4, 1, 1, 0, 1
-span_c1:    !byte 7, 7, 7, 7, 7, 23, 23, 23, 23, 23, 38, 38, 38, 38, 38, 38, 5, 5, 5, 5, 18, 21, 21, 22, 38, 38, 38, 39, 12, 14, 15, 15, 15
-; the parts that glow in the dark when the point has something to do (the screen, the lamp...)
-NUM_GLOWS = 11
-glow_point: !byte HOT_POSTER, HOT_POSTER, HOT_POSTER, HOT_POSTER, HOT_CALENDAR, HOT_CALENDAR, HOT_CALENDAR, HOT_PC, HOT_BENCH, HOT_BENCH, HOT_CAR
-glow_row:   !byte 0, 1, 2, 3, 0, 2, 4, 6, 6, 7, 12
-glow_c0:    !byte 2, 2, 2, 2, 15, 20, 22, 14, 35, 26, 14
-glow_c1:    !byte 6, 6, 6, 6, 23, 20, 22, 17, 37, 31, 15
+; the frame around each point: its first and last row and column on the picture
+frame_r0:  !byte 0, 0, 0, 6, 5, 5, 9
+frame_r1:  !byte 4, 4, 4, 9, 8, 8, 14
+frame_c0:  !byte 0, 14, 27, 0, 11, 25, 0
+frame_c1:  !byte 8, 24, 39, 6, 22, 39, 16
+; what is out when the point has nothing to do (the screen, the lamp, the headlight, the poster's sun, the red days):
+; the cells, and the colour code in them that turns into another
+NUM_LAMPS = 9
+lamp_point: !byte HOT_POSTER, HOT_POSTER, HOT_POSTER, HOT_CALENDAR, HOT_CALENDAR, HOT_PC, HOT_PC, HOT_BENCH, HOT_CAR
+lamp_row:   !byte 1, 2, 3, 2, 4, 6, 6, 6, 12
+lamp_c0:    !byte 2, 2, 2, 20, 22, 14, 14, 35, 14
+lamp_c1:    !byte 6, 6, 6, 20, 22, 17, 17, 37, 15
+lamp_on:    !byte HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_DAY * 17, HUB_DAY * 17, HUB_YELLOW * 17, HUB_BLUE * 17, HUB_YELLOW * 17, HUB_YELLOW * 17
+lamp_turn:  !byte (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_DAY XOR HUB_DAY_OFF) * 17, (HUB_DAY XOR HUB_DAY_OFF) * 17, (HUB_YELLOW XOR 0) * 17, (HUB_BLUE XOR 0) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17
 ; the joystick between them
 hot_left:  !byte 2, 0, 1, 5, 3, 4, 7, 6, 6
 hot_right: !byte 1, 2, 0, 4, 5, 3, 7, 6, 6
@@ -41,7 +44,7 @@ hot_go_hi: !byte >expo_open, >cal_open, >shelf_open, >phone_open, >bid_open, >be
 hand_go_lo: !byte <hand_expo, <cal_open, <hand_down, <call_item, <sell_item, <hand_bench, <hand_stand, <next_event, <hub_menu
 hand_go_hi: !byte >hand_expo, >cal_open, >hand_down, >call_item, >sell_item, >hand_bench, >hand_stand, >next_event, >hub_menu
 
-+hub_light_tables
++hub_tables
 
 hub_init:
     lda g_goals          ; a small goal reached: its screen first
@@ -69,7 +72,8 @@ hi_draw:
     lda #HUB_ROWS
     sta pic_h
     +hub_draw
-    jsr hub_lights
+    jsr hub_lamps
+    jsr hub_frame_new
     jsr hub_status
     +setupd hub_update
     rts
@@ -89,10 +93,10 @@ hub_year:
     sta ui_i
 hy_cell:
     ldy #0
-    +hub_light_get
+    +hub_peek
     sta tmp1             ; the paper
     ldy #2
-    +hub_light_get
+    +hub_peek
     and #%11000000       ; the ink: the same colour in all four dots
     sta tmp2
     lsr
@@ -210,105 +214,197 @@ hb_end:
     lda #$20
     jmp print_ch
 
-; ---- the garage in the dark, but for the selected point and what glows ----
-hub_lights:
-    lda #0
-    sta tmp3
-    lda #HUB_ROWS-1
+; ---- put out what has nothing to do ----
+hub_lamps:
+    lda #NUM_LAMPS-1
     sta ui_i
-hls_row:
-    ldy #0
-    lda #39
-    jsr hub_cells
-    dec ui_i
-    bpl hls_row
-    lda #1
-    ; fall through
-
-; ---- the point ui_hot in the light (A = 1) or in the dark (A = 0) ----
-hub_light:
-    sta tmp3
-    +hub_light_ink
-    ldx ui_hot
-    cpx #HOT_NEXT
-    bcc hl_point
-    jmp hl_words
-hl_point:
-    lda span_row,x
-    sta ui_i
-    lda span_first,x
-    sta tmp6
-hl_span:
-    ldx tmp6
-    ldy span_c0,x
-    lda span_c1,x
-    jsr hub_cells
-    inc ui_i
-    inc tmp6
-    lda tmp6
-    ldx ui_hot
-    cmp span_first+1,x
-    bne hl_span
-    ; fall through
-
-; ---- what glows ----
-hub_glows:
-    lda #NUM_GLOWS-1
-    sta tmp6
-hg_part:
-    ldx tmp6
-    lda glow_row,x
-    sta ui_i
-    ldy glow_point,x
+hla_part:
+    ldx ui_i
+    ldy lamp_point,x
     lda bitmask,y
     and hint_hot
-    beq hg_next
+    bne hla_next
+    lda lamp_on,x
     sta tmp3
-    ldy glow_c0,x
-    lda glow_c1,x
-    jsr hub_cells
-hg_next:
-    dec tmp6
-    bpl hg_part
-    rts
-
-; ---- the picture's row ui_i, columns Y..A, in the light (tmp3 not 0) or in the dark ----
-hub_cells:
+    lda lamp_turn,x
+    sta tmp4
+    lda lamp_c1,x
     sta ui_j
-    ldx ui_i
-    +hub_light_row
-hc_cell:
-    +hub_light_cell
-    cpy ui_j
+    ldy lamp_c0,x
+    lda lamp_row,x
+    tax
+    +hub_row
+hla_cell:
+    +hub_recolour
     iny
-    bcs hc_end
-    jmp hc_cell
-hc_end:
+    cpy ui_j
+    bcc hla_cell
+    beq hla_cell
+hla_next:
+    dec ui_i
+    bpl hla_part
     rts
 
-hl_words:
+; ---- the frame around the point ui_hot: draw it (the dots under it go to HUBSAVE), take it off, or its colour.
+; The picture has no %11 in the cells of a frame: that bit pair is the frame's ----
+FRAME_DRAW = 0
+FRAME_OFF  = 1
+FRAME_INK  = 2
+hub_frame_new:
+    lda #32              ; at its brightest
+    sta ui_flash
+    jsr hub_pulse
+    lda #FRAME_DRAW
+hub_frame:
+    sta tmp3
+    ldx ui_hot
+    cpx #HOT_NEXT
+    bcc hf_point
+    rts
+hf_point:
+    lda #<HUBSAVE
+    sta ptr2
+    lda #>HUBSAVE
+    sta ptr2+1
+    lda frame_r0,x
+    sta ui_i
+hf_row:
+    ldx ui_i
+    +hub_row
+    lda ui_i
+    clc
+    adc #HUB_ROW
+    jsr bm_row_ptr
+    ldx ui_hot
+    ldy #0               ; the three bytes of the cell that are a line, a bit each
+    lda ui_i
+    cmp frame_r0,x
+    bne hf_notop
+    ldy #%00000111
+hf_notop:
+    cmp frame_r1,x
+    bne hf_nobottom
+    ldy #%11100000
+hf_nobottom:
+    sty tmp4
+    lda frame_c0,x
+    sta ui_j
+    asl                  ; the bitmap's cell: column * 8 (no frame starts after column 31)
+    asl
+    asl
+    adc pd_dst
+    sta ptr3
+    lda pd_dst+1
+    adc #0
+    sta ptr3+1
+hf_cell:
+    ldx ui_hot
+    ldy #0               ; the dots of its sides
+    lda ui_j
+    cmp frame_c0,x
+    bne hf_noleft
+    ldy #%11110000
+hf_noleft:
+    cmp frame_c1,x
+    bne hf_noright
+    ldy #%00001111
+hf_noright:
+    sty tmp5
+    tya
+    ora tmp4
+    beq hf_next          ; inside
+    jsr hub_frame_cell
+hf_next:
+    lda ptr3
+    clc
+    adc #8
+    sta ptr3
+    bcc hf_c
+    inc ptr3+1
+hf_c:
+    ldx ui_hot
+    lda ui_j
+    inc ui_j
+    cmp frame_c1,x
+    bcc hf_cell
+    lda ui_i
+    inc ui_i
+    cmp frame_r1,x
+    bcs hf_done
+    jmp hf_row
+hf_done:
+    rts
+
+; ---- a cell of it: column ui_j of the row, its bitmap at ptr3 ----
+hub_frame_cell:
+    +hub_frame_ink
+    lda tmp4
+    pha
+    ldy #7
+hfc_line:
+    lda tmp3
+    bne hfc_off
+    +hub_peek
+    sta (ptr2),y
+    ora tmp5
+    asl tmp4             ; from byte 7 on
+    bcc hfc_put
+    lda #$ff
+    bne hfc_put
+hfc_off:
+    +hub_peek_saved
+hfc_put:
+    sta (ptr3),y
+    dey
+    bpl hfc_line
+    pla
+    sta tmp4
+    lda ptr2
+    clc
+    adc #8
+    sta ptr2
+    bcc hfc_done
+    inc ptr2+1
+hfc_done:
+    rts
+
+; ---- the frame's colour of this moment; NEXT and MENU have it in their words ----
+hub_pulse:
+    lda ui_flash
+    lsr
+    lsr
+    lsr
+    and #7
+    tax
+    lda pulse,x
+    ldx ui_hot
+    cpx #HOT_NEXT
+    bcs hub_words
+    +hub_pulse_frame
+
+; ---- the word of the point ui_hot in the colour A ----
+hub_words:
+    pha
     lda #NEXT_COL
     sta ui_i
     lda #38
     sta ui_j
-    lda #LGREY
-    ldx tmp3
-    beq hl_ink
-    lda #YELLOW
-hl_ink:
-    ldy #NEXT_ROW
-    ldx ui_hot
-    cpx #HOT_NEXT
-    beq hl_row
-    ldy #MENU_ROW
-hl_row:
-    pha
-    tya
-    tax
     pla
+    ldx #NEXT_ROW
+    ldy ui_hot
+    cpy #HOT_NEXT
+    beq hw_row
+    ldx #MENU_ROW
+hw_row:
     jmp color_span
 
 hub_update:
+    inc ui_flash
+    lda ui_flash
+    and #7
+    bne hu_input
+    jsr hub_pulse
+hu_input:
     lda joyrep
     and #JOY_LEFT
     beq hu_r
@@ -338,12 +434,13 @@ hu_move:
     tay
     lda hot_left,y
     pha
-    lda #0
-    jsr hub_light
+    lda #FRAME_OFF
+    jsr hub_frame
+    lda #LGREY           ; a word loses its colour (MENU has none to lose when a point had the frame)
+    jsr hub_words
     pla
     sta ui_hot
-    lda #1
-    jsr hub_light
+    jsr hub_frame_new
     jsr hub_label
     jsr hub_info
     +sfx SFX_MOVE
