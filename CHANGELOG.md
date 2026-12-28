@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0 — 2026-12-28
+
+Four pictures drawn anew, with more detail and shading.
+
+- The main menu: the monitor, the joystick, the computer and the disk drive on the desk
+- The garage: a brick wall, a shaded PC and phone, tapes on the shelf, new boxes and a new cat
+- The flea market: two people haggling, with faces, hair and clothes, crates under the stalls
+- The family album: Lili laughing behind the counter of her stand
+- The picture of the expo's day comes from the disk, so the drive works for a moment that day
+
 ## 1.6.2 — 2026-12-28
 
 The game is the same as 1.6.1; only the notes of that version are corrected.

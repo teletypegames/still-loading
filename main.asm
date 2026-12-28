@@ -292,8 +292,7 @@ year_tables:            ; no language file is loaded for the self-test
 !src "gfx/pic_title.asm"
 !src "gfx/pic_bench.asm"
 !src "gfx/pic_news.asm"
-!src "gfx/pic_expo.asm"
-!src "gfx/pic_phone.asm"
+!src "gfx/pic_market.asm"
 }
 program_end:
 !ifndef AUTOPLAY {
@@ -325,7 +324,7 @@ lowpic_end:
     !error "the picture at $0400 takes more than 1K"
 }
 * = TOPPIC
-!src "gfx/pic_market.asm"
+!src "gfx/pic_phone.asm"
 !if * > TOPPIC + $400 {
     !error "the picture after the text screen takes more than 1K"
 }
