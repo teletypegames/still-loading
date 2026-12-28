@@ -262,12 +262,12 @@ pic_at:
     pla
     jmp pic_show
 
-; ---- the picture loaded to LOADBUF: its rows, a byte for the Plus/4, the picture; Y the first screen row ----
+; ---- the picture loaded to LOADBUF (PF_*); Y the first screen row ----
 pic_loaded:
-    lda LOADBUF
+    lda PF_ROWS
     sta pic_h
-    lda #<(LOADBUF + 2)
-    ldx #>(LOADBUF + 2)
+    lda PF_PICTURE
+    ldx PF_PICTURE + 1
     jmp pic_show
 }
 

@@ -16,7 +16,7 @@ TARGET ?= $(PROJECT).prg
 include lib/acmelib/acmelib.mk
 include lib/still-loading-core/still-loading-core.mk
 DISK   = $(PROJECT).d64
-LANGUAGES = english.prg magyar.prg
+LANGUAGES = $(patsubst texts/%/main.asm,%.prg,$(sort $(wildcard texts/*/main.asm)))
 PICTURES  = $(patsubst pictures/%/main.asm,%.prg,$(sort $(wildcard pictures/*/main.asm)))
 
 METADATA = $(firstword $(wildcard we.metadata.json metadata.json) we.metadata.json)
@@ -46,7 +46,7 @@ $(TARGET): $(SRCS) $(ACMELIB_SRCS) $(STILL_LOADING_CORE_SRCS)
 	$(ASM) -f cbm -o $(TARGET) $(SRC)
 
 # the texts of a language, a file of its own on the disk
-$(LANGUAGES): %.prg: %/main.asm defs.asm $(ACMELIB_SRCS) $(STILL_LOADING_CORE_SRCS)
+$(LANGUAGES): %.prg: texts/%/main.asm defs.asm $(ACMELIB_SRCS) $(STILL_LOADING_CORE_SRCS)
 	$(ASM) -f cbm -o $@ $<
 
 # a picture that is loaded when its screen opens

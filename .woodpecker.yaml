@@ -5,4 +5,4 @@ platform: c64
 media: d64
 # the languages: english/main.asm and magyar/main.asm, each a file of its own on the disk;
 # the pictures of the grails too
-programs: english magyar pictures/grail1 pictures/grail2 pictures/grail3 pictures/grail4 pictures/grail5 pictures/grail6 pictures/grail7 pictures/grail8
+programs: texts/english texts/english87 texts/english94 texts/english38 texts/magyar texts/magyar87 texts/magyar94 texts/magyar38 pictures/grail01 pictures/grail02 pictures/grail03 pictures/grail04 pictures/grail05 pictures/grail06 pictures/grail07 pictures/grail08 pictures/grail09 pictures/grail10 pictures/grail11 pictures/grail12 pictures/grail13 pictures/grail14 pictures/grail15 pictures/grail16

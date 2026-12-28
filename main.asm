@@ -273,6 +273,7 @@ irq_text:
 !src "lib/still-loading-core/core/title.asm"
 !src "lib/still-loading-core/core/disk.asm"
 !src "lib/still-loading-core/core/language.asm"
+!src "lib/still-loading-core/core/editions.asm"
 !src "lib/still-loading-core/core/showcase.asm"
 !src "lib/still-loading-core/core/story.asm"
 !src "music.asm"
@@ -280,9 +281,12 @@ irq_text:
 }
 !src "lib/still-loading-core/core/gen/data.asm"
 !ifdef AUTOPLAY {
-!src "lib/still-loading-core/core/gen/selftest.asm"
+year_tables:            ; no language file is loaded for the self-test
+!src "lib/still-loading-core/core/gen/year_2027.asm"
+!src "lib/still-loading-core/core/gen/selftest_2027.asm"
 }
 !src "gfx/hub.asm"
+!src "gfx/year_digits.asm"
 !ifndef AUTOPLAY {
 !src "gfx/pic_title.asm"
 !src "gfx/pic_bench.asm"

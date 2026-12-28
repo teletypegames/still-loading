@@ -24,6 +24,18 @@
       "wrapper": "acme",
       "path": "gfx/glyph_t.asm"
     },
+    "assets_src/grail_a3000.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_a3000.asm"
+    },
+    "assets_src/grail_aaa.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_aaa.asm"
+    },
+    "assets_src/grail_altair.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_altair.asm"
+    },
     "assets_src/grail_c65.aseprite": {
       "wrapper": "acme",
       "path": "gfx/grail_c65.asm"
@@ -31,6 +43,14 @@
     "assets_src/grail_c900.aseprite": {
       "wrapper": "acme",
       "path": "gfx/grail_c900.asm"
+    },
+    "assets_src/grail_crt.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_crt.asm"
+    },
+    "assets_src/grail_disk.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_disk.asm"
     },
     "assets_src/grail_elite.aseprite": {
       "wrapper": "acme",
@@ -40,6 +60,10 @@
       "wrapper": "acme",
       "path": "gfx/grail_golden.asm"
     },
+    "assets_src/grail_kim1.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_kim1.asm"
+    },
     "assets_src/grail_lcd.aseprite": {
       "wrapper": "acme",
       "path": "gfx/grail_lcd.asm"
@@ -48,6 +72,10 @@
       "wrapper": "acme",
       "path": "gfx/grail_max.asm"
     },
+    "assets_src/grail_number1.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_number1.asm"
+    },
     "assets_src/grail_pet.aseprite": {
       "wrapper": "acme",
       "path": "gfx/grail_pet.asm"
@@ -55,6 +83,10 @@
     "assets_src/grail_sidecar.aseprite": {
       "wrapper": "acme",
       "path": "gfx/grail_sidecar.asm"
+    },
+    "assets_src/grail_vic1001.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/grail_vic1001.asm"
     },
     "assets_src/hub.aseprite": {
       "wrapper": "acme",
@@ -95,6 +127,11 @@
     "assets_src/pic_work.aseprite": {
       "wrapper": "acme",
       "path": "gfx/pic_work.asm"
+    },
+    "assets_src/year_digits.aseprite": {
+      "path": "gfx/year_digits.asm",
+      "wrapper": "acme",
+      "count": 10
     }
   }
 }
