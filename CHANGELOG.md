@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+Four years to choose from, a showcase for the grails, and a family album.
+
+- The year is yours to choose: 1987, 1994, 2027 or 2038, each with its own machines, prices, news and grails, in English and Hungarian
+- The showcase: a grail you once owned stays there from year to year, with its picture and its story; there are sixteen
+- New year's eve opens the family album: photos of Lili, of Alex and of the find of the year, by how the year went
+- The hall of records shows which year a score was made in
+- Saved years and records of 1.4.0 still load
+
 ## 1.4.0 — 2026-12-28
 
 Two languages, a saved year, and easier controls: fewer menus, more garage.

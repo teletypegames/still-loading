@@ -275,6 +275,7 @@ irq_text:
 !src "lib/still-loading-core/core/language.asm"
 !src "lib/still-loading-core/core/editions.asm"
 !src "lib/still-loading-core/core/showcase.asm"
+!src "lib/still-loading-core/core/album.asm"
 !src "lib/still-loading-core/core/story.asm"
 !src "music.asm"
 !src "lib/still-loading-core/core/texts.asm"
