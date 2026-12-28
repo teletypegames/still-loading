@@ -26,12 +26,13 @@ frame_c1:  !byte 8, 24, 39, 6, 22, 39, 16
 ; what is out when the point has nothing to do (the screen, the lamp, the headlight, the poster's sun, the red days):
 ; the cells, and the colour code in them that turns into another
 NUM_LAMPS = 10
+HUB_BLACK = 0
 lamp_point: !byte HOT_POSTER, HOT_POSTER, HOT_POSTER, HOT_CALENDAR, HOT_CALENDAR, HOT_PC, HOT_PC, HOT_BENCH, HOT_CAR, HOT_PC
 lamp_row:   !byte 1, 2, 3, 2, 4, 6, 6, 6, 12, 5
 lamp_c0:    !byte 2, 2, 2, 20, 22, 14, 14, 35, 14, 14
 lamp_c1:    !byte 6, 6, 6, 20, 22, 17, 17, 37, 15, 17
 lamp_on:    !byte HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_DAY * 17, HUB_DAY * 17, HUB_YELLOW * 17, HUB_BLUE * 17, HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_BLUE * 17
-lamp_turn:  !byte (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_DAY XOR HUB_DAY_OFF) * 17, (HUB_DAY XOR HUB_DAY_OFF) * 17, (HUB_YELLOW XOR 0) * 17, (HUB_BLUE XOR 0) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_BLUE XOR 0) * 17
+lamp_turn:  !byte (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_DAY XOR HUB_DAY_OFF) * 17, (HUB_DAY XOR HUB_DAY_OFF) * 17, (HUB_YELLOW XOR HUB_BLACK) * 17, (HUB_BLUE XOR HUB_BLACK) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_BLUE XOR HUB_BLACK) * 17
 ; the joystick between them
 hot_left:  !byte 2, 0, 1, 5, 3, 4, 7, 6, 6
 hot_right: !byte 1, 2, 0, 4, 5, 3, 7, 6, 6
