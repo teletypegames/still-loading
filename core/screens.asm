@@ -897,9 +897,9 @@ bb_no:
 ; ============================================================
 ; the expo's day
 ; ============================================================
+EXPO_PIC_ROW = 12
 expo_screen:
     +screen PLACE_EXPO, txt_t_exres
-    +setpic PIC_EXPO, 12
     +at 3, 3
     +ink WHITE
     ldx pe_a
@@ -919,6 +919,12 @@ expo_screen:
     bne ex2_done
     +say 8, 3, LBLUE, txt_ex_lili
 ex2_done:
+    ldx #PHOTO_EXPO
+    jsr photo_load
+    bcs ex2_menu         ; no file: the words alone
+    ldy #EXPO_PIC_ROW
+    jsr pic_loaded
+ex2_menu:
     jmp ok_menu
 
 ; ============================================================
