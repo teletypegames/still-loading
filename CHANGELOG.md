@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.0 — 2026-12-28
+
+The garage says what is selected and what waits for you, without mixing the two.
+
+- A pulsing frame around the spot you stand on
+- Nothing flashes any more: where there is something to do, something is on: the PC's screen, the lamp on the workbench, the car's headlight, the sun of the poster, the red days of the calendar
+- The family's and the job's lines fit the row when two events fall on the same day
+
 ## 1.5.1 — 2026-12-28
 
 Four years to choose from, a showcase for the grails, and a family album.
