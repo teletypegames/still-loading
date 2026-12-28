@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0 — 2026-12-28
+
+The game is the same as 1.7.0; the version keeps step with the Plus/4 one, whose pictures got more colours.
+
 ## 1.7.0 — 2026-12-28
 
 Four pictures drawn anew, with more detail and shading.
