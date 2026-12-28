@@ -5,11 +5,11 @@
 
 INFO_ROW = 19
 
-info_lo:      !byte <info_expo, <info_calendar, <info_shelf, <info_phone, <info_pc, <info_bench, <info_car, <info_next
-info_hi:      !byte >info_expo, >info_calendar, >info_shelf, >info_phone, >info_pc, >info_bench, >info_car, >info_next
+info_lo:      !byte <info_expo, <info_calendar, <info_shelf, <info_phone, <info_pc, <info_bench, <info_car, <info_next, <info_menu
+info_hi:      !byte >info_expo, >info_calendar, >info_shelf, >info_phone, >info_pc, >info_bench, >info_car, >info_next, >info_menu
 ; row 21 with an item in the hand
-info_hand_lo: !byte <hand_info_expo, <hand_info_day, <info_none, <hand_info_phone, <hand_info_pc, <hand_info_bench, <hand_info_car, <hand_info_day
-info_hand_hi: !byte >hand_info_expo, >hand_info_day, >info_none, >hand_info_phone, >hand_info_pc, >hand_info_bench, >hand_info_car, >hand_info_day
+info_hand_lo: !byte <hand_info_expo, <hand_info_day, <info_none, <hand_info_phone, <hand_info_pc, <hand_info_bench, <hand_info_car, <hand_info_day, <info_menu
+info_hand_hi: !byte >hand_info_expo, >hand_info_day, >info_none, >hand_info_phone, >hand_info_pc, >hand_info_bench, >hand_info_car, >hand_info_day, >info_menu
 
 ; ---- the panel of the point ui_hot ----
 hub_info:
@@ -78,10 +78,6 @@ print_cat_trend:
     lda g_trend,x
     jsr print_a
     lda #$25             ; '%'
-    jmp print_ch
-
-print_blank:
-    lda #$20
     jmp print_ch
 
 ; ---- "3 of 6 collectors take your call" ----
@@ -368,5 +364,13 @@ inx_print:
     stx ui_j
     +say INFO_ROW + 2, 1, LGREY, txt_tip_goal
     ldx ui_j
-    +prtab goal_lo, goal_hi
+    +prtab tx_goal_lo, tx_goal_hi
+    rts
+
+; ---- what the main menu is for ----
+info_menu:
+    lda ui_hand
+    bne imn_done         ; the item's rows are there
+    +say INFO_ROW, 1, LGREY, txt_in_menu
+imn_done:
     rts

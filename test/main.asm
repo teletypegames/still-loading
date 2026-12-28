@@ -18,6 +18,8 @@ SCREEN = $0400
 COLRAM = $d800
 COLOFF = (>COLRAM) - (>SCREEN)
 STATE  = $c000
+TEXTS  = $9000            ; the test puts a language file there
+TEXTS_SIZE = $2800
 BORDER = $d020
 !source "core/defs.asm"
 
@@ -48,4 +50,4 @@ row_hi:
 !source "core/sim3.asm"
 !source "core/gen/data.asm"
 !source "core/gen/selftest.asm"
-!if * > STATE { !error "the test program runs into the state" }
+!if * > TEXTS { !error "the test program runs into the texts" }

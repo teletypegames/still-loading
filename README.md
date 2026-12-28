@@ -32,9 +32,11 @@ contract below.
 | `core/texts.asm` | the intro's variables |
 | `core/ui.asm`, `hub.asm`, `info.asm`, `help.asm`, `screens.asm`, `shop.asm`, `title.asm`, `story.asm` | menus and screens |
 | `core/pic_stream.asm`, `pic_colours.asm`, `pic_vars.asm`, `pic_table.asm` | the machine-independent parts of the picture code |
+| `core/disk.asm` | the files on the disk: a language, the records (`SL.REC`), the saved year (`SL.SAV`) |
+| `core/language.asm` | the choice of a language, at the start and from the main menu |
 | `core/songs.asm` | the two songs, in acmelib's tracker format |
 | `core/selftest.asm` | the self-test build's screen (`-DAUTOPLAY=1`) |
-| `core/gen/` | tables, the packed texts and the self-test's expected states, written by `make gen`, never by hand |
+| `core/gen/` | tables, the packed texts of each language (`english.asm`, `magyar.asm`) and the self-test's expected states, written by `make gen`, never by hand |
 | `tools/sl` | the Go rule book: `go run . gen`, `report`, `play` (`-len 0\|1\|2`, `-seed N`; `help` lists the commands) |
 | `test/` | the self-test on an emulated 6502 |
 
@@ -44,8 +46,29 @@ make gen      # core/gen/ from the rules in tools/sl
 make report   # the economy over many simulated years
 ```
 
-The words are in `tools/sl/sim/texts.go` (screens) and `data.go` (items, people, news). `make gen` packs them together:
-the most frequent pair of bytes becomes one token, again and again (`tools/sl/pack.go`); `print_z` unpacks while it prints.
+The words are in `tools/sl/sim/texts.go` (screens) and `data.go` (items, people, news); the Hungarian ones in
+`hungarian.go`, found by the English label: a missing or a surplus translation stops `make gen`. It packs a language's
+texts together: the most frequent pair of bytes becomes one token, again and again (`tools/sl/pack.go`); `print_z`
+unpacks while it prints.
+
+## Languages
+
+Each language is a file of its own on the disk, loaded to `TEXTS` (`TEXTS_SIZE` bytes). Its head is the same in every
+language: an id made from the layout, its end, the order of a date, and the place of each text's address. The program
+only knows the places (`txt_*`, `tx_*_lo` / `tx_*_hi`), so a new language needs no change of the program's code but its
+row in the menu of `core/language.asm`. A file of another version has another id and is refused. The few words needed
+before a language is there (`OwnTexts` in `sim/language.go`) are in the program.
+
+A new language: its map beside `hungarian.go`, its row in `sim/language.go`, `gen.go` and `core/language.asm`, and in
+both games a folder with a `main.asm`. Letters outside the ROM's set take the screen codes from `FIRST_ACCENT` on
+(`tools/sl/pack.go`); the games draw them in `gfx/accents.asm`.
+
+## The saved year
+
+`SL.SAV` holds the year's state (`SAVE_PAGES` pages) with an id and a checksum. Saving writes a new file (`SL.NEW`)
+first and then puts it in the old one's place, so a failed save leaves the old year. Loading reads into `LOADBUF` and
+takes the year over only when it is whole. The format is the same on both machines. A change of the state's layout
+needs a new `SAVE_ID`.
 
 The rules live twice, in Go and in 6502 assembly. The self-test proves that they agree bit for bit: the careful bot
 plays four years, and after every step the state's hash has to equal Go's.
@@ -59,7 +82,8 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 `print_text`, `row_ptr`, `clear_screen`, `mul40lo` / `mul40hi`, `start_edge`, the tracker, the effects, the splash.
 
 **Before `core/defs.asm`:** `SCREEN`, `COLRAM`, `COLOFF`, `BITMAP`, `STATE` (the year's state: `$780` bytes),
-`DIM` (a faint text colour), `JOY_UP` … `JOY_FIRE`, and the machine's own zero page
+`DIM` (a faint text colour), `TEXTS` and `TEXTS_SIZE` (a language's texts),
+`LOADBUF` ($500 bytes: a saved year on its way in), `JOY_UP` … `JOY_FIRE`, and the machine's own zero page
 (`$31`, `$34`, `$35`, `$3e`, `$6d`, and `$91` up).
 
 **Names:**
@@ -78,10 +102,11 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 | `hub_draw` | draws the garage's picture from row `HUB_ROW` on and keeps a copy of its colours |
 | `hub_shown` | the bars and the panel are drawn too: show the picture |
 | `hub_light_tables`, `hub_light_row`, `hub_light_get`, `hub_lighter` | the flashing point: tables; `ptr1` / `ptr3` to a row's colours on the screen / as drawn; A = the byte at `(ptr3),y` (Y kept); a lighter colour byte |
+| `disk_in`, `disk_out` | around the KERNAL's disk calls: the ROMs in, the raster interrupt out, and back |
+| `disk_peek` | A = the RAM's byte at `(ptr1),y` while the ROMs are in |
 | `text_mode_done` | the end of `text_mode`: wait until the whole screen shows text |
 
-**Routines:** `read_key` (sets `key`, and `joynew` for return and the cursor keys), `rec_load` / `rec_save` (the records
-`rec_score_lo` … on the disk), `pic_draw`, `pic_at`, `band_set`, `rl_get` (the pictures), `sfx_play` with a table entry
+**Routines:** `read_key` (sets `key`, and `joynew` for return and the cursor keys), `pic_draw`, `pic_at`, `band_set`, `rl_get` (the pictures), `sfx_play` with a table entry
 for each `SFX_*`, and in `gfx/` the pictures `core/pic_table.asm` lists, `hub`, `glyph_t` and `glyph_g`.
 
 **Input:** the game sets `joyb` (held) and `joynew` (pressed this frame); `read_repeat` turns the stick's fire into a

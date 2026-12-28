@@ -64,15 +64,26 @@ str_info:
 str_halt:
     jmp str_halt
 
-txt_st_title: !scr "still loading self-test", 0
-txt_st_pass:  !scr "pass", 0
-txt_st_fail:  !scr "fail", 0
-txt_st_year:  !scr "year  ", 0
-txt_st_steps: !scr "steps ", 0
-txt_st_hash:  !scr "hash  ", 0
-txt_st_score: !scr "score ", 0
-txt_st_day:   !scr "day   ", 0
-txt_st_cash:  !scr "cash  ", 0
-txt_st_rng:   !scr "rng   ", 0
-txt_st_pk:    !scr "pk    ", 0
+txt_st_title: !word * + 2
+    !scr "still loading self-test", 0
+txt_st_pass: !word * + 2
+    !scr "pass", 0
+txt_st_fail: !word * + 2
+    !scr "fail", 0
+txt_st_year: !word * + 2
+    !scr "year  ", 0
+txt_st_steps: !word * + 2
+    !scr "steps ", 0
+txt_st_hash: !word * + 2
+    !scr "hash  ", 0
+txt_st_score: !word * + 2
+    !scr "score ", 0
+txt_st_day: !word * + 2
+    !scr "day   ", 0
+txt_st_cash: !word * + 2
+    !scr "cash  ", 0
+txt_st_rng: !word * + 2
+    !scr "rng   ", 0
+txt_st_pk: !word * + 2
+    !scr "pk    ", 0
 }

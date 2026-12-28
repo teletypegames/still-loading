@@ -1,5 +1,5 @@
 ; -----------------------------------------------------------
-; hub.asm - the garage: the picture's seven points and NEXT,
+; hub.asm - the garage: the picture's seven points, NEXT, MENU,
 ; the item in the hand (the panel below is info.asm)
 ; -----------------------------------------------------------
 
@@ -11,8 +11,11 @@ HOT_PC       = 4
 HOT_BENCH    = 5
 HOT_CAR      = 6
 HOT_NEXT     = 7         ; not on the picture: the words at the end of row 24
-NUM_HOT      = 8
+HOT_MENU     = 8         ; the same, above NEXT
+NUM_HOT      = 9
 NEXT_COL     = 33
+NEXT_ROW     = 24
+MENU_ROW     = 23
 LABEL_ROW    = 18
 
 ; the points' cells on the picture (its rows 0-14)
@@ -21,20 +24,16 @@ hot_r1:    !byte 4, 4, 5, 9, 7, 8, 14
 hot_c0:    !byte 1, 15, 28, 1, 13, 25, 1
 hot_c1:    !byte 7, 23, 38, 5, 21, 39, 15
 ; the joystick between them
-hot_left:  !byte 2, 0, 1, 5, 3, 4, 7, 6
-hot_right: !byte 1, 2, 0, 4, 5, 3, 7, 6
-hot_up:    !byte 6, 7, 7, 0, 1, 2, 3, 5
-hot_down:  !byte 3, 4, 5, 6, 7, 7, 0, 1
-hot_key:   !byte $45, $43, $53, $50, $41, $57, $4d, $4e
-hot_name_lo: !byte <txt_hot0, <txt_hot1, <txt_hot2, <txt_hot3, <txt_hot4, <txt_hot5, <txt_hot6, <txt_hot7
-hot_name_hi: !byte >txt_hot0, >txt_hot1, >txt_hot2, >txt_hot3, >txt_hot4, >txt_hot5, >txt_hot6, >txt_hot7
-hot_go_lo: !byte <expo_open, <cal_open, <shelf_open, <phone_open, <bid_open, <bench_open, <car_open, <next_event
-hot_go_hi: !byte >expo_open, >cal_open, >shelf_open, >phone_open, >bid_open, >bench_open, >car_open, >next_event
+hot_left:  !byte 2, 0, 1, 5, 3, 4, 7, 6, 6
+hot_right: !byte 1, 2, 0, 4, 5, 3, 7, 6, 6
+hot_up:    !byte 6, 7, 7, 0, 1, 2, 3, 8, 5
+hot_down:  !byte 3, 4, 5, 6, 7, 7, 0, 1, 7
+hot_key:   !byte $45, $43, $53, $50, $41, $57, $4d, $4e, $54
+hot_go_lo: !byte <expo_open, <cal_open, <shelf_open, <phone_open, <bid_open, <bench_open, <car_open, <next_event, <hub_menu
+hot_go_hi: !byte >expo_open, >cal_open, >shelf_open, >phone_open, >bid_open, >bench_open, >car_open, >next_event, >hub_menu
 ; the same points with an item in the hand
-hand_name_lo: !byte <txt_hand0, <txt_hot1, <txt_hand2, <txt_hand3, <txt_hand4, <txt_hand5, <txt_hand6, <txt_hot7
-hand_name_hi: !byte >txt_hand0, >txt_hot1, >txt_hand2, >txt_hand3, >txt_hand4, >txt_hand5, >txt_hand6, >txt_hot7
-hand_go_lo: !byte <hand_expo, <cal_open, <hand_down, <call_item, <sell_item, <hand_bench, <hand_stand, <next_event
-hand_go_hi: !byte >hand_expo, >cal_open, >hand_down, >call_item, >sell_item, >hand_bench, >hand_stand, >next_event
+hand_go_lo: !byte <hand_expo, <cal_open, <hand_down, <call_item, <sell_item, <hand_bench, <hand_stand, <next_event, <hub_menu
+hand_go_hi: !byte >hand_expo, >cal_open, >hand_down, >call_item, >sell_item, >hand_bench, >hand_stand, >next_event, >hub_menu
 
 +hub_light_tables
 
@@ -71,7 +70,8 @@ hi_draw:
 ; switches there ----
 hub_status:
     jsr status_row
-    +say 24, NEXT_COL, LGREY, txt_next
+    +say MENU_ROW, NEXT_COL, LGREY, txt_menu
+    +say NEXT_ROW, NEXT_COL, LGREY, txt_next
     jsr hub_label
     jmp hub_info
 
@@ -133,10 +133,10 @@ hub_label:
     ldx ui_hot
     lda ui_hand
     bne hb_hand
-    +prtab hot_name_lo, hot_name_hi
+    +prtab tx_hot_lo, tx_hot_hi
     jmp hb_end
 hb_hand:
-    +prtab hand_name_lo, hand_name_hi
+    +prtab tx_hand_lo, tx_hand_hi
 hb_end:
     lda #$20
     jmp print_ch
@@ -150,7 +150,7 @@ hub_light_pt:
     sta tmp3
     ldx hl_pt
     cpx #HOT_NEXT
-    beq hl_next
+    bcs hl_words
     lda hot_r0,x
     sta ui_i
 hl2_row:
@@ -178,17 +178,26 @@ hl2_put:
     beq hl2_row
     rts
 
-hl_next:
+hl_words:
     lda #NEXT_COL
     sta ui_i
     lda #38
     sta ui_j
     lda #LGREY
     ldx tmp3
-    beq hl_words
+    beq hl_ink
     lda #YELLOW
-hl_words:
-    ldx #24
+hl_ink:
+    ldy #NEXT_ROW
+    ldx hl_pt
+    cpx #HOT_NEXT
+    beq hl_row
+    ldy #MENU_ROW
+hl_row:
+    pha
+    tya
+    tax
+    pla
     jmp color_span
 
 hl_pt: !byte 0
@@ -286,7 +295,7 @@ hu_keys:
     cmp #KEY_BACK
     bne hu_short
     lda ui_hand
-    beq hu_done
+    beq hub_menu
     jmp hand_down
 hu_short:
     ldx #NUM_HOT-1
@@ -300,6 +309,12 @@ hu_done:
 hu_kgo:
     stx ui_hot
     jmp hu_open
+
+; ---- the main menu; the year stays open ----
+hub_menu:
+    lda #0
+    sta ui_hand
+    jmp title_init
 
 ; ============================================================
 ; an item in the hand: taken from the shelf (shelf_pick), used at a point

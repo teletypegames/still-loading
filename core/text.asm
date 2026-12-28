@@ -75,7 +75,24 @@ psy_loop:
     bne psy_loop
     dey
     jsr inline_skip
+    ; fall through
+
+; ---- print the text whose address lies at txtlo: a place in the language file, or one of the program's own ----
+print_place:
+    jsr text_of
     jmp print_zt
+
+; ---- txtlo = the address that lies at txtlo (keeps X) ----
+text_of:
+    ldy #0
+    lda (txtlo),y
+    pha
+    iny
+    lda (txtlo),y
+    sta txthi
+    pla
+    sta txtlo
+    rts
 
 ; ---- +prtab: print entry X of the table whose address and length follow the jsr ----
 print_tab:
@@ -381,8 +398,25 @@ print_item:
     +prtab item_name_lo, item_name_hi
     rts
 
-; ---- the date of g_day: "sat 14 mar" ----
+; ---- the date of g_day: "sat 14 mar", or "mar 14 sat" (text_order) ----
 print_date:
+    jsr month_of_day
+    sta ui_month
+    lda text_order
+    bne pd_month
+    jsr print_weekday
+    jsr print_blank
+    jsr print_monthday
+    jsr print_blank
+    jmp print_month
+pd_month:
+    jsr print_month
+    jsr print_blank
+    jsr print_monthday
+    jsr print_blank
+    ; fall through
+
+print_weekday:
     lda g_day            ; weekday = (day + 4) mod 7
     clc
     adc #4
@@ -396,11 +430,16 @@ print_date:
     jsr div24
     tax
     +prtab tx_day_lo, tx_day_hi
-    lda #$20
-    jsr print_ch
-    jsr month_of_day
-    sta ui_month
-    tax
+    rts
+
+; ---- the month ui_month, and the day of g_day in it ----
+print_month:
+    ldx ui_month
+    +prtab tx_month_lo, tx_month_hi
+    rts
+
+print_monthday:
+    ldx ui_month
     lda g_day
     sec
     sbc month_start_lo,x
@@ -411,9 +450,8 @@ print_date:
     lda #0
     sta num+2
     inc num
-    jsr print_num
+    jmp print_num
+
+print_blank:
     lda #$20
-    jsr print_ch
-    ldx ui_month
-    +prtab tx_month_lo, tx_month_hi
-    rts
+    jmp print_ch

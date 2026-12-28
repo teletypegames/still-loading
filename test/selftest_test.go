@@ -25,38 +25,62 @@ const (
 	maxSteps = 500_000_000 // more than the self-test needs: it hangs
 )
 
+// firstAccent is the screen code of the first of the accents (tools/sl/pack.go).
+const firstAccent = 0x41
+
+var accents = []rune("áéíóöőúüű")
+
 var symbolLine = regexp.MustCompile(`^\s*(\w+)\s*=\s*\$([0-9a-f]+)`)
 
-// assemble builds the test program; it returns the file's bytes and ACME's symbols.
-func assemble(t *testing.T) ([]byte, map[string]uint16) {
+// acme assembles a source from the repo's root; it returns the file's bytes and ACME's symbols.
+func acme(t *testing.T, source string) ([]byte, map[string]uint16) {
 	t.Helper()
 	directory := t.TempDir()
 	programPath, listPath := filepath.Join(directory, "test.prg"), filepath.Join(directory, "sym.txt")
-	command := exec.Command("acme", "-f", "cbm", "-DAUTOPLAY=1", "-l", listPath, "-o", programPath, "test/main.asm")
+	command := exec.Command("acme", "-f", "cbm", "-DAUTOPLAY=1", "-l", listPath, "-o", programPath, source)
 	command.Dir = ".."
-	if output, err := command.CombinedOutput(); err != nil {
-		t.Fatalf("acme: %v\n%s", err, output)
+	if output, problem := command.CombinedOutput(); problem != nil {
+		t.Fatalf("acme: %v\n%s", problem, output)
 	}
-	program, err := os.ReadFile(programPath)
-	if err != nil {
-		t.Fatal(err)
+	program, problem := os.ReadFile(programPath)
+	if problem != nil {
+		t.Fatal(problem)
 	}
-	listFile, err := os.Open(listPath)
-	if err != nil {
-		t.Fatal(err)
+	listFile, problem := os.Open(listPath)
+	if problem != nil {
+		t.Fatal(problem)
 	}
 	defer listFile.Close()
 	symbols := map[string]uint16{}
 	for scanner := bufio.NewScanner(listFile); scanner.Scan(); {
 		if match := symbolLine.FindStringSubmatch(scanner.Text()); match != nil {
-			value, err := strconv.ParseUint(match[2], 16, 16)
-			if err != nil {
+			value, problem := strconv.ParseUint(match[2], 16, 16)
+			if problem != nil {
 				continue // wider than an address
 			}
 			symbols[match[1]] = uint16(value)
 		}
 	}
 	return program, symbols
+}
+
+// assemble builds the test program.
+func assemble(t *testing.T) ([]byte, map[string]uint16) {
+	t.Helper()
+	return acme(t, "test/main.asm")
+}
+
+// languageFile builds a language's file for the test program's place of the texts.
+func languageFile(t *testing.T, name string, symbols map[string]uint16) []byte {
+	t.Helper()
+	source := filepath.Join(t.TempDir(), name+".asm")
+	content := fmt.Sprintf("TEXTS = $%04x\nTEXTS_SIZE = $%04x\n* = TEXTS\n!source \"core/gen/%s.asm\"\n",
+		symbols["TEXTS"], symbols["TEXTS_SIZE"], name)
+	if problem := os.WriteFile(source, []byte(content), 0o644); problem != nil {
+		t.Fatal(problem)
+	}
+	file, _ := acme(t, source)
+	return file
 }
 
 // load puts the program into a 6502's memory.
@@ -75,7 +99,7 @@ func call(memory *cpu.FlatMemory, processor *cpu.CPU, routine uint16) {
 
 // screenRow is the text of a screen row from a column on, without the spaces at its end.
 func screenRow(memory *cpu.FlatMemory, screen uint16, row, column int) string {
-	var chars []byte
+	var chars []rune
 	for ; column < 40; column++ {
 		code := memory.LoadByte(screen + uint16(row*40+column))
 		switch {
@@ -83,55 +107,88 @@ func screenRow(memory *cpu.FlatMemory, screen uint16, row, column int) string {
 			code += 'a' - 1
 		case code >= 0x1b && code <= 0x1f:
 			code += 0x40
+		case code >= firstAccent && int(code) < firstAccent+len(accents):
+			chars = append(chars, accents[code-firstAccent])
+			continue
 		}
-		chars = append(chars, code)
+		chars = append(chars, rune(code))
 	}
 	return strings.TrimRight(string(chars), " ")
 }
 
-// TestPrintsEveryText prints every text of the screens on the 6502 and reads it back from the screen.
-func TestPrintsEveryText(t *testing.T) {
-	program, symbols := assemble(t)
-	memory, processor := load(program)
-	const row, column = 5, 1
-	texts := append([]sim.Text{}, sim.ScreenTexts...)
-	for _, table := range sim.ScreenTables {
-		for index, words := range table.Words {
-			texts = append(texts, sim.Text{Label: fmt.Sprintf("%s_%d", table.Name, index), Words: words})
-		}
-	}
-	for index, news := range sim.NewsList {
-		texts = append(texts, sim.Text{Label: fmt.Sprintf("tx_newstag_%d", index), Words: news.Tag},
-			sim.Text{Label: fmt.Sprintf("tx_news1_%d", index), Words: news.Lines[0]})
-	}
-	for _, text := range texts {
-		address, ok := symbols[text.Label]
-		if !ok {
-			t.Errorf("no symbol %s", text.Label)
+// printed is a text of a language file and the place of its address.
+type printed struct {
+	name, words string
+	low, high   uint16
+}
+
+// printedTexts lists the texts the program reaches through the file's head.
+func printedTexts(language sim.Language, symbols map[string]uint16) []printed {
+	var texts []printed
+	for _, group := range language.Groups {
+		if group.Kind != sim.TableText { // of rows that follow each other the first one
+			place := symbols[group.Label]
+			texts = append(texts, printed{group.Label, group.Words[0], place, place + 1})
 			continue
 		}
-		for cell := uint16(0); cell < 1000; cell++ {
-			memory.StoreByte(symbols["SCREEN"]+cell, ' ')
+		for index, words := range group.Words {
+			texts = append(texts, printed{fmt.Sprintf("%s %d", group.Label, index), words,
+				symbols[group.Label+"_lo"] + uint16(index), symbols[group.Label+"_hi"] + uint16(index)})
 		}
-		memory.StoreByte(symbols["prow"], row)
-		memory.StoreByte(symbols["pcol"], column)
-		call(memory, processor, symbols["print_z"])
-		processor.Reg.A, processor.Reg.X = byte(address), byte(address>>8)
-		for steps := 0; processor.Reg.PC != sentinel; steps++ {
-			if steps == 100_000 {
-				t.Fatalf("%s: print_z hangs", text.Label)
+	}
+	return texts
+}
+
+// TestPrintsEveryText prints every text of both languages on the 6502 and reads it back from the screen.
+func TestPrintsEveryText(t *testing.T) {
+	hungarian, problem := sim.HungarianTexts()
+	if problem != nil {
+		t.Fatal(problem)
+	}
+	program, symbols := assemble(t)
+	for _, language := range []sim.Language{sim.EnglishTexts(), hungarian} {
+		t.Run(language.Name, func(t *testing.T) {
+			memory, processor := load(program)
+			file := languageFile(t, language.Name, symbols)
+			memory.StoreBytes(symbols["TEXTS"], file[2:])
+			if got := memory.LoadAddress(symbols["text_id"]); got != symbols["TEXT_ID"] {
+				t.Errorf("the file's id is $%04x, the program wants $%04x", got, symbols["TEXT_ID"])
 			}
-			processor.Step()
-		}
-		rows := strings.Split(text.Words, "\n")
-		for index, want := range rows {
-			if got := screenRow(memory, symbols["SCREEN"], row+index, column); got != strings.TrimRight(want, " ") {
-				t.Errorf("%s: row %d is %q, want %q", text.Label, index, got, want)
+			if got, want := memory.LoadAddress(symbols["text_end"]), symbols["TEXTS"]+uint16(len(file)-2); got != want {
+				t.Errorf("the file says it ends at $%04x, it ends at $%04x", got, want)
 			}
+			for _, text := range printedTexts(language, symbols) {
+				printAndRead(t, memory, processor, symbols, text)
+			}
+		})
+	}
+}
+
+// printAndRead prints a text at a fixed place and compares the screen with its words.
+func printAndRead(t *testing.T, memory *cpu.FlatMemory, processor *cpu.CPU, symbols map[string]uint16, text printed) {
+	t.Helper()
+	const row, column = 5, 1
+	for cell := uint16(0); cell < 1000; cell++ {
+		memory.StoreByte(symbols["SCREEN"]+cell, ' ')
+	}
+	memory.StoreByte(symbols["prow"], row)
+	memory.StoreByte(symbols["pcol"], column)
+	call(memory, processor, symbols["print_z"])
+	processor.Reg.A, processor.Reg.X = memory.LoadByte(text.low), memory.LoadByte(text.high)
+	for steps := 0; processor.Reg.PC != sentinel; steps++ {
+		if steps == 100_000 {
+			t.Fatalf("%s: print_z hangs", text.name)
 		}
-		if got, want := int(memory.LoadByte(symbols["pcol"])), column+len(rows[len(rows)-1]); got != want {
-			t.Errorf("%s: the cursor is in column %d, want %d", text.Label, got, want)
+		processor.Step()
+	}
+	rows := strings.Split(text.words, "\n")
+	for index, want := range rows {
+		if got := screenRow(memory, symbols["SCREEN"], row+index, column); got != strings.TrimRight(want, " ") {
+			t.Errorf("%s: row %d is %q, want %q", text.name, index, got, want)
 		}
+	}
+	if got, want := int(memory.LoadByte(symbols["pcol"])), column+sim.Columns(rows[len(rows)-1]); got != want {
+		t.Errorf("%s: the cursor is in column %d, want %d", text.name, got, want)
 	}
 }
 

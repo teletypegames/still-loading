@@ -12,7 +12,7 @@ TTG_INTRO_INK      = LBLUE
 TTG_INTRO_PRESENTS = LGREY
 TTG_INTRO_WASH     = introwash
 !macro ttg_intro_next {
-    jmp title_init
+    jmp language_open
 }
 !src "lib/acmelib/ttg/screens/intro.asm"
 !src "gfx/glyph_t.asm"
@@ -26,41 +26,46 @@ txt_presents: !scr "presents"
 ; ============================================================
 ; the title
 ; ============================================================
+TI_LEFT  = 4             ; the menu's two columns
+TI_RIGHT = 22
+TI_WORD_ROW = 24         ; what the disk answered
+TITLE_PIC_ROW = 6
+
 title_init:
     lda #0
     sta in_year
     jsr music_play       ; the title song (it rolls on if it plays)
     +screen PLACE_GARAGE, txt_t_none
-    +ink BLACK
-    ldx #1
-    ldy #2
-    jsr clear_rows
-    ldx #24
-    ldy #25
-    jsr clear_rows
-    +say 2, 7, YELLOW, txt_logo
-    +ink DIM
-    ldx #3
-    lda #$3d
-    jsr hline
+    jsr title_logo
     +say 4, 10, LGREY, txt_tagline
     +ink LGREY
-    +opt 16, 12, title_new, txt_ti_new
-    +opt 17, 12, records_open, txt_ti_records
-    +opt 18, 12, story_open, txt_ti_story
-    +opt 19, 12, credits_open, txt_ti_credits
-    +say 20, 6, LGREY, txt_ti_length
+    lda year_open
+    beq ti_closed
+    +optback 16, TI_LEFT, title_continue, txt_ti_continue
+    +opt 17, TI_LEFT, title_new, txt_ti_new
+    +opt 18, TI_LEFT, title_load, txt_ti_load
+    +opt 19, TI_LEFT, title_save, txt_ti_save
+    jmp ti_right
+ti_closed:
+    +opt 16, TI_LEFT, title_new, txt_ti_new
+    +opt 17, TI_LEFT, title_load, txt_ti_load
+ti_right:
+    +opt 16, TI_RIGHT, title_longer, txt_ti_length
+    +opt 17, TI_RIGHT, records_open, txt_ti_records
+    +opt 18, TI_RIGHT, story_open, txt_ti_story
+    +opt 19, TI_RIGHT, credits_open, txt_ti_credits
+    +opt 20, TI_RIGHT, language_open, txt_ti_language
     jsr title_length
-    lda #<title_adjust
+    lda #<title_side
     sta adjvec
-    lda #>title_adjust
+    lda #>title_side
     sta adjvec+1
     +say 23, 2, DIM, txt_ti_copy
     lda #0
     sta ui_flash
 !ifndef AUTOPLAY {
     ldx #PIC_TITLE
-    ldy #6
+    ldy #TITLE_PIC_ROW
     jsr pic_at
 }
     jsr menu_draw
@@ -113,43 +118,172 @@ tb_put:
     bne tb_loop
     rts
 
-title_adjust:
-    clc
-    adc ui_len
-    bpl ta_low
-    lda #2
-ta_low:
+; ---- the logo in rows 2-3, without the frame of a screen ----
+title_logo:
+    +ink BLACK
+    ldx #1
+    ldy #2
+    jsr clear_rows
+    +say 2, 7, YELLOW, txt_la_logo
+    +ink DIM
+    ldx #3
+    lda #$3d             ; '='
+    jmp hline
+
+; ---- left, right: the other column's entry in this row, or its last one above ----
+title_side:
+    ldx menu_sel
+    lda menu_row,x
+    sta tmp3
+    lda menu_col,x
+    sta tmp4
+    ldx #0
+    ldy menu_sel
+ts_loop:
+    lda menu_col,x
+    cmp tmp4
+    beq ts_next
+    lda tmp3
+    cmp menu_row,x
+    bcc ts_next
+    txa
+    tay
+ts_next:
+    inx
+    cpx menu_count
+    bne ts_loop
+    sty menu_sel
+    +sfx SFX_MOVE
+    jmp menu_draw
+
+; ---- the next year length ----
+title_longer:
+    inc ui_len
+    lda ui_len
     cmp #3
-    bcc ta_set
+    bcc tl_set
     lda #0
-ta_set:
     sta ui_len
+tl_set:
     +sfx SFX_MOVE
 title_length:
-    +at 20, 20
+    +say 16, TI_RIGHT, LGREY, txt_ti_length
     +ink WHITE
-    lda #$3c
-    jsr print_ch
-    lda #$20
-    jsr print_ch
     ldx ui_len
     +prtab tx_len_lo, tx_len_hi
-    lda #$20
-    jsr print_ch
-    lda #$3e
-    jsr print_ch
-    lda #$20
-    jsr print_ch
-    lda #$20
-    jsr print_ch
-    +at 21, 7
+    jsr print_blank
+    jsr print_blank
+    +at 21, 2
     +ink DIM
     ldx ui_len
     +prtab tx_lenhint_lo, tx_lenhint_hi
     rts
 
+; ============================================================
+; the open year: back to it, on the disk, from the disk
+; ============================================================
+title_continue:
+    lda g_len            ; the menu may have changed the length for the next year
+    sta ui_len
+    jsr cash_seen
+    jsr music_stop
+    lda #HOT_CALENDAR
+    sta ui_hot
+    lda #0
+    sta ui_msg
+    sta ui_hand
+    lda #1
+    sta in_year
+    sta year_open
+    +sfx SFX_OK
+    jmp hub_init
+
+title_save:
+    jsr title_wait
+    jsr year_save
+    lda #<txt_sv_saved
+    ldx #>txt_sv_saved
+    ldy #LGREEN
+    bcc title_word
+    lda #<txt_sv_failed
+    ldx #>txt_sv_failed
+    ldy #LRED
+; ---- the text at A (lo) X (hi) in ink Y on the message row, the song again ----
+title_word:
+    sta txtlo
+    stx txthi
+    sty pcolor
+    ldx #TI_WORD_ROW
+    ldy #TI_WORD_ROW + 1
+    jsr clear_rows
+    +at TI_WORD_ROW, 2
+    jsr print_place
+    lda #0
+    jmp music_play
+
+title_load:
+    lda #<title_load_go
+    ldx #>title_load_go
+    jmp title_sure
+title_load_go:
+    jsr title_wait
+    jsr year_load
+    bcc title_continue
+    pha
+    lda year_open        ; from the question's screen: the menu is drawn anew
+    beq tlg_word
+    jsr title_init
+tlg_word:
+    pla
+    tay
+    lda load_word_lo,y
+    ldx load_word_hi,y
+    ldy #LRED
+    jmp title_word
+load_word_lo: !byte <txt_sv_none, <txt_sv_damaged, <txt_sv_nodisk
+load_word_hi: !byte >txt_sv_none, >txt_sv_damaged, >txt_sv_nodisk
+
+; ---- the disk is busy: the song stops, a word says so ----
+title_wait:
+    jsr music_stop
+    +ink LGREY
+    ldx #TI_WORD_ROW
+    ldy #TI_WORD_ROW + 1
+    jsr clear_rows
+    +say TI_WORD_ROW, 2, LGREY, txt_sv_wait
+    rts
+
+; ---- on to A (lo) X (hi); with a year open a question first: it would be lost ----
+title_sure:
+    sta ptr4
+    stx ptr4+1
+    lda year_open
+    bne tsu_ask
+    jmp (ptr4)
+tsu_ask:
+    lda ptr4
+    sta sure_go
+    lda ptr4+1
+    sta sure_go+1
+    +screen PLACE_GARAGE, txt_t_lose
+    +say 4, 3, WHITE, txt_lo_year
+    +say 5, 3, LGREY, txt_lo_gone
+    +ink LGREY
+    +opt 8, 3, sure_yes, txt_lo_go
+    +optback 9, 3, title_init, txt_back
+    lda #1               ; "back" first
+    sta menu_sel
+    jmp menu_start
+sure_yes:
+    jmp (sure_go)
+sure_go: !word 0
+
 ; ---- a new year: the seed from a timer, the frame and the raster ----
 title_new:
+    lda #<title_new_go
+    ldx #>title_new_go
+    jmp title_sure
+title_new_go:
     lda SEED_TIMER
     eor frame
     sta seed
@@ -161,6 +295,7 @@ title_new:
     jsr music_stop
     lda #1
     sta in_year
+    sta year_open
 !ifdef ENDTEST {        ; a test build: straight to the year's end
     jmp end_screen
 }
@@ -213,6 +348,7 @@ end_screen:
     jsr music_play       ; new year's eve
     lda #0
     sta in_year
+    sta year_open
     +screen PLACE_GARAGE, txt_t_end
     lda #1
     sta g_over
