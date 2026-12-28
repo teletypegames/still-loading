@@ -5,6 +5,7 @@
 
 !src "lib/acmelib/core/c64/hw.asm"
 !src "defs.asm"
+!src "hooks.asm"
 
 * = $0801
     !word basic_end, 2027
@@ -227,79 +228,7 @@ irq_text:
     sta VIC_MEM
     rts
 
-!ifdef AUTOPLAY {
-selftest_run:
-    jsr clear_screen
-    +pr 1, 1, WHITE, txt_st_title
-    jsr selftest
-    lda ui_fail
-    bne str_fail
-    +pr 3, 1, LGREEN, txt_st_pass
-    lda #GREEN
-    sta VIC_BORDER
-    jmp str_info
-str_fail:
-    +pr 3, 1, LRED, txt_st_fail
-    lda #RED
-    sta VIC_BORDER
-str_info:
-    +pr 4, 1, LGREY, txt_st_year
-    lda ui_slot
-    jsr print_a
-    +pr 5, 1, LGREY, txt_st_steps
-    lda ui_step+1
-    jsr print_hex
-    lda ui_step
-    jsr print_hex
-    +pr 6, 1, LGREY, txt_st_hash
-    lda hash+1
-    jsr print_hex
-    lda hash
-    jsr print_hex
-    +pr 7, 1, LGREY, txt_st_score
-    jsr score
-    lda p_score
-    sta num
-    lda p_score+1
-    sta num+1
-    lda p_score+2
-    sta num+2
-    jsr print_num
-    +pr 8, 1, LGREY, txt_st_day
-    lda g_day+1
-    jsr print_hex
-    lda g_day
-    jsr print_hex
-    +pr 9, 1, LGREY, txt_st_cash
-    lda g_cash+2
-    jsr print_hex
-    lda g_cash+1
-    jsr print_hex
-    lda g_cash
-    jsr print_hex
-    +pr 10, 1, LGREY, txt_st_rng
-    lda rng+1
-    jsr print_hex
-    lda rng
-    jsr print_hex
-    +pr 11, 1, LGREY, txt_st_pk
-    lda pk
-    jsr print_a
-str_halt:
-    jmp str_halt
-
-txt_st_title: !scr "still loading self-test", 0
-txt_st_pass:  !scr "pass", 0
-txt_st_fail:  !scr "fail", 0
-txt_st_year:  !scr "year  ", 0
-txt_st_steps: !scr "steps ", 0
-txt_st_hash:  !scr "hash  ", 0
-txt_st_score: !scr "score ", 0
-txt_st_day:   !scr "day   ", 0
-txt_st_cash:  !scr "cash  ", 0
-txt_st_rng:   !scr "rng   ", 0
-txt_st_pk:    !scr "pk    ", 0
-}
+!src "lib/still-loading-core/core/selftest.asm"
 
 ; ============================================================
 !src "lib/acmelib/core/common/mul40.asm"
@@ -311,25 +240,28 @@ txt_st_pk:    !scr "pk    ", 0
 !src "lib/acmelib/core/c64/sfx1.asm"
 !src "sound.asm"
 !src "lib/acmelib/core/c64/sfx1_vars.asm"
-!src "text.asm"
-!src "math.asm"
-!src "sim.asm"
-!src "sim2.asm"
-!src "sim3.asm"
+!src "lib/still-loading-core/core/text.asm"
+!src "lib/still-loading-core/core/math.asm"
+!src "lib/still-loading-core/core/sim.asm"
+!src "lib/still-loading-core/core/sim2.asm"
+!src "lib/still-loading-core/core/sim3.asm"
 !src "pic.asm"
 !ifndef AUTOPLAY {
-!src "ui.asm"
-!src "hub.asm"
-!src "help.asm"
-!src "screens.asm"
-!src "shop.asm"
-!src "title.asm"
+!src "keys.asm"
+!src "lib/still-loading-core/core/ui.asm"
+!src "lib/still-loading-core/core/hub.asm"
+!src "lib/still-loading-core/core/help.asm"
+!src "lib/still-loading-core/core/screens.asm"
+!src "lib/still-loading-core/core/shop.asm"
+!src "lib/still-loading-core/core/title.asm"
+!src "disk.asm"
+!src "lib/still-loading-core/core/story.asm"
 !src "music.asm"
-!src "texts.asm"
+!src "lib/still-loading-core/core/texts.asm"
 }
-!src "gen/data.asm"
+!src "lib/still-loading-core/core/gen/data.asm"
 !ifdef AUTOPLAY {
-!src "gen/selftest.asm"
+!src "lib/still-loading-core/core/gen/selftest.asm"
 }
 !src "gfx/hub.asm"
 !ifndef AUTOPLAY {

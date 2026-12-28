@@ -34,21 +34,20 @@ The garage and the events are drawn in multicolor bitmap bands (the flea market,
 workbench, the phone, the expo, the family, the office, the retro news) above a text screen;
 the title and New Year's Eve have their own SID tunes.
 
-The Go reference plays in the terminal too: `cd tools/sl && go run . play` (`help` lists the garage's
-commands, `-len 0|1|2` for short, normal, long, `-seed N`).
-
 ## Build
 
 ```sh
 make build      # the .prg and the .d64 (ACME, cc1541/c1541)
 make run        # in VICE (x64sc)
-make check      # the Go rule book's tests; gen/ must match tools/sl
 make selftest   # the careful bot plays four years on the 6502: PASS when every state equals Go's
 ```
 
-The rules live twice: in Go (`tools/sl`, the reference, with `cd tools/sl && go run . report`) and in
-6502 assembly (`sim*.asm`). `gen/` is generated from the Go tables (`make gen`), and the self-test
-proves the two agree bit for bit.
+The rules, texts, screens and songs are the common code of the C64 and the
+[Plus/4](https://git.teletypegames.org/games/still-loading-plus4) version:
+[still-loading-core](https://git.teletypegames.org/games/still-loading-core) in `lib/still-loading-core`, a git subtree, never edited here.
+Its Go rule book plays in the terminal too, and the self-test proves that the 6502 agrees with it bit for bit.
+This repo holds the machine: `main.asm` (start, raster interrupt), `defs.asm` (memory), `hooks.asm` (what the
+common code asks of the machine), `keys.asm`, `disk.asm`, `sound.asm`, `music.asm`, `pic.asm`.
 
 `gfx/` is generated from `assets_src/` by WarpEngine Paint (`warpengine-paint export`); the
 TTG splash and the shared routines come from acmelib (`lib/acmelib`, a git subtree).

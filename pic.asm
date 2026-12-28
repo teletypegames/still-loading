@@ -68,42 +68,7 @@ rl_byte:
     cli
     rts
 
-; ---- skip pc_n (16 bits) stream bytes ----
-rl_skip:
-    lda pc_n
-    ora pc_n+1
-    beq rs_done
-    jsr rl_get
-    lda pc_n
-    bne rs_lo
-    dec pc_n+1
-rs_lo:
-    dec pc_n
-    jmp rl_skip
-rs_done:
-    rts
-
-; ---- pc_n = A * 40 (A < 32) ----
-times40:
-    asl
-    asl
-    asl
-    sta pc_n             ; A * 8
-    sta tmp1
-    lda #0
-    sta pc_n+1
-    asl pc_n             ; A * 32
-    rol pc_n+1
-    asl pc_n
-    rol pc_n+1
-    lda pc_n
-    clc
-    adc tmp1
-    sta pc_n
-    bcc t4_done
-    inc pc_n+1
-t4_done:
-    rts
+!src "lib/still-loading-core/core/pic_stream.asm"
 
 ; ---- draw the packed picture at A/X (lo/hi): its top pic_h rows to the screen rows from pic_row
 ; on; the bitmap of the row above and of the row below is cleared ----
@@ -218,62 +183,7 @@ pd_cells_done:
     lda #>COLRAM
     ; fall through
 
-; ---- one colour table: the top pic_h rows to the page A, from row pic_row on ----
-pd_colours:
-    sta tmp4
-    lda pic_row
-    jsr times40
-    lda pc_n
-    sta pd_dst
-    lda pc_n+1
-    clc
-    adc tmp4
-    sta pd_dst+1
-    lda pic_h
-    jsr times40
-pc_loop:
-    lda pc_n
-    ora pc_n+1
-    beq pc_done
-    jsr rl_get
-    ldy #0
-    sta (pd_dst),y
-    inc pd_dst
-    bne pc_a
-    inc pd_dst+1
-pc_a:
-    jsr pc_dec
-    jmp pc_loop
-pc_done:
-    lda #25
-    sec
-    sbc pic_h
-    jsr times40
-    jmp rl_skip
-
-pc_dec:
-    lda pc_n
-    bne pcd_lo
-    dec pc_n+1
-pcd_lo:
-    dec pc_n
-    rts
-
-; ---- pd_dst = the bitmap's row A ----
-bm_row_ptr:
-    sta pd_dst+1         ; A * 320 = A * 256 + A * 64
-    lda #0
-    sta pd_dst
-    lda pd_dst+1
-    lsr
-    ror pd_dst
-    lsr
-    ror pd_dst
-    clc
-    adc pd_dst+1
-    adc #>BITMAP
-    sta pd_dst+1
-    rts
+!src "lib/still-loading-core/core/pic_colours.asm"
 
 ; ---- clear the bitmap's row X, and make its colour RAM black: the raster switches inside it ----
 clear_bmrow:
@@ -353,49 +263,5 @@ pic_at:
     jmp pic_show
 }
 
-; ---- the variables (the pointers are in zero page: rl_ptr, pd_src, pd_dict, pd_dst) ----
-rl_n:    !byte 0
-rl_rep:  !byte 0
-rl_val:  !byte 0
-pc_n:    !word 0
-pic_h:   !byte 0         ; pic_draw: rows, first screen row
-pic_row: !byte 0
-band_r0: !byte 0         ; the bitmap band's rows: band_r0 .. band_r1-1 (band_r1 = 0: none)
-band_r1: !byte 0
-band_on: !byte 0         ; its raster lines
-band_off: !byte 0
-
-; ---- the pictures: their packed data and their height in rows (the self-test build leaves them out) ----
-PIC_TITLE   = 0
-PIC_FAMILY  = 1
-PIC_WORK    = 2
-PIC_AUCTION = 3
-PIC_BENCH   = 4
-PIC_NEWS    = 5
-PIC_EXPO    = 6
-PIC_MARKET  = 7
-PIC_PHONE   = 8
-
-; ---- the picture a screen asked for (+setpic), drawn when its menu starts ----
-pic_pending:
-!ifndef AUTOPLAY {
-    lda scr_pic
-    beq pp_none
-    tax
-    dex
-    lda #0
-    sta scr_pic
-    ldy scr_prow
-    jmp pic_at
-}
-pp_none:
-    rts
-
-scr_pic:  !byte 0        ; the screen's picture + 1 (0: none) and its first row
-scr_prow: !byte 0
-
-!ifndef AUTOPLAY {
-pic_lo:   !byte <pic_title, <pic_family, <pic_work, <pic_auction, <pic_bench, <pic_news, <pic_expo, <pic_market, <pic_phone
-pic_hi:   !byte >pic_title, >pic_family, >pic_work, >pic_auction, >pic_bench, >pic_news, >pic_expo, >pic_market, >pic_phone
-pic_rows: !byte 9, 8, 8, 8, 8, 8, 8, 8, 8
-}
+!src "lib/still-loading-core/core/pic_vars.asm"
+!src "lib/still-loading-core/core/pic_table.asm"

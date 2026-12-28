@@ -10,11 +10,11 @@ PRGNAME  = still loading
 ASM    = acme
 EMU    = x64sc
 SRC    = main.asm
-SRCS   = $(wildcard *.asm) $(wildcard gfx/*.asm) $(wildcard gen/*.asm)
-SL     = cd tools/sl && go run .
+SRCS   = $(wildcard *.asm) $(wildcard gfx/*.asm)
 TARGET ?= $(PROJECT).prg
 
 include lib/acmelib/acmelib.mk
+include lib/still-loading-core/still-loading-core.mk
 DISK   = $(PROJECT).d64
 
 METADATA = $(firstword $(wildcard we.metadata.json metadata.json) we.metadata.json)
@@ -40,7 +40,7 @@ endif
 
 build: $(DISK)
 
-$(TARGET): $(SRCS) $(ACMELIB_SRCS)
+$(TARGET): $(SRCS) $(ACMELIB_SRCS) $(STILL_LOADING_CORE_SRCS)
 	$(ASM) -f cbm -o $(TARGET) $(SRC)
 
 # the release is the disk (cc1541 in CI, c1541 of VICE on a desktop)
@@ -55,19 +55,6 @@ $(DISK): $(TARGET)
 run: build
 	$(EMU) -autostart $(DISK)
 
-# the Go reference's tests, and gen/ is what the generator writes
-check: build
-	cd tools/sl && go vet ./... && go test ./...
-	$(SL) gen -root ../.. && git diff --exit-code -- gen
-
-# gen/data.asm and gen/selftest.asm from the rules in tools/sl (commit the result)
-gen:
-	$(SL) gen -root ../..
-
-# the economy over many simulated years
-report:
-	$(SL) report -n 500
-
 # the careful bot plays the self-test year on the C64; the result screen is selftest.png
 selftest:
 	$(ASM) -f cbm -DAUTOPLAY=1 -o $(PROJECT)-selftest.prg $(SRC)
@@ -80,4 +67,4 @@ rebuild: clean build
 
 rebuildrun: clean build run
 
-.PHONY: all deps build run check gen report selftest clean rebuild rebuildrun
+.PHONY: all deps build run selftest clean rebuild rebuildrun
