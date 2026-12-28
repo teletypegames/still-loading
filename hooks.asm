@@ -17,101 +17,103 @@ RASTER_LINE = VIC_RASTER
     lda (ptr1),y
 }
 
-; ---- tables of the garage's light ----
-!macro hub_light_tables {
-; each colour in the dark: a grey, the wall's black
-dimmed:    !byte 0, 15, 12, 12, 11, 12, 11, 15, 12, 11, 12, 0, 11, 15, 12, 12
+; ---- the garage: its colour codes and tables; the frame's bit pair is %11, the colour RAM's ----
+HUB_YELLOW  = YELLOW
+HUB_BLUE    = BLUE
+HUB_OFF     = GREY
+HUB_DAY     = RED
+HUB_DAY_OFF = LGREY
+!macro hub_tables {
+pulse:     !byte ORANGE, LRED, YELLOW, WHITE, WHITE, WHITE, YELLOW, LRED
+hub_ink:   !byte 0       ; the frame's colour now
 }
 
-; ---- the garage's picture into HUB_ROWS rows from HUB_ROW on (pic_row and pic_h are set), still black: its colours
-; go to HUBSCR and HUBCOL ----
+; ---- the garage's picture into HUB_ROWS rows from HUB_ROW on (pic_row and pic_h are set) ----
 !macro hub_draw {
     lda #<hub
     ldx #>hub
     jsr pic_cells
-    jsr hub_year
-    jsr pic_band
-    lda #>HUBSCR
-    jsr pd_colours
-    lda #>HUBCOL
-    jsr pd_colours
+    jsr hub_year         ; before it shows
+    jsr pic_paint
 }
 
-; ---- row X of the picture: the cells' colours on the screen, ptr3 and ptr4 as drawn (Y kept) ----
-!macro hub_light_row {
+; ---- row X of the picture: ptr1 the colour pairs, ptr4 the third colours (Y kept) ----
+!macro hub_row {
     lda mul40lo+HUB_ROW,x
     sta ptr1
-    sta ptr2
-    sta ptr3
     sta ptr4
     lda mul40hi+HUB_ROW,x
     clc
     adc #>SCREEN
     sta ptr1+1
     adc #COLOFF
-    sta ptr2+1
-    lda mul40hi+HUB_ROW,x
-    clc
-    adc #>HUBSCR
-    sta ptr3+1
-    adc #(>HUBCOL) - (>HUBSCR)
     sta ptr4+1
 }
 
-; ---- A = a colour byte as drawn (it lies in the RAM under the KERNAL) ----
-!macro hub_light_get {
+; ---- A = a byte of the RAM under the KERNAL: the bitmap's at (ptr3),y, the saved one at (ptr2),y ----
+!macro hub_peek_at .pointer {
     sei
     ldx #BANK_IO             ; the KERNAL out, the I/O in
     stx CPU_PORT
-    lda (ptr3),y
+    lda (.pointer),y
     ldx #BANK_KERNAL
     stx CPU_PORT
     cli
 }
-
-; ---- the light is on the point ui_hot ----
-!macro hub_light_ink {
+!macro hub_peek {
+    +hub_peek_at ptr3
+}
+!macro hub_peek_saved {
+    +hub_peek_at ptr2
 }
 
-; ---- the cell in column Y in the light (tmp3 not 0) or in the dark (Y kept) ----
-!macro hub_light_cell {
-    sei
-    ldx #BANK_IO             ; the KERNAL out, the I/O in
-    stx CPU_PORT
-    lda (ptr4),y
-    sta tmp4
-    lda (ptr3),y
-    ldx #BANK_KERNAL
-    stx CPU_PORT
-    cli
-    ldx tmp3
-    bne .put
-    pha
-    and #15
-    tax
-    lda dimmed,x
-    sta tmp5
-    pla
-    lsr
-    lsr
-    lsr
-    lsr
-    tax
-    lda dimmed,x
-    asl
-    asl
-    asl
-    asl
-    ora tmp5
-    ldx tmp4
-    pha
-    lda dimmed,x
-    sta tmp4
-    pla
-.put:
-    sta (ptr1),y
+; ---- the cell in column Y: the colour tmp3 becomes another, tmp4 = the two exclusive-ored ----
+!macro hub_recolour {
+    lda (ptr1),y
+    eor tmp3
+    and #$0f
+    bne .high
     lda tmp4
-    sta (ptr2),y
+    and #$0f
+    eor (ptr1),y
+    sta (ptr1),y
+.high:
+    lda (ptr1),y
+    eor tmp3
+    and #$f0
+    bne .third
+    lda tmp4
+    and #$f0
+    eor (ptr1),y
+    sta (ptr1),y
+.third:
+    lda (ptr4),y
+    eor tmp3
+    and #$0f
+    bne .done
+    lda tmp4
+    eor (ptr4),y
+    sta (ptr4),y
+.done:
+}
+
+; ---- the frame's colour in the cell of column ui_j ----
+!macro hub_frame_ink {
+    ldy ui_j
+    lda hub_ink
+    sta (ptr4),y
+    lda tmp3
+    cmp #FRAME_INK
+    bne .bitmap
+    rts
+.bitmap:
+}
+
+; ---- the frame's colour becomes A ----
+!macro hub_pulse_frame {
+    sta hub_ink
+    lda #FRAME_INK
+    jmp hub_frame
 }
 
 ; ---- the end of text_mode: wait until the whole screen shows text ----
