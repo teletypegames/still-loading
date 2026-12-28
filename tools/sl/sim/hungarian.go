@@ -270,7 +270,7 @@ var hungarian = map[string][]string{
 	"txt_au_raise":   {"emelek: "},
 	"txt_au_letgo":   {"elengedem"},
 	"txt_au_feenote": {"a győztes 5% díjat is fizet."},
-	"txt_au_lost":    {"rád licitáltak. másnak jobban kellett."},
+	"txt_au_lost":    {"túllicitáltak. másnak jobban kell."},
 	"txt_au_fail":    {"megnyerted, de nem tudtál fizetni."},
 	"txt_au_fail2":   {"az eladó rossz értékelést adott."},
 	"txt_sa_unsold":  {"a minimum alatt a legjobb: "},
