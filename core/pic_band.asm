@@ -41,7 +41,7 @@ picture_off:
     beq pof_done
 pof_beam:
     lda band_off
-    cmp SEED_RASTER
+    cmp RASTER_LINE
     bcs pof_beam         ; until the beam is below the picture
     ldy band_r1
     lda band_r0
