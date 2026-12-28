@@ -89,6 +89,10 @@ var ScreenTexts = []Text{
 	{"txt_t_year", "a new year"},
 	{"txt_t_records", "hall of records"},
 	{"txt_t_story", "story"},
+	{"txt_t_grail", "a grail is yours"},
+	{"txt_t_showcase", "the showcase"},
+	{"txt_sc_found", "grails so far: "},
+	{"txt_sc_of", " of 8"},
 	{"txt_t_credits", "credits"},
 
 	// the hub
@@ -304,6 +308,7 @@ var ScreenTexts = []Text{
 	{"txt_ti_save", "save the year"},
 	{"txt_ti_length", "length: "},
 	{"txt_ti_records", "hall of records"},
+	{"txt_ti_showcase", "showcase"},
 	{"txt_ti_story", "story"},
 	{"txt_ti_credits", "credits"},
 	{"txt_ti_language", "language"},
@@ -377,8 +382,21 @@ var ScreenTables = []TextTable{
 	{"tx_solder", []string{"smoke. it will come back worse.", "it holds. no better, no worse.", "clean joints. a step better.", "perfect. like from the factory."}},
 	{"tx_epil", []string{"lili still asks about the old", "lili helped at your stand. she", "lili runs the stand better than", "lili spent the year with friends."}},
 	{"tx_epil2", []string{"machines. maybe next year.", "wants her own c64 for her birthday.", "you. she calls it: still loading.", "the garage was always closed to her."}},
+	{"tx_grailstory", GrailStories},
 	{"tx_epia", []string{"alex says the garage is too small.", "alex has stopped asking when"}},
 	{"tx_epia2", []string{"but says it smiling.", "you'll be home. that is the worst."}},
+}
+
+// GrailStories are the grails' own words, in the order of Items.
+var GrailStories = []string{
+	"germany, 1986: a million c64s sold.\nthe party guests got a gilded one.",
+	"the c64's heir, 1991. cancelled\nbefore it was ready; the last ones\nwere sold off with the furniture.",
+	"a portable from 1985. the buyers\nliked it. the company did not.",
+	"a unix machine from 1985. then came\nthe amiga, and this one stayed home.",
+	"japan, 1982: the c64's little sister.\n2k of memory, and no basic without\na cartridge.",
+	"1977: screen, tape and keyboard in\none case. the keys look like\nchewing gum, and feel like it.",
+	"1986: a whole pc that docks to the\nside of an amiga 1000.",
+	"eight galaxies on one tape, and in\n40 years nobody has opened it.\nneither will you.",
 }
 
 // StoryLines is the title's story, a row each.

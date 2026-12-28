@@ -1,6 +1,7 @@
 ; -----------------------------------------------------------
 ; disk.asm - the files on the drive the game came from: the
-; languages, the records (SL.REC), the saved year (SL.SAV).
+; languages, the pictures of the grails, the records and the
+; showcase (SL.REC), the saved year (SL.SAV).
 ; The machine gives +disk_in and +disk_out around the KERNAL's
 ; calls, and +disk_peek: A = the RAM's byte at (ptr1),y
 ; -----------------------------------------------------------
@@ -10,14 +11,16 @@ FILE_REC      = 0
 FILE_SAV      = 1
 FILE_ENGLISH  = 2
 FILE_HUNGARIAN = 3
+FILE_GRAIL    = 4        ; name_grail ends in the grail's number
 
-file_name_lo: !byte <name_rec, <name_sav, <name_english, <name_hungarian
-file_name_hi: !byte >name_rec, >name_sav, >name_english, >name_hungarian
-file_name_len: !byte name_sav - name_rec, name_english - name_sav, name_hungarian - name_english, names_end - name_hungarian
+file_name_lo: !byte <name_rec, <name_sav, <name_english, <name_hungarian, <name_grail
+file_name_hi: !byte >name_rec, >name_sav, >name_english, >name_hungarian, >name_grail
+file_name_len: !byte name_sav - name_rec, name_english - name_sav, name_hungarian - name_english, name_grail - name_hungarian, names_end - name_grail
 name_rec:       !text "SL.REC"
 name_sav:       !text "SL.SAV"
 name_english:   !text "ENGLISH"
 name_hungarian: !text "MAGYAR"
+name_grail:     !text "GRAIL1"
 names_end:
 
 ; ---- the commands of a saved file, by its number: scratch the old one, the new one takes its name ----
@@ -233,7 +236,7 @@ dcm_bad:
 ; the records
 ; ============================================================
 REC_START = rec_score_lo
-REC_END   = rec_grails + 15
+REC_END   = rec_showcase + 1
 
 rec_load:
     lda #<REC_START
@@ -263,6 +266,23 @@ rec_save:
     sta w_hi
     ldx #FILE_REC
     jmp disk_save
+
+; ============================================================
+; a picture
+; ============================================================
+
+; ---- the picture of grail X (0 the first) to LOADBUF: carry set when it is not there ----
+picture_load:
+    txa
+    clc
+    adc #$31             ; "1"
+    sta name_grail + 5
+    lda #<LOADBUF
+    sta w_lo
+    lda #>LOADBUF
+    sta w_hi
+    ldx #FILE_GRAIL
+    jmp disk_load
 
 ; ============================================================
 ; a language's file

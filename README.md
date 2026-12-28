@@ -70,6 +70,13 @@ first and then puts it in the old one's place, so a failed save leaves the old y
 takes the year over only when it is whole. The format is the same on both machines. A change of the state's layout
 needs a new `SAVE_ID`.
 
+## The showcase
+
+A grail owned in any year stays in the showcase (`core/showcase.asm`, from the main menu): a bit per grail at the end
+of `SL.REC`, after the records. Each has a picture of its own on the disk, `GRAIL1` … `GRAIL8`: its rows, its colour
+(the Plus/4's `$ff16`), then WarpEngine Paint's packed picture, assembled to `LOADBUF`. The game's `pic_loaded` draws
+the loaded picture from row Y on. Without its file a grail's screen has only the words.
+
 The rules live twice, in Go and in 6502 assembly. The self-test proves that they agree bit for bit: the careful bot
 plays four years, and after every step the state's hash has to equal Go's.
 
@@ -83,7 +90,7 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 
 **Before `core/defs.asm`:** `SCREEN`, `COLRAM`, `COLOFF`, `BITMAP`, `STATE` (the year's state: `$780` bytes),
 `DIM` (a faint text colour), `TEXTS` and `TEXTS_SIZE` (a language's texts),
-`LOADBUF` ($500 bytes: a saved year on its way in), `JOY_UP` … `JOY_FIRE`, and the machine's own zero page
+`LOADBUF` ($500 bytes: a saved year on its way in, or a picture from the disk), `JOY_UP` … `JOY_FIRE`, and the machine's own zero page
 (`$31`, `$34`, `$35`, `$3e`, `$6d`, and `$91` up).
 
 **Names:**
