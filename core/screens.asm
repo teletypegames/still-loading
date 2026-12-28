@@ -771,7 +771,7 @@ od_step:
     cpx ui_offer
     bne od_put
     +ink YELLOW
-    lda #$51             ; a ball
+    lda #BALL_MARK
 od_put:
     jsr print_ch
     inc ui_i

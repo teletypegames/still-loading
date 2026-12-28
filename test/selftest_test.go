@@ -26,9 +26,9 @@ const (
 )
 
 // firstAccent is the screen code of the first of the accents (tools/sl/pack.go).
-const firstAccent = 0x41
+const firstAccent = 0x5b
 
-var accents = []rune("áéíóöőúüű")
+var accents = []rune("áéíóöőúüűÁÉÍÓÖŐÚÜŰ")
 
 var symbolLine = regexp.MustCompile(`^\s*(\w+)\s*=\s*\$([0-9a-f]+)`)
 

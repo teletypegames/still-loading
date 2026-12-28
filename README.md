@@ -75,8 +75,9 @@ row in the menu of `core/language.asm`. A file of another version has another id
 before a language is there (`OwnTexts` in `sim/language.go`) are in the program.
 
 A new language: its map beside `hungarian.go`, its row in `sim/language.go`, `gen.go` and `core/language.asm`, and in
-both games a folder with a `main.asm`. Letters outside the ROM's set take the screen codes from `FIRST_ACCENT` on
-(`tools/sl/pack.go`); the games draw them in `gfx/accents.asm`.
+both games a folder with a `main.asm`. The texts are in the ROM's lower and upper case set. Letters outside it, small
+and capital, take the screen codes from `FIRST_ACCENT` on (`tools/sl/pack.go`), and the pad and the iron of the bench
+follow them (`BALL_MARK`, `IRON_MARK`); the games draw all of these in `gfx/accents.asm`.
 
 ## The saved year
 

@@ -7,7 +7,7 @@ import (
 
 func TestPackTextsUnpacksToTheSameCodes(t *testing.T) {
 	var texts [][]byte
-	for _, words := range []string{"the bench", "the shelf", "", "aaaa", "[x] the \"best\"\nof the bench", "the bench: the end", "árvíztűrő tükörfúrógép"} {
+	for _, words := range []string{"the bench", "the shelf", "", "aaaa", "[x] the \"best\"\nof the bench", "the bench: the end", "Árvíztűrő tükörfúrógép", "ŐSZ Úgy"} {
 		codes, problem := screenCodes(words)
 		if problem != nil {
 			t.Fatal(problem)
@@ -26,7 +26,7 @@ func TestPackTextsUnpacksToTheSameCodes(t *testing.T) {
 }
 
 func TestScreenCodesRefusesWhatTheScreenCannotShow(t *testing.T) {
-	for _, words := range []string{"Alex", "õ", "a\\b"} {
+	for _, words := range []string{"õ", "#€", "a\\b"} {
 		if _, problem := screenCodes(words); problem == nil {
 			t.Errorf("%q was taken", words)
 		}

@@ -47,12 +47,12 @@ type Collector struct {
 }
 
 var Collectors = []Collector{
-	{"dutch dirk", 1<<CatCart | 1<<CatDrive, 0, "carts, drives"},
-	{"amiga annie", 1 << CatMachine, 0, "machines"},
-	{"sid sally", 1 << CatChip, 0, "chips"},
-	{"tape tom", 1<<CatSoftware | 1<<CatController, 0, "games, joysticks"},
-	{"modern mia", 1 << CatModern, 1, "modern kit"},
-	{"old janos", 0xff, 3, "anything rare"},
+	{"Dutch Dirk", 1<<CatCart | 1<<CatDrive, 0, "carts, drives"},
+	{"Amiga Annie", 1 << CatMachine, 0, "machines"},
+	{"Sid Sally", 1 << CatChip, 0, "chips"},
+	{"Tape Tom", 1<<CatSoftware | 1<<CatController, 0, "games, joysticks"},
+	{"Modern Mia", 1 << CatModern, 1, "modern kit"},
+	{"Old Janos", 0xff, 3, "anything rare"},
 }
 
 // CollectorJanos is the one who deals in grails.
@@ -128,7 +128,7 @@ const (
 	NumStalls    = 4
 )
 
-var StallNames = [NumStalls]string{"grandpa karl", "the box lady", "retro rudi", "cable charlie"}
+var StallNames = [NumStalls]string{"Grandpa Karl", "The box lady", "Retro Rudi", "Cable Charlie"}
 var StallBlurbs = [NumStalls]string{"old computers", "mystery boxes", "dealer, pricey", "parts and carts"}
 
 // StallAsk is the ask in percent of the true value; StallMin the lowest the seller takes, in
@@ -171,7 +171,7 @@ const (
 	NumJobs
 )
 
-var JobNames = [NumJobs]string{"clean & test", "recap board", "retrobrite", "swap chips"}
+var JobNames = [NumJobs]string{"Clean & test", "Recap board", "Retrobrite", "Swap chips"}
 var JobCost = [NumJobs]int{0, 18, 6, 40}
 var JobDays = [NumJobs]int{1, 3, 4, 1}
 
@@ -184,7 +184,7 @@ var JobCats = [NumJobs]int{
 }
 
 // Bots on BidBox.
-var BidderNames = [3]string{"retro-reggie", "scalpr-9000", "amiga-annie"}
+var BidderNames = [3]string{"Retro-Reggie", "Scalpr-9000", "Amiga-Annie"}
 var BidderBlurbs = [3]string{"collector, careful", "bot, snipes late", "collector, all in"}
 
 // Year lengths: grails, markets' chance (of 255) per Saturday, random family, work and news events.
@@ -199,13 +199,13 @@ type Length struct {
 }
 
 var Lengths = [3]Length{
-	{"short", 3, 64, 5, 2, 4, 2},
-	{"normal", 5, 115, 10, 5, 9, 3},
-	{"long", 6, 170, 16, 8, 14, 3},
+	{"Short", 3, 64, 5, 2, 4, 2},
+	{"Normal", 5, 115, 10, 5, 9, 3},
+	{"Long", 6, 170, 16, 8, 14, 3},
 }
 
 // MonthStart is the day of the year each month starts on: no edition is a leap year.
 var MonthStart = [13]int{0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365}
 
-var MonthNames = [12]string{"jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"}
-var DayNames = [7]string{"mon", "tue", "wed", "thu", "fri", "sat", "sun"}
+var MonthNames = [12]string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
+var DayNames = [7]string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}
