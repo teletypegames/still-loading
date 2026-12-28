@@ -479,6 +479,8 @@ sell_item:
     jsr sell_note
     jmp menu_start
 ; ---- row 14: what is left of the reserve ----
+SELLER_PCT = 95          ; what BidBox leaves of a price
+
 sell_note:
     +ink LGREY
     ldx #14
@@ -490,7 +492,7 @@ sell_note:
     sta v_lo
     lda ui_amount+1
     sta v_hi
-    lda #95
+    lda #SELLER_PCT
     jsr pct
     jmp print_vmoney
 

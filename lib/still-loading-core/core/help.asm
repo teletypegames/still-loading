@@ -1,7 +1,7 @@
 ; -----------------------------------------------------------
 ; help.asm - help for a player who does not know what to do:
-; the hints (the flashing points of the garage), grandpa Karl's calls, the small goals' screen, and
-; the price marks (a good buy, fair, too dear)
+; the hints (the flashing points of the garage), grandpa
+; Karl's calls, the small goals' screen, and the price marks (a good buy, fair, too dear)
 ; -----------------------------------------------------------
 
 ; ---- the hints, in priority order: one bit each in hint_mask ----

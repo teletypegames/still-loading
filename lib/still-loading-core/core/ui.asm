@@ -155,6 +155,8 @@ title_more:
 CASH_END    = 27         ; the cash's last column
 CASH_WIDTH  = 8
 FLASH_TIME  = 48         ; frames
+DATE_COL    = 29         ; the longest date, "sat 14 mar", ends in column 38
+DATE_END    = DATE_COL + 10
 
 bar_draw:
     +ink WHITE
@@ -164,14 +166,14 @@ bar_draw:
     +at 0, 1
     ldx ui_place
     +prtab tx_place_lo, tx_place_hi
-    lda #29              ; the date ends in column 38
+    lda #DATE_COL
     sta pcol
     +ink LGREY
     jsr print_date
     lda pcol
-    cmp #39
-    beq bar_cash
-    +at 0, 29
+    cmp #DATE_END
+    beq bar_cash         ; a day of one digit: one column to the right
+    +at 0, DATE_COL
     lda #$20
     jsr print_ch
     jsr print_date
@@ -629,11 +631,6 @@ pc_known:
     +prtab tx_cond_lo, tx_cond_hi
     rts
 
-; ---- the estimate of item X ----
-print_est_item:
-    jsr estimate_item
-    jmp print_v
-
 ; ---- stars for the reputation ----
 print_rep:
     ldx g_rep
@@ -872,12 +869,6 @@ pu2_next:
     inx
     bne pu2_loop
 pu2_done:
-    rts
-
-; ---- wait until fire is up (so a held fire does not choose twice) ----
-fire_release:
-    lda #1
-    sta fheld
     rts
 
 ; ============================================================
