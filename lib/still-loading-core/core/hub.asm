@@ -18,11 +18,17 @@ NEXT_ROW     = 24
 MENU_ROW     = 23
 LABEL_ROW    = 18
 
-; the points' cells on the picture (its rows 0-14)
-hot_r0:    !byte 0, 0, 0, 6, 5, 6, 10
-hot_r1:    !byte 4, 4, 5, 9, 7, 8, 14
-hot_c0:    !byte 1, 15, 28, 1, 13, 25, 1
-hot_c1:    !byte 7, 23, 38, 5, 21, 39, 15
+; the points' cells on the picture: the first row, the first of its spans, a span (first and last column) a row
+span_row:   !byte 0, 0, 0, 6, 5, 5, 10
+span_first: !byte 0, 5, 10, 16, 20, 24, 28, 33
+span_c0:    !byte 1, 1, 1, 1, 1, 15, 15, 15, 15, 15, 28, 28, 28, 28, 28, 28, 1, 1, 1, 1, 13, 13, 13, 11, 33, 32, 26, 25, 4, 1, 1, 0, 1
+span_c1:    !byte 7, 7, 7, 7, 7, 23, 23, 23, 23, 23, 38, 38, 38, 38, 38, 38, 5, 5, 5, 5, 18, 21, 21, 22, 38, 38, 38, 39, 12, 14, 15, 15, 15
+; the parts that glow in the dark when the point has something to do (the screen, the lamp...)
+NUM_GLOWS = 11
+glow_point: !byte HOT_POSTER, HOT_POSTER, HOT_POSTER, HOT_POSTER, HOT_CALENDAR, HOT_CALENDAR, HOT_CALENDAR, HOT_PC, HOT_BENCH, HOT_BENCH, HOT_CAR
+glow_row:   !byte 0, 1, 2, 3, 0, 2, 4, 6, 6, 7, 12
+glow_c0:    !byte 2, 2, 2, 2, 15, 20, 22, 14, 35, 26, 14
+glow_c1:    !byte 6, 6, 6, 6, 23, 20, 22, 17, 37, 31, 15
 ; the joystick between them
 hot_left:  !byte 2, 0, 1, 5, 3, 4, 7, 6, 6
 hot_right: !byte 1, 2, 0, 4, 5, 3, 7, 6, 6
@@ -63,9 +69,8 @@ hi_draw:
     lda #HUB_ROWS
     sta pic_h
     +hub_draw
+    jsr hub_lights
     jsr hub_status
-    lda #0
-    sta ui_flash
     +setupd hub_update
     rts
 
@@ -205,41 +210,80 @@ hb_end:
     lda #$20
     jmp print_ch
 
-; ---- the point ui_hot lit (A = 1) or as drawn (A = 0) ----
-hub_light:
-    ldx ui_hot
-    stx hl_pt
-; ---- the point hl_pt, the same ----
-hub_light_pt:
+; ---- the garage in the dark, but for the selected point and what glows ----
+hub_lights:
+    lda #0
     sta tmp3
-    ldx hl_pt
-    cpx #HOT_NEXT
-    bcs hl_words
-    lda hot_r0,x
+    lda #HUB_ROWS-1
     sta ui_i
-hl2_row:
+hls_row:
+    ldy #0
+    lda #39
+    jsr hub_cells
+    dec ui_i
+    bpl hls_row
+    lda #1
+    ; fall through
+
+; ---- the point ui_hot in the light (A = 1) or in the dark (A = 0) ----
+hub_light:
+    sta tmp3
+    +hub_light_ink
+    ldx ui_hot
+    cpx #HOT_NEXT
+    bcc hl_point
+    jmp hl_words
+hl_point:
+    lda span_row,x
+    sta ui_i
+    lda span_first,x
+    sta tmp6
+hl_span:
+    ldx tmp6
+    ldy span_c0,x
+    lda span_c1,x
+    jsr hub_cells
+    inc ui_i
+    inc tmp6
+    lda tmp6
+    ldx ui_hot
+    cmp span_first+1,x
+    bne hl_span
+    ; fall through
+
+; ---- what glows ----
+hub_glows:
+    lda #NUM_GLOWS-1
+    sta tmp6
+hg_part:
+    ldx tmp6
+    lda glow_row,x
+    sta ui_i
+    ldy glow_point,x
+    lda bitmask,y
+    and hint_hot
+    beq hg_next
+    sta tmp3
+    ldy glow_c0,x
+    lda glow_c1,x
+    jsr hub_cells
+hg_next:
+    dec tmp6
+    bpl hg_part
+    rts
+
+; ---- the picture's row ui_i, columns Y..A, in the light (tmp3 not 0) or in the dark ----
+hub_cells:
+    sta ui_j
     ldx ui_i
     +hub_light_row
-    ldx hl_pt
-    ldy hot_c0,x
-hl2_col:
-    +hub_light_get       ; the picture's colour byte as drawn
-    ldx tmp3
-    beq hl2_put
-    +hub_lighter
-hl2_put:
-    sta (ptr1),y
-    ldx hl_pt
-    tya
-    cmp hot_c1,x
+hc_cell:
+    +hub_light_cell
+    cpy ui_j
     iny
-    bcc hl2_col
-    inc ui_i
-    lda ui_i
-    ldx hl_pt
-    cmp hot_r1,x
-    bcc hl2_row
-    beq hl2_row
+    bcs hc_end
+    jmp hc_cell
+hc_end:
     rts
 
 hl_words:
@@ -253,7 +297,7 @@ hl_words:
     lda #YELLOW
 hl_ink:
     ldy #NEXT_ROW
-    ldx hl_pt
+    ldx ui_hot
     cpx #HOT_NEXT
     beq hl_row
     ldy #MENU_ROW
@@ -264,33 +308,7 @@ hl_row:
     pla
     jmp color_span
 
-hl_pt: !byte 0
-
 hub_update:
-    inc ui_flash
-    lda ui_flash
-    and #15
-    bne hu_att
-    lda ui_flash
-    lsr
-    lsr
-    lsr
-    lsr
-    and #1
-    jsr hub_light
-    jmp hu_input
-hu_att:
-    cmp #8               ; the points with something to do, at half the pace
-    bne hu_input
-    lda ui_flash
-    lsr
-    lsr
-    lsr
-    lsr
-    lsr
-    and #1
-    jsr hub_attention
-hu_input:
     lda joyrep
     and #JOY_LEFT
     beq hu_r
@@ -326,8 +344,6 @@ hu_move:
     sta ui_hot
     lda #1
     jsr hub_light
-    lda #16
-    sta ui_flash
     jsr hub_label
     jsr hub_info
     +sfx SFX_MOVE

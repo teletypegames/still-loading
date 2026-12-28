@@ -124,8 +124,10 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 
 | Macro | What |
 |---|---|
-| `hub_draw` | draws the garage's picture from row `HUB_ROW` on, with `hub_year` between its halves (`pic_cells`, `pic_paint`), and keeps a copy of its colours |
-| `hub_light_tables`, `hub_light_row`, `hub_light_get`, `hub_lighter` | the flashing point: tables; `ptr1` / `ptr3` to a row's colours on the screen / as drawn; A = the byte at `(ptr3),y` (Y kept); a lighter colour byte |
+| `hub_draw` | draws the garage's picture from row `HUB_ROW` on, still black (`pic_cells`, `hub_year`, `pic_band`), and puts its colours as drawn aside (`pd_colours`); `hub_lights` shows them |
+| `hub_light_tables`, `hub_light_row`, `hub_light_cell` | the light in the garage: tables; the pointers to row X's colours, on the screen and as drawn (`ptr1`-`ptr4`); the cell in column Y as drawn (`tmp3` not 0) or in the dark, a grey (Y kept; may use `tmp4`, `tmp5`) |
+| `hub_light_ink` | the light is on the point `ui_hot`: a colour the whole picture shares follows it (may be empty) |
+| `hub_light_get` | A = the byte at `(ptr3),y` of the bitmap or of the colours as drawn (Y kept) |
 | `disk_in`, `disk_out` | around the KERNAL's disk calls: the ROMs in, the raster interrupt out, and back |
 | `disk_peek` | A = the RAM's byte at `(ptr1),y` while the ROMs are in |
 | `text_mode_done` | the end of `text_mode`: wait until the whole screen shows text |
