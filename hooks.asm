@@ -5,7 +5,7 @@
 
 BORDER = VIC_BORDER
 SEED_TIMER  = CIA1_TALO
-SEED_RASTER = VIC_RASTER
+RASTER_LINE = VIC_RASTER
 
 ; ---- around the KERNAL's disk calls: it is always in here ----
 !macro disk_in {
