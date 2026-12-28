@@ -7,6 +7,16 @@ BORDER = VIC_BORDER
 SEED_TIMER  = CIA1_TALO
 SEED_RASTER = VIC_RASTER
 
+; ---- around the KERNAL's disk calls: it is always in here ----
+!macro disk_in {
+}
+!macro disk_out {
+}
+; ---- A = the byte at (ptr1),y for the disk ----
+!macro disk_peek {
+    lda (ptr1),y
+}
+
 ; ---- tables of the flashing point's code ----
 !macro hub_light_tables {
 ; a lighter colour for each

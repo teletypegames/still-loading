@@ -2,8 +2,10 @@
 
 ## Unreleased
 
-Easier controls: fewer menus, more garage.
+Two languages, a saved year, and easier controls: fewer menus, more garage.
 
+- English and Hungarian: the choice is at the start and in the main menu
+- `[menu]` in the garage goes back to the main menu; the open year can be continued, saved to the disk and loaded
 - Take a machine off the shelf and carry it to the PC, the bench, the phone, the car or the poster
 - Hold FIRE to go back from any screen
 - One top bar everywhere: the place, the cash, the date; one bottom bar: space, reputation, grails

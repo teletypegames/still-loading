@@ -159,9 +159,17 @@ cc_loop:
     }
     inx
     bne cc_loop
+    ldx #accents_end - accents - 1
+cc_accents:              ; the Hungarian letters over graphics characters the game does not use
+    lda accents,x
+    sta CHARSET + FIRST_ACCENT * 8,x
+    dex
+    bpl cc_accents
     lda #BANK_KERNAL
     sta CPU_PORT
     rts
+!src "gfx/accents.asm"
+accents_end:
 
 ; ============================================================
 ; the raster interrupt: the top half bitmap, the rest text
@@ -263,7 +271,8 @@ irq_text:
 !src "lib/still-loading-core/core/screens.asm"
 !src "lib/still-loading-core/core/shop.asm"
 !src "lib/still-loading-core/core/title.asm"
-!src "disk.asm"
+!src "lib/still-loading-core/core/disk.asm"
+!src "lib/still-loading-core/core/language.asm"
 !src "lib/still-loading-core/core/story.asm"
 !src "music.asm"
 !src "lib/still-loading-core/core/texts.asm"
@@ -281,8 +290,10 @@ irq_text:
 !src "gfx/pic_phone.asm"
 }
 program_end:
-!if program_end > STATE {
-    !error "the program runs into the year's state at $c000"
+!ifndef AUTOPLAY {
+!if program_end > LOADBUF { !error "the program runs into the place of a loaded year" }
+} else {
+!if program_end > STATE { !error "the program runs into the year's state" }
 }
 
 ; ---- pictures outside the program: two under the I/O area (loaded over the year's state at $c000,

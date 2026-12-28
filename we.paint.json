@@ -11,6 +11,11 @@
     }
   },
   "exports": {
+    "assets_src/accents.aseprite": {
+      "path": "gfx/accents.asm",
+      "wrapper": "acme",
+      "count": 9
+    },
     "assets_src/glyph_g.aseprite": {
       "wrapper": "acme",
       "path": "gfx/glyph_g.asm"

@@ -3,3 +3,5 @@
 platform: c64
 # media: d64 - ACME builds the program, the pipeline writes the disk around it (cc1541).
 media: d64
+# the languages: english/main.asm and magyar/main.asm, each a file of its own on the disk
+programs: english magyar

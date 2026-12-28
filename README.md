@@ -33,6 +33,12 @@ good buy, fair or too dear against your estimate. Each year has five small goals
 a bench job, a flea market stand, an expo, a deal with a collector): the first time, each one is
 worth a point of reputation.
 
+The game asks for the language first: English or Hungarian (`magyar`), a file each on the disk.
+
+`[menu]` in the garage (or `T`, or holding FIRE there) goes back to the main menu. The year stays open: go on with
+it, save it to the disk (`SL.SAV`, one year, a new save takes the old one's place) and load it another day. The disk
+has to be writable for it.
+
 When two things fall on the same day, you choose. The family remembers. The score at New
 Year's Eve is your cash, the collection's value and the grails; the records are kept on the
 disk (`SL.REC`).
@@ -54,7 +60,7 @@ The rules, texts, screens and songs are the common code of the C64 and the
 [still-loading-core](https://git.teletypegames.org/games/still-loading-core) in `lib/still-loading-core`, a git subtree, never edited here.
 Its Go rule book plays in the terminal too, and the self-test proves that the 6502 agrees with it bit for bit.
 This repo holds the machine: `main.asm` (start, raster interrupt), `defs.asm` (memory), `hooks.asm` (what the
-common code asks of the machine), `keys.asm`, `disk.asm`, `sound.asm`, `music.asm`, `pic.asm`.
+common code asks of the machine), `keys.asm`, `english/` and `magyar/` (the language files), `sound.asm`, `music.asm`, `pic.asm`.
 
 `gfx/` is generated from `assets_src/` by WarpEngine Paint (`warpengine-paint export`); the
 TTG splash and the shared routines come from acmelib (`lib/acmelib`, a git subtree).

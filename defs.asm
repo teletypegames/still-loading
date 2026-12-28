@@ -3,7 +3,10 @@
 ; game's constants and variables are in still-loading-core
 ; -----------------------------------------------------------
 
-; ---- memory: the program $0801-$bfff (BASIC banked out), VIC bank 3 ----
+; ---- memory: the program $0801-$92ff, a language's texts $9800-$bfff (BASIC banked out), VIC bank 3 ----
+TEXTS    = $9800         ; the language file's place (english/, magyar/)
+TEXTS_SIZE = $2800
+LOADBUF  = $9300         ; $500: a saved year on its way in, until it is known to be whole
 CHARSET  = $d000         ; the ROM's characters, copied to the RAM under them (VIC bank 3 sees it)
 SCREEN   = $c800         ; text screen; the picture's rows hold the hub bitmap's colours
 COLRAM   = $d800
