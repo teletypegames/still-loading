@@ -1,6 +1,6 @@
 ; -----------------------------------------------------------
 ; help.asm - help for a player who does not know what to do:
-; the hints (the flashing points of the garage), grandpa
+; the hints (what glows in the garage), grandpa
 ; Karl's calls, the small goals' screen, and the price marks (a good buy, fair, too dear)
 ; -----------------------------------------------------------
 
@@ -13,7 +13,7 @@ HINT_SELL   = 16         ; a good machine on the shelf
 HINT_BUY    = 32         ; little on the shelf
 NUM_HINTS   = 6
 
-; the garage point each hint lights
+; the garage point each hint makes glow
 hint_point: !byte HOT_CALENDAR, HOT_BENCH, HOT_POSTER, HOT_CAR, HOT_PC, HOT_PC
 
 hint_mask:  !byte 0
@@ -156,26 +156,6 @@ hs_ptnext:
 hs_or:
     ora hint_mask
     sta hint_mask
-    rts
-
-; ---- the points with something to do, lit (A = 1) or as drawn (A = 0); not the selected one ----
-hub_attention:
-    sta tmp5
-    ldx #HOT_NEXT
-ha_loop:
-    cpx ui_hot
-    beq ha_next
-    lda hint_hot
-    and bitmask,x
-    beq ha_next
-    stx hl_pt
-    stx tmp6
-    lda tmp5
-    jsr hub_light_pt
-    ldx tmp6
-ha_next:
-    dex
-    bpl ha_loop
     rts
 
 ; ============================================================
