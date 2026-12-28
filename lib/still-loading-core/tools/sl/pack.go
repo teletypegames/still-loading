@@ -37,8 +37,8 @@ func screenCodes(text string) ([]byte, error) {
 
 type pair [2]byte
 
-func (p pair) before(other pair) bool {
-	return p[0] < other[0] || p[0] == other[0] && p[1] < other[1]
+func (first pair) before(second pair) bool {
+	return first[0] < second[0] || first[0] == second[0] && first[1] < second[1]
 }
 
 // countPairs counts the pairs that a replacement would hit (in "aaa" the pair "aa" is there once).
@@ -46,27 +46,27 @@ func countPairs(texts [][]byte) map[pair]int {
 	counts := map[pair]int{}
 	for _, text := range texts {
 		last := map[pair]int{}
-		for i := 0; i+1 < len(text); i++ {
-			p := pair{text[i], text[i+1]}
-			if at, seen := last[p]; seen && at == i-1 {
+		for index := 0; index+1 < len(text); index++ {
+			candidate := pair{text[index], text[index+1]}
+			if at, seen := last[candidate]; seen && at == index-1 {
 				continue
 			}
-			last[p] = i
-			counts[p]++
+			last[candidate] = index
+			counts[candidate]++
 		}
 	}
 	return counts
 }
 
-func replacePair(text []byte, p pair, token byte) []byte {
+func replacePair(text []byte, candidate pair, token byte) []byte {
 	var out []byte
-	for i := 0; i < len(text); i++ {
-		if i+1 < len(text) && text[i] == p[0] && text[i+1] == p[1] {
+	for index := 0; index < len(text); index++ {
+		if index+1 < len(text) && text[index] == candidate[0] && text[index+1] == candidate[1] {
 			out = append(out, token)
-			i++
+			index++
 			continue
 		}
-		out = append(out, text[i])
+		out = append(out, text[index])
 	}
 	return out
 }
@@ -78,9 +78,9 @@ func packTexts(texts [][]byte) ([][]byte, []pair) {
 	for len(table) < MaxTokens {
 		var best pair
 		bestCount := 0
-		for p, count := range countPairs(packed) {
-			if count > bestCount || count == bestCount && p.before(best) {
-				best, bestCount = p, count
+		for candidate, count := range countPairs(packed) {
+			if count > bestCount || count == bestCount && candidate.before(best) {
+				best, bestCount = candidate, count
 			}
 		}
 		if bestCount < 3 { // a table entry takes two bytes
@@ -88,8 +88,8 @@ func packTexts(texts [][]byte) ([][]byte, []pair) {
 		}
 		token := byte(FirstToken + len(table))
 		table = append(table, best)
-		for i := range packed {
-			packed[i] = replacePair(packed[i], best, token)
+		for index := range packed {
+			packed[index] = replacePair(packed[index], best, token)
 		}
 	}
 	return packed, table
@@ -103,8 +103,8 @@ func unpackText(packed []byte, table []pair) []byte {
 			codes = append(codes, code)
 			continue
 		}
-		p := table[code-FirstToken]
-		codes = append(codes, unpackText(p[:], table)...)
+		candidate := table[code-FirstToken]
+		codes = append(codes, unpackText(candidate[:], table)...)
 	}
 	return codes
 }

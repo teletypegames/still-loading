@@ -179,6 +179,9 @@ pd_dict = $8c
 pd_dst  = $8e
 in_year = $86            ; 1 while a year is played (the status row shows)
 
+!if pcol != prow+1 or pcolor != prow+2 or txtlo != prow+3 or txthi != prow+4 { !error "print_say fills prow .. txthi in one go" }
+!if pickvec != listvec+2 or list_row0 != listvec+4 or list_rows != listvec+5 { !error "list_set fills listvec .. list_rows in one go" }
+
 ; ---- the state of a year: STATE_END - STATE = $780 bytes, zeroed at the start ----
 GOAL_SALE  = 1
 GOAL_FIX   = 2

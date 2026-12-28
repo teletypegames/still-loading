@@ -96,13 +96,13 @@ func TestPrintsEveryText(t *testing.T) {
 	const row, column = 5, 1
 	texts := append([]sim.Text{}, sim.ScreenTexts...)
 	for _, table := range sim.ScreenTables {
-		for i, words := range table.Words {
-			texts = append(texts, sim.Text{Label: fmt.Sprintf("%s_%d", table.Name, i), Words: words})
+		for index, words := range table.Words {
+			texts = append(texts, sim.Text{Label: fmt.Sprintf("%s_%d", table.Name, index), Words: words})
 		}
 	}
-	for i, news := range sim.NewsList {
-		texts = append(texts, sim.Text{Label: fmt.Sprintf("tx_newstag_%d", i), Words: news.Tag},
-			sim.Text{Label: fmt.Sprintf("tx_news1_%d", i), Words: news.Lines[0]})
+	for index, news := range sim.NewsList {
+		texts = append(texts, sim.Text{Label: fmt.Sprintf("tx_newstag_%d", index), Words: news.Tag},
+			sim.Text{Label: fmt.Sprintf("tx_news1_%d", index), Words: news.Lines[0]})
 	}
 	for _, text := range texts {
 		address, ok := symbols[text.Label]
@@ -124,9 +124,9 @@ func TestPrintsEveryText(t *testing.T) {
 			processor.Step()
 		}
 		rows := strings.Split(text.Words, "\n")
-		for i, want := range rows {
-			if got := screenRow(memory, symbols["SCREEN"], row+i, column); got != strings.TrimRight(want, " ") {
-				t.Errorf("%s: row %d is %q, want %q", text.Label, i, got, want)
+		for index, want := range rows {
+			if got := screenRow(memory, symbols["SCREEN"], row+index, column); got != strings.TrimRight(want, " ") {
+				t.Errorf("%s: row %d is %q, want %q", text.Label, index, got, want)
 			}
 		}
 		if got, want := int(memory.LoadByte(symbols["pcol"])), column+len(rows[len(rows)-1]); got != want {
