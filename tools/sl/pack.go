@@ -9,7 +9,7 @@ import (
 // FirstToken on is an entry of the pair table: two bytes, each of them a code or a token again.
 // Zero ends a text. print_zt in core/text.asm reads them.
 const (
-	FirstToken = FirstAccent + 18
+	FirstToken = FirstAccent + NumAccents
 	Newline    = 0xff
 	MaxTokens  = Newline - FirstToken
 )
@@ -21,7 +21,8 @@ const (
 	FirstCapital = 0x41
 	FirstAccent  = 0x5b
 	accents      = "áéíóöőúüűÁÉÍÓÖŐÚÜŰ"
-	BallMark     = FirstAccent + 18
+	NumAccents   = 18
+	BallMark     = FirstAccent + NumAccents
 	IronMark     = BallMark + 1
 )
 
