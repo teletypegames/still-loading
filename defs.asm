@@ -20,6 +20,11 @@ HUBSCR    = $fcc0        ; 600: the hub picture's screen colours (rows 0-14), fo
 HIPICS    = $d800        ; 2K of packed pictures in the RAM under the I/O area
 LOWPIC    = $0400        ; 1K: a packed picture in the KERNAL's screen, which the game does not use
 TOPPIC    = $cc00        ; 1K: a packed picture after the text screen
+CPU_PORT  = $01          ; what the CPU sees; BASIC is always out:
+BANK_CHARS  = $31        ; the character ROM, no KERNAL
+BANK_RAM    = $34        ; RAM everywhere
+BANK_IO     = $35        ; the I/O, no KERNAL
+BANK_KERNAL = $36        ; the KERNAL and the I/O: the game's normal state
 
 SID_V1FL = $d400
 SID_V1FH = $d401

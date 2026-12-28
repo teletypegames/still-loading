@@ -20,8 +20,8 @@ start:
     lda #$7f
     sta CIA1_ICR         ; no CIA timer interrupt: the raster one runs the KERNAL's
     lda CIA1_ICR
-    lda #$36             ; BASIC out, KERNAL and I/O in
-    sta $01
+    lda #BANK_KERNAL             ; BASIC out, KERNAL and I/O in
+    sta CPU_PORT
     cld
     ldx #$ff
     txs
@@ -123,8 +123,8 @@ read_input:
 !ifndef AUTOPLAY {
 ; ---- the pictures loaded at $c000 go under the I/O area, to $d800; the one at $c800 to $0400 ----
 copy_hipics:
-    lda #$34             ; RAM everywhere
-    sta $01
+    lda #BANK_RAM             ; RAM everywhere
+    sta CPU_PORT
     ldx #0
 chp_loop:
 !for i, 0, 7 {
@@ -141,16 +141,16 @@ chp_loop:
 }
     inx
     bne chp_loop
-    lda #$36
-    sta $01
+    lda #BANK_KERNAL
+    sta CPU_PORT
     rts
 }
 
 ; ---- the ROM's characters into the RAM under them, for VIC bank 3: with the character ROM
 ; in, a write to $d000-$dfff goes to the RAM ----
 copy_charset:
-    lda #$31             ; the character ROM in, no BASIC and no KERNAL
-    sta $01
+    lda #BANK_CHARS             ; the character ROM in, no BASIC and no KERNAL
+    sta CPU_PORT
     ldx #0
 cc_loop:
     !for p, 0, 7 {
@@ -159,8 +159,8 @@ cc_loop:
     }
     inx
     bne cc_loop
-    lda #$36
-    sta $01
+    lda #BANK_KERNAL
+    sta CPU_PORT
     rts
 
 ; ============================================================

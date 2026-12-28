@@ -65,11 +65,11 @@ lighter:   !byte 11, 1, 10, 1, 14, 13, 14, 1, 10, 8, 7, 12, 15, 1, 3, 1
 ; ---- A = a colour byte as drawn (it lies in the RAM under the KERNAL) ----
 !macro hub_light_get {
     sei
-    ldx #$35             ; the KERNAL out, the I/O in
-    stx $01
+    ldx #BANK_IO             ; the KERNAL out, the I/O in
+    stx CPU_PORT
     lda (ptr3),y
-    ldx #$36
-    stx $01
+    ldx #BANK_KERNAL
+    stx CPU_PORT
     cli
 }
 

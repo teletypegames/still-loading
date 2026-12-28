@@ -60,11 +60,11 @@ rg_rep:
 ; ---- A = (rl_ptr),y with RAM everywhere: a picture may lie under the I/O area (X is lost) ----
 rl_byte:
     sei
-    ldx #$34
-    stx $01
+    ldx #BANK_RAM
+    stx CPU_PORT
     lda (rl_ptr),y
-    ldx #$36
-    stx $01
+    ldx #BANK_KERNAL
+    stx CPU_PORT
     cli
     rts
 
@@ -152,15 +152,15 @@ pd_cells:
     sta ptr4+1
     ldy #7
     sei
-    lda #$34
-    sta $01
+    lda #BANK_RAM
+    sta CPU_PORT
 pd_copy:
     lda (ptr4),y
     sta (pd_dst),y
     dey
     bpl pd_copy
-    lda #$36
-    sta $01
+    lda #BANK_KERNAL
+    sta CPU_PORT
     cli
     lda pd_dst
     clc
