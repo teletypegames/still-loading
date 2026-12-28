@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 — 2026-12-28
 
 Two languages, a saved year, and easier controls: fewer menus, more garage.
 
