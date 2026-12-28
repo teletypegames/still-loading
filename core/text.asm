@@ -1,5 +1,5 @@
 ; -----------------------------------------------------------
-; text.asm - printing: zero-terminated screen codes, numbers,
+; text.asm - printing: packed texts (tools/sl/pack.go), numbers,
 ; money; the cursor is prow / pcol in pcolor
 ; -----------------------------------------------------------
 
@@ -19,38 +19,139 @@ cur_ptr:
     sta colhi
     rts
 
-; ---- print the zero-terminated text at A (lo) X (hi) ----
+; ---- inlptr = the bytes after the caller's jsr, less one (keeps X and Y) ----
+inline_args:
+    pla
+    sta inl_ret+1
+    pla
+    sta inl_ret+2
+    pla
+    sta inlptr
+    pla
+    sta inlptr+1
+    inc inl_ret+1
+    bne inl_ret
+    inc inl_ret+2
+inl_ret:
+    jmp $ffff            ; back to the routine
+
+; ---- the caller goes on Y bytes after its jsr ----
+inline_skip:
+    pla
+    sta inl_ret+1
+    pla
+    sta inl_ret+2
+    tya
+    clc
+    adc inlptr
+    tay
+    lda inlptr+1
+    adc #0
+    pha
+    tya
+    pha
+    inc inl_ret+1
+    bne inl_ret
+    inc inl_ret+2
+    jmp inl_ret
+
+; ---- +say, +sayc, +prc: the bytes after the jsr go to prow, pcol, pcolor, txtlo, txthi, from X on ----
+print_sayt:
+    ldx #3
+    !byte $2c
+print_sayc:
+    ldx #2
+    !byte $2c
+print_say:
+    ldx #0
+    jsr inline_args
+    ldy #1
+psy_loop:
+    lda (inlptr),y
+    sta prow,x
+    iny
+    inx
+    cpx #5
+    bne psy_loop
+    dey
+    jsr inline_skip
+    jmp print_zt
+
+; ---- +prtab: print entry X of the table whose address and length follow the jsr ----
+print_tab:
+    jsr inline_args
+    ldy #1
+    lda (inlptr),y
+    sta txtlo
+    iny
+    lda (inlptr),y
+    sta txthi
+    iny
+    lda (inlptr),y
+    sta zt_from
+    jsr inline_skip
+    txa
+    tay
+    lda (txtlo),y
+    pha
+    tya
+    clc
+    adc zt_from
+    tay
+    lda (txtlo),y
+    tax
+    pla
+    ; fall through
+
+; ---- print the text at A (lo) X (hi) ----
 print_z:
     sta txtlo
     stx txthi
 print_zt:
     jsr cur_ptr
     ldy #0
+    sty zt_from
+    sty zt_to
 pz_loop:
+    ldy zt_from
+    inc zt_from
     lda (txtlo),y
     beq pz_end
-    sta (scrlo),y
-    lda pcolor
-    sta (collo),y
-    iny
-    bne pz_loop
+    jsr pz_put
+    jmp pz_loop
 pz_end:
-    tya
+    lda zt_to
     clc
     adc pcol
     sta pcol
     rts
 
-; ---- print the text whose address is entry X of the tables at ptr2 (lo) / ptr3 (hi) ----
-print_tab:
-    txa
-    tay
-    lda (ptr2),y
-    pha
-    lda (ptr3),y
+; ---- a code, a new row, or a token: the two bytes it stands for ----
+pz_put:
+    cmp #TEXT_TOKEN
+    bcs pz_token
+    ldy zt_to
+    sta (scrlo),y
+    lda pcolor
+    sta (collo),y
+    inc zt_to
+    rts
+pz_token:
+    cmp #$ff
+    beq pz_row
     tax
+    pha
+    lda text_first - TEXT_TOKEN,x
+    jsr pz_put
     pla
-    jmp print_z
+    tax
+    lda text_second - TEXT_TOKEN,x
+    jmp pz_put
+pz_row:
+    inc prow
+    lda #0
+    sta zt_to
+    jmp cur_ptr
 
 ; ---- print the screen code A ----
 print_ch:

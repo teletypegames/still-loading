@@ -40,11 +40,7 @@ so_inc:
     jmp so_line
 so_menu:
     +ink LGREY
-    +opt 23, 3, title_init, txt_back
-    lda #<title_init
-    sta backvec
-    lda #>title_init
-    sta backvec+1
+    +optback 23, 3, title_init, txt_back
     jmp menu_start
 
 credits_open:

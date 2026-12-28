@@ -10,7 +10,9 @@ HOT_PHONE    = 3
 HOT_PC       = 4
 HOT_BENCH    = 5
 HOT_CAR      = 6
-NUM_HOT      = 7
+HOT_NEXT     = 7         ; not on the picture: the words at the end of row 24
+NUM_HOT      = 8
+NEXT_COL     = 25
 
 ; the points' cells on the picture (rows 0-14)
 hot_r0:    !byte 0, 0, 0, 6, 5, 6, 10
@@ -18,15 +20,20 @@ hot_r1:    !byte 4, 4, 5, 9, 7, 8, 14
 hot_c0:    !byte 1, 15, 28, 1, 13, 25, 1
 hot_c1:    !byte 7, 23, 38, 5, 21, 39, 15
 ; the joystick between them
-hot_left:  !byte 2, 0, 1, 5, 3, 4, 6
-hot_right: !byte 1, 2, 0, 4, 5, 3, 6
-hot_up:    !byte 6, 6, 6, 0, 1, 2, 3
-hot_down:  !byte 3, 4, 5, 6, 6, 6, 0
-hot_key:   !byte $45, $43, $53, $50, $41, $57, $4d
-hot_name_lo: !byte <txt_hot0, <txt_hot1, <txt_hot2, <txt_hot3, <txt_hot4, <txt_hot5, <txt_hot6
-hot_name_hi: !byte >txt_hot0, >txt_hot1, >txt_hot2, >txt_hot3, >txt_hot4, >txt_hot5, >txt_hot6
-hot_go_lo: !byte <expo_open, <cal_open, <shelf_open, <phone_open, <bid_open, <bench_open, <car_open
-hot_go_hi: !byte >expo_open, >cal_open, >shelf_open, >phone_open, >bid_open, >bench_open, >car_open
+hot_left:  !byte 2, 0, 1, 5, 3, 4, 7, 6
+hot_right: !byte 1, 2, 0, 4, 5, 3, 7, 6
+hot_up:    !byte 6, 7, 7, 0, 1, 2, 3, 5
+hot_down:  !byte 3, 4, 5, 6, 7, 7, 0, 1
+hot_key:   !byte $45, $43, $53, $50, $41, $57, $4d, $4e
+hot_name_lo: !byte <txt_hot0, <txt_hot1, <txt_hot2, <txt_hot3, <txt_hot4, <txt_hot5, <txt_hot6, <txt_hot7
+hot_name_hi: !byte >txt_hot0, >txt_hot1, >txt_hot2, >txt_hot3, >txt_hot4, >txt_hot5, >txt_hot6, >txt_hot7
+hot_go_lo: !byte <expo_open, <cal_open, <shelf_open, <phone_open, <bid_open, <bench_open, <car_open, <next_event
+hot_go_hi: !byte >expo_open, >cal_open, >shelf_open, >phone_open, >bid_open, >bench_open, >car_open, >next_event
+; the same points with an item in the hand
+hand_name_lo: !byte <txt_hand0, <txt_hot1, <txt_hand2, <txt_hand3, <txt_hand4, <txt_hand5, <txt_hand6, <txt_hot7
+hand_name_hi: !byte >txt_hand0, >txt_hot1, >txt_hand2, >txt_hand3, >txt_hand4, >txt_hand5, >txt_hand6, >txt_hot7
+hand_go_lo: !byte <hand_expo, <cal_open, <hand_down, <call_item, <sell_item, <hand_bench, <hand_stand, <next_event
+hand_go_hi: !byte >hand_expo, >cal_open, >hand_down, >call_item, >sell_item, >hand_bench, >hand_stand, >next_event
 
 +hub_light_tables
 
@@ -41,6 +48,7 @@ hi_karl:
     bcc hi_draw
     jmp karl_screen
 hi_draw:
+    jsr hand_check
     jsr text_mode
     jsr clear_screen
     lda #0
@@ -71,32 +79,32 @@ hub_status:
     +at 16, 28
     +ink LGREEN
     +prmoney g_cash
-    +at 17, 1
-    +ink LGREY
-    +prc txt_space
+    +say 17, 1, LGREY, txt_space
     +ink WHITE
     jsr print_space
-    +ink LGREY
-    +prc txt_rep
+    +sayc LGREY, txt_rep
     +ink YELLOW
     jsr print_rep
-    +at 17, 28
-    +ink LGREY
-    +prc txt_grails
+    +say 17, 28, LGREY, txt_grails
     +ink WHITE
     jsr print_grails
     +at 18, 1
     jsr print_trends
     jsr hub_label
+    lda ui_hand
+    beq hs_empty
+    jsr hand_status
+    jmp hs_help
+hs_empty:
     lda #2
     ldx #20
     jsr print_upcoming
     jsr hub_tip
+hs_help:
     ldx #23
     jsr line_row
-    +at 24, 1
-    +ink DIM
-    +prc txt_hub_help
+    +say 24, 1, DIM, txt_hub_help
+    +say 24, NEXT_COL, LGREY, txt_next
     rts
 
 ; ---- the hottest and the coldest category ----
@@ -119,8 +127,7 @@ pt_next:
     inx
     cpx #NUM_CATS
     bne pt_find
-    +ink LGREY
-    +prc txt_hot
+    +sayc LGREY, txt_hot
     +ink LRED
     ldx ui_i
     +prtab tx_cat_lo, tx_cat_hi
@@ -133,8 +140,7 @@ pt_next:
     jsr print_ch
     lda #21
     sta pcol
-    +ink LGREY
-    +prc txt_cold
+    +sayc LGREY, txt_cold
     +ink LBLUE
     ldx ui_j
     +prtab tx_cat_lo, tx_cat_hi
@@ -157,7 +163,13 @@ hub_label:
     lda #$20
     jsr print_ch
     ldx ui_hot
+    lda ui_hand
+    bne hb_hand
     +prtab hot_name_lo, hot_name_hi
+    jmp hb_end
+hb_hand:
+    +prtab hand_name_lo, hand_name_hi
+hb_end:
     lda #$20
     jmp print_ch
 
@@ -169,6 +181,8 @@ hub_light:
 hub_light_pt:
     sta tmp3
     ldx hl_pt
+    cpx #HOT_NEXT
+    beq hl_next
     lda hot_r0,x
     sta ui_i
 hl2_row:
@@ -195,6 +209,19 @@ hl2_put:
     bcc hl2_row
     beq hl2_row
     rts
+
+hl_next:
+    lda #NEXT_COL
+    sta ui_i
+    lda #39
+    sta ui_j
+    lda #LGREY
+    ldx tmp3
+    beq hl_words
+    lda #YELLOW
+hl_words:
+    ldx #24
+    jmp color_span
 
 hl_pt: !byte 0
 
@@ -269,17 +296,29 @@ hu_fire:
 hu_open:
     +sfx SFX_OK
     ldx ui_hot
+    ldy ui_hand
+    bne hu_hand
     lda hot_go_lo,x
     sta ptr4
     lda hot_go_hi,x
     sta ptr4+1
     jmp (ptr4)
+hu_hand:
+    dey
+    sty ui_item
+    lda hand_go_lo,x
+    sta ptr4
+    lda hand_go_hi,x
+    sta ptr4+1
+    jmp (ptr4)
 hu_keys:
     lda key
     beq hu_done
-    cmp #$4e             ; N: the next event
+    cmp #KEY_BACK
     bne hu_short
-    jmp next_event
+    lda ui_hand
+    beq hu_done
+    jmp hand_down
 hu_short:
     ldx #NUM_HOT-1
 hu_kloop:
@@ -294,9 +333,123 @@ hu_kgo:
     jmp hu_open
 
 ; ============================================================
+; an item in the hand: taken from the shelf (shelf_pick), used at a point
+; ============================================================
+
+; ---- the hand is empty when its item has left the shelf (sold, on the bench, in the expo) ----
+hand_check:
+    ldx ui_hand
+    beq hc_done
+    lda it_loc-1,x
+    cmp #LOC_SHELF
+    beq hc_done
+    lda #0
+    sta ui_hand
+hc_done:
+    rts
+
+; ---- rows 20-22: what is in the hand ----
+hand_status:
+    +say 20, 1, LGREY, txt_hand
+    +ink WHITE
+    ldx ui_hand
+    dex
+    stx ui_item
+    lda it_type,x
+    jsr print_item
+    lda #$20
+    jsr print_ch
+    +ink LGREY
+    jsr print_item_cond
+    +say 21, 1, LGREY, txt_paid
+    jsr print_paid
+    +sayc LGREY, txt_worth
+    +ink LGREEN
+    ldx ui_item
+    jsr estimate_item
+    jsr print_band
+    +say 22, 1, YELLOW, txt_hand_help
+    rts
+
+; ---- back on the shelf ----
+hand_down:
+    lda #0
+    sta ui_hand
+    +sfx SFX_MOVE
+    +ink LGREY
+    ldx #16
+    ldy #25
+    jsr clear_rows
+    jmp hub_status
+
+; ---- "back" of a screen the hand's item opened: the garage; else the list the item came from ----
+sell_back:
+    lda ui_hand
+    bne hand_hub
+    jmp sell_open
+bench_back:
+    lda ui_hand
+    bne hand_hub
+    jmp bench_open
+hand_hub:
+    jmp hub_init
+
+hand_bench:
+    lda g_benchbusy
+    bne hbn_busy
+    jmp job_screen
+hbn_busy:
+    jmp bench_open
+
+; ---- onto the flea market stand (it stays on the shelf until the day) ----
+hand_stand:
+    ldx ui_item
+    lda it_flags,x
+    and #F_STAND
+    bne hst_done
+    jsr toggle_stand
+    bcs hst_done
+    lda #<txt_stand_full
+    ldx #>txt_stand_full
+    jmp say_no
+hst_done:
+    lda #0
+    sta ui_hand
+    jmp car_open
+
+; ---- onto the expo's table ----
+hand_expo:
+    jsr next_expo
+    cmp #$ff
+    beq hex_open         ; the screen says why not
+    tax
+    lda g_expobooked,x
+    bne hex_open
+    jsr expo_prune
+    lda ui_item
+    jsr in_pick
+    bcs hex_done
+    ldy ui_npick
+    cpy #MAX_EXPO
+    bcs hex_full
+    sta ui_pick,y
+    inc ui_npick
+hex_done:
+    lda #0
+    sta ui_hand
+hex_open:
+    jmp expo_open
+hex_full:
+    lda #<txt_table_full
+    ldx #>txt_table_full
+    jmp say_no
+
+; ============================================================
 ; NEXT: jump to the next event that needs the player
 ; ============================================================
 next_event:
+    lda #0
+    sta ui_hand
     +sfx SFX_NEXT
     jsr advance
     ; fall through

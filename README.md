@@ -28,12 +28,13 @@ contract below.
 |---|---|
 | `core/defs.asm` | constants, zero page `$02`-`$90`, the year's state (from `STATE`), the helper macros, the effects' numbers |
 | `core/math.asm`, `core/sim.asm`, `sim2.asm`, `sim3.asm` | the rules, the bot and the self-test |
-| `core/text.asm`, `core/texts.asm` | printing, and every text |
+| `core/text.asm` | printing: `+say`, `+sayc`, `+prc`, `+prtab` take their arguments after the `jsr` |
+| `core/texts.asm` | the intro's variables |
 | `core/ui.asm`, `hub.asm`, `help.asm`, `screens.asm`, `shop.asm`, `title.asm`, `story.asm` | menus and screens |
 | `core/pic_stream.asm`, `pic_colours.asm`, `pic_vars.asm`, `pic_table.asm` | the machine-independent parts of the picture code |
 | `core/songs.asm` | the two songs, in acmelib's tracker format |
 | `core/selftest.asm` | the self-test build's screen (`-DAUTOPLAY=1`) |
-| `core/gen/` | tables and the self-test's expected states, written by `make gen`, never by hand |
+| `core/gen/` | tables, the packed texts and the self-test's expected states, written by `make gen`, never by hand |
 | `tools/sl` | the Go rule book: `go run . gen`, `report`, `play` (`-len 0\|1\|2`, `-seed N`; `help` lists the commands) |
 | `test/` | the self-test on an emulated 6502 |
 
@@ -42,6 +43,9 @@ make check    # Go tests, core/gen/ matches tools/sl, four years on an emulated 
 make gen      # core/gen/ from the rules in tools/sl
 make report   # the economy over many simulated years
 ```
+
+The words are in `tools/sl/sim/texts.go` (screens) and `data.go` (items, people, news). `make gen` packs them together:
+the most frequent pair of bytes becomes one token, again and again (`tools/sl/pack.go`); `print_z` unpacks while it prints.
 
 The rules live twice, in Go and in 6502 assembly. The self-test proves that they agree bit for bit: the careful bot
 plays four years, and after every step the state's hash has to equal Go's.
@@ -80,6 +84,9 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 **Routines:** `read_key` (sets `key`, and `joynew` for return and the cursor keys), `rec_load` / `rec_save` (the records
 `rec_score_lo` … on the disk), `pic_draw`, `pic_at`, `band_set`, `rl_get` (the pictures), `sfx_play` with a table entry
 for each `SFX_*`, and in `gfx/` the pictures `core/pic_table.asm` lists, `hub`, `glyph_t` and `glyph_g`.
+
+**Input:** the game sets `joyb` (held) and `joynew` (pressed this frame); `read_repeat` turns the stick's fire into a
+choice when it is released, or into `KEY_BACK` when it is held for `HOLD_FRAMES`. The return key chooses at once.
 
 A name that is missing is an ACME error.
 

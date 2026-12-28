@@ -6,8 +6,50 @@
 CURSOR  = $3e            ; '>'
 HLINE   = $40            ; the horizontal line character
 
+HOLD_FRAMES = 20         ; fire held this long goes back
+
+; ---- the stick's fire: it chooses when released; held, it is the back key instead
+; (the return key chooses at once) ----
+read_hold:
+    lda fire_now
+    bne rh_done
+    lda joyb
+    and #JOY_FIRE
+    beq rh_up
+    lda joynew
+    and #JOY_FIRE
+    bne rh_press
+    lda firehold
+    beq rh_done
+    inc firehold
+    cmp #HOLD_FRAMES
+    bcc rh_done
+    lda #0
+    sta firehold
+    lda #KEY_BACK
+    sta key
+    rts
+rh_press:
+    lda #1
+    sta firehold
+    lda joynew
+    and #$ff - JOY_FIRE
+    sta joynew
+    rts
+rh_up:
+    lda firehold
+    beq rh_done
+    lda #0
+    sta firehold
+    lda joynew
+    ora #JOY_FIRE
+    sta joynew
+rh_done:
+    rts
+
 ; ---- the directions repeat while held: joyrep = joynew + the repeats ----
 read_repeat:
+    jsr read_hold
     lda joyb
     and #JOY_UP | JOY_DOWN | JOY_LEFT | JOY_RIGHT
     bne rr_held
@@ -72,6 +114,8 @@ scr_begin:
 ; ---- the text mode for the whole screen (the hub's split off) ----
 text_mode:
     lda #0
+    sta firehold         ; a press the old screen saw does not choose on the new one
+    sta fire_now
     tax
     jsr band_set
     +text_mode_done
@@ -125,6 +169,43 @@ menu_add:
     tya
     sta menu_hi,x
     inc menu_count
+    rts
+
+; ---- +opt: row, col, handler, text follow the jsr ----
+menu_opt:
+    jsr inline_args
+    ldy #1
+    ldx menu_count
+    lda (inlptr),y
+    sta menu_row,x
+    sta prow
+    iny
+    lda (inlptr),y
+    sta menu_col,x
+    sta pcol
+    iny
+    lda (inlptr),y
+    sta menu_lo,x
+    iny
+    lda (inlptr),y
+    sta menu_hi,x
+    iny
+    lda (inlptr),y
+    sta txtlo
+    iny
+    lda (inlptr),y
+    sta txthi
+    inc menu_count
+    jsr inline_skip
+    jmp print_zt
+
+; ---- "back" does what the entry added last does ----
+menu_back:
+    ldx menu_count
+    lda menu_lo-1,x
+    sta backvec
+    lda menu_hi-1,x
+    sta backvec+1
     rts
 
 ; ---- draw the cursor at the selected entry, clear the others ----
@@ -419,12 +500,10 @@ ph2_loop:
     lda g_hist
     and tmp3
     beq ph2_miss
-    +ink LGREEN
-    +prc txt_ok
+    +sayc LGREEN, txt_ok
     jmp ph2_next
 ph2_miss:
-    +ink LRED
-    +prc txt_miss
+    +sayc LRED, txt_miss
 ph2_next:
     lsr tmp3
     bne ph2_loop
@@ -435,12 +514,10 @@ ph2_next:
 print_consent:
     jsr consent
     bcc pcs_no
-    +ink LGREEN
-    +prc txt_yes
+    +sayc LGREEN, txt_yes
     rts
 pcs_no:
-    +ink LRED
-    +prc txt_no
+    +sayc LRED, txt_no
     rts
 
 ; ---- the day of event X of the queue into g_day's place for print_date (keeps g_day) ----
@@ -658,9 +735,35 @@ ci_next:
 
 ; ---- start a list: listvec, pickvec, backvec set; list_row0 / list_rows ----
 list_start:
-    lda #0
-    sta ui_sel
-    sta ui_top
+    ldy #0
+    lda pickvec
+    cmp ui_listof
+    bne ls_new
+    lda pickvec+1
+    cmp ui_listof+1
+    bne ls_new
+    ldy ui_listsel       ; the same list again: where it was left
+    cpy ui_count
+    bcc ls_new
+    ldy ui_count
+    beq ls_new
+    dey
+ls_new:
+    sty ui_sel
+    sty ui_listsel
+    lda pickvec
+    sta ui_listof
+    lda pickvec+1
+    sta ui_listof+1
+    ldx #0
+    tya                  ; the last row at most
+    sec
+    sbc list_rows
+    bcc ls_top
+    tax
+    inx
+ls_top:
+    stx ui_top
     jsr list_draw
     +setupd list_update
     rts
@@ -679,8 +782,7 @@ list_draw:
     sta prow
     lda #2
     sta pcol
-    +ink DIM
-    +prc txt_nothing
+    +sayc DIM, txt_nothing
     rts
 ld_some:
     lda #0
@@ -790,6 +892,7 @@ lu_fire:
     and #JOY_FIRE
     beq lu_keys
     lda ui_sel
+    sta ui_listsel
     jmp (pickvec)
 lu_keys:
     lda key
@@ -834,7 +937,6 @@ il_box:
     beq il_done
     lda #26
     sta pcol
-    +ink CYAN
-    +prc txt_boxed
+    +sayc CYAN, txt_boxed
 il_done:
     rts

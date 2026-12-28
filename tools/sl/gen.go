@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"stillloading/sl/sim"
@@ -16,9 +17,15 @@ const SelftestSearch = 1500
 // MaxLine is the longest text line a screen prints (two columns of margin).
 const MaxLine = 36
 
+// MaxRow is the longest row of a screen's own words.
+const MaxRow = 38
+
 type asm struct {
-	b    strings.Builder
-	errs []string
+	b        strings.Builder
+	errs     []string
+	labels   []string // the texts: a label (or none, a row after the one before), the screen codes
+	texts    [][]byte
+	lineEnds []int
 }
 
 func (a *asm) f(format string, args ...any) {
@@ -26,27 +33,71 @@ func (a *asm) f(format string, args ...any) {
 	a.b.WriteByte('\n')
 }
 
-// text writes a zero-terminated screen-code string; quotes go out as bytes.
+// text keeps a text for the packed texts at the end of the file (packed).
 func (a *asm) text(label, s string, max int) {
-	if len(s) > max {
-		a.errs = append(a.errs, fmt.Sprintf("%s: %q is %d long, at most %d", label, s, len(s), max))
-	}
-	for _, r := range s {
-		if r >= 'A' && r <= 'Z' || r > 126 || r == '\\' {
-			a.errs = append(a.errs, fmt.Sprintf("%s: %q has a character the screen cannot show (%q)", label, s, r))
+	for _, row := range strings.Split(s, "\n") {
+		if len(row) > max {
+			a.errs = append(a.errs, fmt.Sprintf("%s: %q is %d long, at most %d", label, row, len(row), max))
 		}
 	}
-	a.b.WriteString(label + ":")
-	parts := strings.Split(s, "\"")
-	for i, p := range parts {
-		if p != "" {
-			fmt.Fprintf(&a.b, " !scr \"%s\" :", p)
-		}
-		if i < len(parts)-1 {
-			a.b.WriteString(" !byte $22 :")
-		}
+	codes, err := screenCodes(s)
+	if err != nil {
+		a.errs = append(a.errs, fmt.Sprintf("%s: %v", label, err))
 	}
-	a.b.WriteString(" !byte 0\n")
+	a.labels = append(a.labels, label)
+	a.texts = append(a.texts, codes)
+}
+
+// lines keeps rows that follow each other under one label; $ff ends them.
+func (a *asm) lines(label string, rows []string) {
+	for i, row := range rows {
+		if i > 0 {
+			label = ""
+		}
+		a.text(label, row, MaxRow)
+	}
+	a.labels = append(a.labels, "")
+	a.texts = append(a.texts, nil)
+	a.lineEnds = append(a.lineEnds, len(a.texts)-1)
+}
+
+// packed writes the pair table and the texts; a labelled text that is there already is not written again.
+func (a *asm) packed() {
+	packed, table := packTexts(a.texts)
+	var first, second []int
+	for _, p := range table {
+		first = append(first, int(p[0]))
+		second = append(second, int(p[1]))
+	}
+	a.f("TEXT_TOKEN = $%02x", FirstToken)
+	a.bytes("text_first", first)
+	a.bytes("text_second", second)
+	written := map[string]string{}
+	for i, text := range packed {
+		label := a.labels[i]
+		if slices.Contains(a.lineEnds, i) {
+			a.f("    !byte $ff")
+			continue
+		}
+		if same, ok := written[string(text)]; ok && label != "" && !a.starts(i) {
+			a.f("%s = %s", label, same)
+			continue
+		}
+		if label != "" {
+			written[string(text)] = label
+			label += ":"
+		}
+		var parts []string
+		for _, code := range append(slices.Clone(text), 0) {
+			parts = append(parts, fmt.Sprintf("$%02x", code))
+		}
+		a.f("%s !byte %s", label, strings.Join(parts, ","))
+	}
+}
+
+// starts: text i is the first of the rows of lines.
+func (a *asm) starts(i int) bool {
+	return i+1 < len(a.labels) && a.labels[i+1] == ""
 }
 
 func (a *asm) bytes(label string, vals []int) {
@@ -263,6 +314,16 @@ func generate(root string) error {
 	a.strings("tx_month", sim.MonthNames[:], 3)
 	a.strings("tx_day", sim.DayNames[:], 3)
 	a.bytes("raise_steps", sim.RaiseSteps[:])
+
+	for _, text := range sim.ScreenTexts {
+		a.text(text.Label, text.Words, MaxRow)
+	}
+	for _, table := range sim.ScreenTables {
+		a.strings(table.Name, table.Words, MaxRow)
+	}
+	a.lines("story_text", sim.StoryLines)
+	a.lines("credits_text", sim.CreditsLines)
+	a.packed()
 
 	if len(a.errs) > 0 {
 		return fmt.Errorf("content:\n  %s", strings.Join(a.errs, "\n  "))

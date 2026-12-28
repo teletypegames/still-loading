@@ -267,47 +267,12 @@ karl_screen:
     jsr scr_begin
     +setpic PIC_PHONE, 12
     +sfx SFX_FAMILY
-    +at 3, 3
-    +ink WHITE
-    +prc txt_karl_calls
+    +say 3, 3, WHITE, txt_karl_calls
     +at 5, 3
     +ink LBLUE
     ldx ui_i
-    lda karl_lo,x
-    pha
-    lda karl_hi,x
-    tax
-    pla
-    jsr print_para
+    +prtab karl_lo, karl_hi
     jmp ok_menu
-
-; ---- print A/X: $ff starts the next row at the same column ----
-print_para:
-    sta txtlo
-    stx txthi
-    lda pcol
-    sta pp_col
-    ldy #0
-pp_loop:
-    lda (txtlo),y
-    beq pp_done
-    cmp #$ff
-    bne pp_ch
-    inc prow
-    lda pp_col
-    sta pcol
-    jmp pp_next
-pp_ch:
-    sty pp_y
-    jsr print_ch
-    ldy pp_y
-pp_next:
-    iny
-    bne pp_loop
-pp_done:
-    rts
-pp_col: !byte 0
-pp_y:   !byte 0
 
 ; ============================================================
 ; the small goals
@@ -326,9 +291,7 @@ goal_screen:
     ldx #>txt_t_goals
     jsr scr_begin
     +sfx SFX_CASH
-    +at 3, 3
-    +ink YELLOW
-    +prc txt_gl_head
+    +say 3, 3, YELLOW, txt_gl_head
     lda #0
     sta ui_i
 gs_loop:
@@ -342,19 +305,16 @@ gs_loop:
     lda gs_new
     and bitmask,x
     beq gs_old
-    +ink LGREEN
-    +prc txt_gl_new
+    +sayc LGREEN, txt_gl_new
     jmp gs_name
 gs_old:
     lda g_goals
     and bitmask,x
     beq gs_open
-    +ink WHITE
-    +prc txt_gl_done
+    +sayc WHITE, txt_gl_done
     jmp gs_name
 gs_open:
-    +ink DIM
-    +prc txt_gl_open
+    +sayc DIM, txt_gl_open
 gs_name:
     ldx ui_i
     +prtab goal_lo, goal_hi
@@ -362,11 +322,7 @@ gs_name:
     lda ui_i
     cmp #NUM_GOALS
     bne gs_loop
-    +at 11, 3
-    +ink LGREY
-    lda #<txt_gl_note
-    ldx #>txt_gl_note
-    jsr print_para
+    +say 11, 3, LGREY, txt_gl_note
     jmp ok_menu
 gs_new: !byte 0
 
