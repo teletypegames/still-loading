@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 — 2026-12-28
+
+- The car's screen shows how many items are chosen for the stand, not always 1
+- Haggling: the round shown is the one being played, never "round 4 of 3"
+- BidBox: the bidders' names have a hyphen, the machine's character set has no underscore
+
 ## 1.2.0 — 2026-12-17
 
 Help for a new player.

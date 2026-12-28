@@ -302,7 +302,7 @@ var JobCats = [NumJobs]int{
 }
 
 // Bots on BidBox.
-var BidderNames = [3]string{"retro_reggie", "scalpr-9000", "amiga_annie"}
+var BidderNames = [3]string{"retro-reggie", "scalpr-9000", "amiga-annie"}
 var BidderBlurbs = [3]string{"collector, careful", "bot, snipes late", "collector, all in"}
 
 // Year lengths: grails, markets' chance (of 255) per Saturday, random family, work and news events.

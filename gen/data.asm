@@ -429,9 +429,9 @@ job_days:
     !byte 1, 3, 4, 1
 job_cats:
     !byte 255, 135, 7, 1
-tx_bidder_0: !scr "retro_reggie" : !byte 0
+tx_bidder_0: !scr "retro-reggie" : !byte 0
 tx_bidder_1: !scr "scalpr-9000" : !byte 0
-tx_bidder_2: !scr "amiga_annie" : !byte 0
+tx_bidder_2: !scr "amiga-annie" : !byte 0
 tx_bidder_lo:
     !byte <tx_bidder_0, <tx_bidder_1, <tx_bidder_2
 tx_bidder_hi:

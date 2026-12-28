@@ -1411,8 +1411,8 @@ co_marked:
     +at 11, 1
     +ink LGREY
     +prc txt_car_marked
-    jsr stand_count
     +ink WHITE
+    jsr stand_count
     jsr print_a
     +prc txt_car_of4
     +at 12, 1

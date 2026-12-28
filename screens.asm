@@ -699,10 +699,16 @@ hs_asks:
     +at 7, 3
     +ink LGREY
     +prc txt_hg_round
-    ldx ui_item
+    ldx ui_item          ; the round open now, or the last one played
+    lda st_state,x
+    cmp #2
     lda st_rounds,x
-    clc
+    bcs hs_round
     adc #1
+    cmp #4               ; paid after the final price
+    bcc hs_round
+    lda #3
+hs_round:
     jsr print_a
     +prc txt_of3
     ldx ui_item
