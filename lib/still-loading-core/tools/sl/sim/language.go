@@ -94,6 +94,7 @@ func (edition *Edition) Languages() ([]Language, error) {
 }
 
 // EnglishTexts is the base language: every other one translates its groups.
+// EnglishTexts is the English file: the base's words with the edition's own in their places.
 func (edition *Edition) EnglishTexts() (Language, error) {
 	groups := []TextGroup{
 		{"item_name", TableText, 18, column(edition.Items, func(item ItemType) string { return item.Name })},
