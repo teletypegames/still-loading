@@ -79,7 +79,7 @@ TRADE_SWAP  = 0
 TRADE_SELL  = 1
 TRADE_GRAILOFFER = 2
 
-; ---- zero page ----
+; ---- zero page: $31, $34, $35, $3e and $6d are left to the machine, as is $91 and up ----
 ptr1    = $02            ; 2 bytes each
 ptr2    = $04
 ptr3    = $06
