@@ -80,13 +80,13 @@ gnw_found:
 grail_screen:
     sta sc_grail
     +screen PLACE_GARAGE, txt_t_grail
-    +sfx SFX_CASH
-    jsr grail_show
     lda sc_grail
     jsr showcase_add
-    bne gsc_menu         ; there since an earlier year
-    jsr rec_save
-gsc_menu:
+    bne gsc_show         ; there since an earlier year
+    jsr rec_save         ; before the picture: the disk takes it off
+gsc_show:
+    +sfx SFX_CASH
+    jsr grail_show
     jmp ok_menu
 
 ; ---- the name, the story and the picture of sc_grail ----

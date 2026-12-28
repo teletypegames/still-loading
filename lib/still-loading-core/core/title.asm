@@ -66,9 +66,7 @@ ti_right:
     lda #0
     sta ui_flash
 !ifndef AUTOPLAY {
-    ldx #PIC_TITLE
-    ldy #TITLE_PIC_ROW
-    jsr pic_at
+    jsr title_picture
 }
     jsr menu_draw
     +setupd title_update
@@ -118,6 +116,16 @@ tb_put:
     inx
     cpx #13
     bne tb_loop
+    rts
+
+; ---- the title's picture, unless it is there ----
+title_picture:
+    lda band_r1
+    bne tpi_done
+    ldx #PIC_TITLE
+    ldy #TITLE_PIC_ROW
+    jmp pic_at
+tpi_done:
     rts
 
 ; ---- the logo in rows 2-3, without the frame of a screen ----
@@ -222,6 +230,7 @@ title_word:
     jsr clear_rows
     +at TI_WORD_ROW, 2
     jsr print_place
+    jsr title_picture    ; the disk took it off
     lda #0
     jmp music_play
 

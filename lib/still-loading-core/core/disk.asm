@@ -53,6 +53,7 @@ dk_code:  !byte 0
 ; ---- load file X to w: carry set on an error (A = the KERNAL's number), else dk_end is set ----
 disk_load:
     stx dk_file
+    jsr picture_off
     +disk_in
     ldy dk_file
     lda file_name_lo,y
@@ -89,6 +90,7 @@ disk_save:
     stx dk_file
     lda #1
     sta dk_failed
+    jsr picture_off
     +disk_in
     lda #cmd_scratch_new_len
     ldx #<cmd_scratch_new

@@ -14,9 +14,7 @@ language_open:
     sta in_year
     +screen PLACE_GARAGE, txt_la_none
     jsr title_logo
-    ldx #PIC_TITLE
-    ldy #TITLE_PIC_ROW
-    jsr pic_at
+    jsr title_picture
     +ink LGREY
     +opt LA_MENU_ROW, LA_MENU_COL, language_english, txt_la_english
     +opt LA_MENU_ROW + 1, LA_MENU_COL, language_hungarian, txt_la_hungarian
@@ -48,11 +46,10 @@ language_set:
     jsr music_stop
     ldx la_language
     jsr language_load
-    bcs language_said
+    bcs language_failed
     jmp title_init
-language_failed:         ; from elsewhere: the words are gone
+language_failed:         ; the words are gone
     jsr language_open
-language_said:
     lda #0               ; no way back without the words
     sta backvec+1
     +sfx SFX_BAD
