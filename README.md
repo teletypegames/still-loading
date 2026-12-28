@@ -118,7 +118,7 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 | `SEED_TIMER` | a register that never stands still: with `RASTER_LINE` a new year's seed |
 | `RASTER_LINE` | the raster line, its low byte: `picture_off` waits for it |
 | `KEY_BACK`, `KEY_RETURN` | the PETSCII of "back" and return |
-| `HUBSAVE` | 288 bytes: what the frame in the garage covers |
+| `HUBSAVE` | 336 bytes: what the frame in the garage covers (42 cells for the largest) |
 | `HUB_YELLOW`, `HUB_BLUE`, `HUB_OFF`, `HUB_DAY`, `HUB_DAY_OFF` | colour codes in the garage's picture: the lamps, the PC's screen, a lamp that is out, a red day, a plain one |
 | `INS_BASS`, `INS_LEAD`, `INS_BELL` | the songs' instruments |
 
