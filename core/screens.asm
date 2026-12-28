@@ -230,14 +230,14 @@ clash_screen:
     +ink WHITE
     jsr pe_evt
     jsr print_evt
-    +at 6, 6
+    +at 6, 3
     +ink LBLUE
     jsr pe_quote
     +say 8, 2, YELLOW, txt_cl_b
     +ink WHITE
     jsr pe2_evt
     jsr print_evt
-    +at 9, 6
+    +at 9, 3
     +ink LBLUE
     jsr pe2_evt
     jsr evt_quote
