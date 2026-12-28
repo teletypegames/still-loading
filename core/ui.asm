@@ -295,8 +295,7 @@ text_mode:
     lda #0
     sta firehold         ; a press the old screen saw does not choose on the new one
     sta fire_now
-    tax
-    jsr band_set
+    jsr picture_off
     +text_mode_done
 
 ; ---- the bottom bar, row 24: space, reputation, grails ----

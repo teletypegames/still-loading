@@ -31,7 +31,7 @@ contract below.
 | `core/text.asm` | printing: `+say`, `+sayc`, `+prc`, `+prtab` take their arguments after the `jsr` |
 | `core/texts.asm` | the intro's variables |
 | `core/ui.asm`, `hub.asm`, `info.asm`, `help.asm`, `screens.asm`, `shop.asm`, `title.asm`, `story.asm` | menus and screens |
-| `core/pic_stream.asm`, `pic_colours.asm`, `pic_vars.asm`, `pic_table.asm` | the machine-independent parts of the picture code |
+| `core/pic_stream.asm`, `pic_colours.asm`, `pic_vars.asm`, `pic_table.asm`, `pic_band.asm` | the machine-independent parts of the picture code; `picture_off` takes the picture away before a new screen and before the disk works |
 | `core/disk.asm` | the files on the disk: the texts, the pictures, the records (`SL.REC`), the saved year (`SL.SAV`) |
 | `core/language.asm` | the choice of a language, at the start and from the main menu |
 | `core/editions.asm` | the choice of the year |
@@ -122,8 +122,7 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 
 | Macro | What |
 |---|---|
-| `hub_draw` | draws the garage's picture from row `HUB_ROW` on and keeps a copy of its colours |
-| `hub_shown` | the bars and the panel are drawn too: show the picture |
+| `hub_draw` | draws the garage's picture from row `HUB_ROW` on, with `hub_year` between its halves (`pic_cells`, `pic_paint`), and keeps a copy of its colours |
 | `hub_light_tables`, `hub_light_row`, `hub_light_get`, `hub_lighter` | the flashing point: tables; `ptr1` / `ptr3` to a row's colours on the screen / as drawn; A = the byte at `(ptr3),y` (Y kept); a lighter colour byte |
 | `disk_in`, `disk_out` | around the KERNAL's disk calls: the ROMs in, the raster interrupt out, and back |
 | `disk_peek` | A = the RAM's byte at `(ptr1),y` while the ROMs are in |

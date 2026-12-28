@@ -63,11 +63,9 @@ hi_draw:
     lda #HUB_ROWS
     sta pic_h
     +hub_draw
-    jsr hub_year
     jsr hub_status
     lda #0
     sta ui_flash
-    +hub_shown
     +setupd hub_update
     rts
 
