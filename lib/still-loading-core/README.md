@@ -114,7 +114,8 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 | Name | What |
 |---|---|
 | `BORDER` | the border colour's register |
-| `SEED_TIMER`, `SEED_RASTER` | two registers that never stand still: a new year's seed |
+| `SEED_TIMER` | a register that never stands still: with `RASTER_LINE` a new year's seed |
+| `RASTER_LINE` | the raster line, its low byte: `picture_off` waits for it |
 | `KEY_BACK`, `KEY_RETURN` | the PETSCII of "back" and return |
 | `INS_BASS`, `INS_LEAD`, `INS_BELL` | the songs' instruments |
 

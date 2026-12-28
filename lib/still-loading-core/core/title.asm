@@ -300,7 +300,7 @@ year_start:
     lda SEED_TIMER
     eor frame
     sta seed
-    lda SEED_RASTER
+    lda RASTER_LINE
     eor ui_flash
     sta seed+1
     jsr new_year
