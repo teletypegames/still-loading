@@ -2,20 +2,6 @@
 ; screens.asm - what NEXT brings: one screen a pending kind
 ; -----------------------------------------------------------
 
-; ---- a menu entry: +opt row, col, handler, text ----
-!macro opt .row, .col, .handler, .txt {
-    lda #<.handler
-    sta tmp6
-    lda #.row
-    ldx #.col
-    ldy #>.handler
-    jsr menu_add
-    +at .row, .col
-    lda #<.txt
-    ldx #>.txt
-    jsr print_z
-}
-
 ; ---- the pending event (pe_*) as the event to describe ----
 pe_evt:
     lda pe_type
@@ -39,7 +25,7 @@ print_workline:
 ; ---- "press fire" at row 22 and back to the hub on fire ----
 ok_menu:
     +ink LGREY
-    +opt 22, 3, answer_done, txt_continue
+    +optback 22, 3, answer_done, txt_continue
     jmp menu_start
 
 ; ============================================================
@@ -53,51 +39,35 @@ month_screen:
     +ink WHITE
     ldx pe_a
     +prtab tx_monthname_lo, tx_monthname_hi
-    +at 3, 3
-    +ink LGREY
-    +prc txt_m_allow
+    +say 3, 3, LGREY, txt_m_allow
     +at 3, 28
     +ink LGREEN
     +ldv ALLOWANCE
     jsr print_vmoney
-    +at 4, 3
-    +ink LGREY
-    +prc txt_m_in
+    +say 4, 3, LGREY, txt_m_in
     +at 4, 28
     +ink LGREEN
     +prmoney p_monthin
-    +at 5, 3
-    +ink LGREY
-    +prc txt_m_out
+    +say 5, 3, LGREY, txt_m_out
     +at 5, 28
     +ink LRED
     +prmoney p_monthout
-    +at 7, 3
-    +ink WHITE
-    +prc txt_m_cash
+    +say 7, 3, WHITE, txt_m_cash
     +at 7, 28
     +ink LGREEN
     +prmoney g_cash
-    +at 8, 3
-    +ink LGREY
-    +prc txt_m_coll
+    +say 8, 3, LGREY, txt_m_coll
     +at 8, 28
     +ink WHITE
     jsr collection_value
     jsr print_vmoney
-    +at 9, 3
-    +ink LGREY
-    +prc txt_grails
+    +say 9, 3, LGREY, txt_grails
     +at 9, 28
     +ink WHITE
     jsr print_grails
-    +at 11, 3
-    +ink LGREY
-    +prc txt_famlately
+    +say 11, 3, LGREY, txt_famlately
     jsr print_hist
-    +at 12, 3
-    +ink LGREY
-    +prc txt_consent
+    +say 12, 3, LGREY, txt_consent
     jsr print_consent
     +at 14, 3
     +ink LBLUE
@@ -111,9 +81,7 @@ month_screen:
     bcs ms_debt
     jmp ok_menu
 ms_debt:
-    +at 17, 3
-    +ink LRED
-    +prc txt_m_debt
+    +say 17, 3, LRED, txt_m_debt
     +at 18, 3
     +prc txt_m_debt2
     +ink LGREY
@@ -158,9 +126,7 @@ force_list:
     lda #<txt_t_force
     ldx #>txt_t_force
     jsr scr_begin
-    +at 2, 1
-    +ink LRED
-    +prc txt_m_debt
+    +say 2, 1, LRED, txt_m_debt
     lda #$ff
     jsr collect_items
     lda ui_count
@@ -221,9 +187,7 @@ news_screen:
     jsr box_row
     ldx #10
     jsr box_row
-    +at 3, 4
-    +ink YELLOW
-    +prc txt_wire
+    +say 3, 4, YELLOW, txt_wire
     +at 3, 26
     +ink LGREY
     jsr print_date
@@ -242,7 +206,7 @@ news_screen:
     ldx pe_a
     +prtab tx_newstag_lo, tx_newstag_hi
     +ink LGREY
-    +opt 22, 3, answer_done, txt_continue
+    +optback 22, 3, answer_done, txt_continue
     jmp menu_start
 
 ; ---- a line of '=' on row X ----
@@ -255,20 +219,14 @@ rumour_screen:
     ldx #>txt_t_rumour
     jsr scr_begin
     +setpic PIC_PHONE, 12
-    +at 4, 3
-    +ink WHITE
-    +prc txt_rum1
+    +say 4, 3, WHITE, txt_rum1
     +at 6, 5
     +ink YELLOW
     ldx p_item
     lda li_type,x
     jsr print_item
-    +at 8, 3
-    +ink WHITE
-    +prc txt_rum2
-    +at 10, 3
-    +ink LGREY
-    +prc txt_rum3
+    +say 8, 3, WHITE, txt_rum2
+    +say 10, 3, LGREY, txt_rum3
     ldx p_item
     lda li_start_lo,x
     sta v_lo
@@ -285,24 +243,16 @@ clash_screen:
     lda #<txt_t_clash
     ldx #>txt_t_clash
     jsr scr_begin
-    +at 0, 24
-    +ink YELLOW
-    +prc txt_clash
-    +at 3, 2
-    +ink WHITE
-    +prc txt_cl_two
-    +at 5, 2
-    +ink YELLOW
-    +prc txt_cl_a
+    +say 0, 24, YELLOW, txt_clash
+    +say 3, 2, WHITE, txt_cl_two
+    +say 5, 2, YELLOW, txt_cl_a
     +ink WHITE
     jsr pe_evt
     jsr print_evt
     +at 6, 6
     +ink LBLUE
     jsr pe_quote
-    +at 8, 2
-    +ink YELLOW
-    +prc txt_cl_b
+    +say 8, 2, YELLOW, txt_cl_b
     +ink WHITE
     jsr pe2_evt
     jsr print_evt
@@ -312,9 +262,7 @@ clash_screen:
     jsr evt_quote
     ldx #11
     jsr line_row
-    +at 12, 3
-    +ink LGREY
-    +prc txt_famlately
+    +say 12, 3, LGREY, txt_famlately
     jsr print_hist
     ldx #13
     jsr line_row
@@ -325,9 +273,7 @@ clash_screen:
     beq cs_two
     +ink LGREY
     +opt 17, 3, clash_c, txt_cl_dawn
-    +at 18, 5
-    +ink DIM
-    +prc txt_cl_dawn2
+    +say 18, 5, DIM, txt_cl_dawn2
 cs_two:
     jmp menu_start
 
@@ -389,22 +335,16 @@ market_screen:
     lda p_open
     cmp #$0f
     beq mk_full
-    +at 2, 1
-    +ink YELLOW
-    +prc txt_mk_dawn
+    +say 2, 1, YELLOW, txt_mk_dawn
     +at 3, 1
     lda p_late
     beq mk_ontime
-    +ink LRED
-    +prc txt_mk_late
+    +sayc LRED, txt_mk_late
     jmp mk_full
 mk_ontime:
-    +ink LGREEN
-    +prc txt_mk_ontime
+    +sayc LGREEN, txt_mk_ontime
 mk_full:
-    +at 5, 1
-    +ink LGREY
-    +prc txt_mk_stalls
+    +say 5, 1, LGREY, txt_mk_stalls
     lda #0
     sta ui_i
 mk_stall:
@@ -449,13 +389,10 @@ mk_snext:
     beq lbr0_screens
     jmp mk_stall
 lbr0_screens:
-    +at 11, 1
-    +ink LGREY
-    +prc txt_mk_stand
+    +say 11, 1, LGREY, txt_mk_stand
     lda p_standsold
     bne mk_sold
-    +ink DIM
-    +prc txt_mk_nostand
+    +sayc DIM, txt_mk_nostand
     jmp mk_lili
 mk_sold:
     +ink LGREEN
@@ -479,18 +416,16 @@ mk_lili:
     +ink LBLUE
     ldx g_lili
     +prtab tx_lilimkt_lo, tx_lilimkt_hi
+    +at 15, 1
     lda p_boxresult
     cmp #$fe
     beq mk_menu
-    +at 15, 1
     cmp #$ff
     bne mk_find
-    +ink DIM
-    +prc txt_box_junk
+    +sayc DIM, txt_box_junk
     jmp mk_menu
 mk_find:
-    +ink YELLOW
-    +prc txt_box_find
+    +sayc YELLOW, txt_box_find
     ldx p_boxresult
     lda it_type,x
     jsr print_item
@@ -535,9 +470,7 @@ stall_screen:
     +ink DIM
     ldx ui_slot
     +prtab tx_stallblurb_lo, tx_stallblurb_hi
-    +at 4, 3
-    +ink LGREY
-    +prc txt_st_head
+    +say 4, 3, LGREY, txt_st_head
     lda #0
     sta ui_j
 ss_item:
@@ -582,8 +515,7 @@ ss_ask:
     lda st_state,x
     cmp #1
     bne ss_price
-    +ink DIM
-    +prc txt_bought
+    +sayc DIM, txt_bought
     jmp ss_add
 ss_price:
     jsr stall_ink
@@ -596,14 +528,12 @@ ss_price:
     lda st_state,x
     cmp #2
     bne ss_ins
-    +ink YELLOW
-    +prc txt_final
+    +sayc YELLOW, txt_final
     jmp ss_add
 ss_ins:
     cmp #3
     bne ss_add
-    +ink LRED
-    +prc txt_insult
+    +sayc LRED, txt_insult
 ss_add:
     lda #<haggle_pick
     sta tmp6
@@ -620,13 +550,9 @@ ss_add:
     jmp ss_item
 ss_done:
     +ink LGREY
-    +opt 9, 3, market_screen, txt_back
-    +at 10, 3
-    +ink DIM
-    +prc txt_ask_legend
-    +at 12, 1
-    +ink LGREY
-    +prc txt_cash_space
+    +optback 9, 3, market_screen, txt_back
+    +say 10, 3, DIM, txt_ask_legend
+    +say 12, 1, LGREY, txt_cash_space
     +ink WHITE
     jsr print_space
     jmp menu_start
@@ -641,32 +567,42 @@ haggle_pick:
     sta ui_item
     lda #0
     sta ui_msg
-    ; fall through
-haggle_screen:
+    lda #1
+    sta ui_offer
     lda #<txt_t_haggle
     ldx #>txt_t_haggle
     jsr scr_begin
+    +setpic PIC_MARKET, 14
     +at 0, 17
     +ink WHITE
     ldx ui_slot
     +prtab tx_stall_lo, tx_stall_hi
-    ldx ui_item
-    +at 3, 3
-    +ink LGREY
-    +prc txt_hg_item
+    jsr haggle_body
+    jmp menu_start
+
+; ---- the seller's answer, on the same screen ----
+haggle_again:
+    jsr haggle_body
+    jmp menu_draw
+
+HG_ROW   = 10            ; the slider's row
+HG_STEPS = 5             ; its steps: the four offers and the ask
+
+; ---- rows 3-12: the item, what the seller says, the slider ----
+haggle_body:
+    ldx #3
+    ldy #13
+    jsr clear_rows
+    jsr menu_reset
+    +say 3, 3, LGREY, txt_hg_item
     +ink WHITE
     ldx ui_item
     lda st_type,x
     jsr print_item
-    +at 4, 3
-    +ink LGREY
-    +prc txt_hg_cond
+    +say 4, 3, LGREY, txt_hg_cond
     ldx ui_item
+    ldy st_flags,x
     lda st_cond,x
-    pha
-    lda st_flags,x
-    tay
-    pla
     tax
     tya
     jsr print_cond
@@ -674,31 +610,20 @@ haggle_screen:
     lda st_flags,x
     and #F_BOXED
     beq hs_asks
-    +ink CYAN
-    +prc txt_boxed2
+    +sayc CYAN, txt_boxed2
 hs_asks:
-    +at 5, 3
-    +ink LGREY
-    +prc txt_hg_asks
+    +say 5, 3, LGREY, txt_hg_asks
     +ink LGREEN
-    ldx ui_item
-    lda st_ask_lo,x
-    sta v_lo
-    lda st_ask_hi,x
-    sta v_hi
+    jsr haggle_ask
     jsr print_vmoney
     ldx ui_item
     jsr stall_verdict
     jsr print_verdict
-    +at 6, 3
-    +ink LGREY
-    +prc txt_hg_est
+    +say 6, 3, LGREY, txt_hg_est
     +ink WHITE
     ldx ui_item
     jsr stall_band
-    +at 7, 3
-    +ink LGREY
-    +prc txt_hg_round
+    +say 7, 3, LGREY, txt_hg_round
     ldx ui_item          ; the round open now, or the last one played
     lda st_state,x
     cmp #2
@@ -711,130 +636,217 @@ hs_asks:
 hs_round:
     jsr print_a
     +prc txt_of3
+    +say 12, 1, LGREY, txt_cash_space
+    +ink WHITE
+    jsr print_space
+    +at 8, 3
     ldx ui_item
     lda st_state,x
-    beq hs_open
-    +at 10, 3
     cmp #1
-    bne hs_nf
-    +ink LGREEN
-    +prc txt_hg_deal
+    bne hs_nodeal
+    +sayc LGREEN, txt_hg_deal
     jmp hs_back
-hs_nf:
-    cmp #2
-    bne hs_ni
-    +ink YELLOW
-    +prc txt_hg_final
-    jmp hs_payonly
-hs_ni:
-    +ink LRED
-    +prc txt_hg_insult
+hs_nodeal:
+    cmp #3
+    bne hs_canbuy
+    +sayc LRED, txt_hg_insult
     jmp hs_back
-hs_open:
-    lda ui_msg
-    beq hs_offers
-    +at 10, 3
+hs_canbuy:
+    pha                  ; the state: 0 open, 2 the final price
+    ldx ui_msg
+    beq hs_nomsg
+    dex
+    beq hs_down
+    +sayc LRED, txt_hg_cant
+    jmp hs_buy
+hs_nomsg:
     cmp #2
-    beq hs_cant
-    +ink YELLOW
-    +prc txt_hg_down
-    jmp hs_offers
-hs_cant:
-    +ink LRED
-    +prc txt_hg_cant
-hs_offers:
-    lda #0
-    sta ui_j
-hs_off:
-    ldx ui_j
-    lda offer_pct,x
-    sta tmp5
+    bne hs_buy
+hs_final:
+    +sayc YELLOW, txt_hg_final
+    jmp hs_buy
+hs_down:
+    cmp #2
+    beq hs_final
+    +sayc YELLOW, txt_hg_down
+hs_buy:
+    +ink LGREY
+    pla
+    beq hs_slider
+    +opt HG_ROW, 3, haggle_pay, txt_hg_pay
+    jmp hs_back
+hs_slider:
+    +opt HG_ROW, 3, haggle_say, txt_hg_offer
+    lda #<haggle_adjust
+    sta adjvec
+    lda #>haggle_adjust
+    sta adjvec+1
+    jsr offer_draw
+hs_back:
+    +ink LGREY
+    +optback HG_ROW + 1, 3, haggle_leave, txt_hg_walk
+    rts
+offer_pct:
+    !byte 60, 70, 80, 90, 100
+
+; ---- v = the ask ----
+haggle_ask:
     ldx ui_item
     lda st_ask_lo,x
     sta v_lo
     lda st_ask_hi,x
     sta v_hi
-    lda tmp5
-    jsr pct
-    lda ui_j
-    clc
-    adc #12
-    sta prow
-    lda #3
-    sta pcol
-    +ink LGREY
-    +prc txt_hg_offer
-    +ink LGREEN
-    jsr print_vmoney
-    lda #<haggle_offer
-    sta tmp6
-    lda ui_j
-    clc
-    adc #12
-    ldx #3
-    ldy #>haggle_offer
-    jsr menu_add
-    inc ui_j
-    lda ui_j
-    cmp #4
-    bne hs_off
-hs_payonly:
-    ldx ui_item
-    lda st_state,x
-    cmp #3
-    beq hs_back
-    +ink LGREY
-    +opt 16, 3, haggle_pay, txt_hg_pay
-hs_back:
-    +ink LGREY
-    +opt 18, 3, stall_screen, txt_hg_walk
-    +at 21, 1
-    +ink LGREY
-    +prc txt_cash_space
-    +ink WHITE
-    jsr print_space
-    jmp menu_start
-offer_pct:
-    !byte 60, 70, 80, 90
+    rts
 
-haggle_offer:
-    ldx menu_sel
+; ---- back to the stall, on the item looked at ----
+haggle_leave:
+    lda ui_slot
+    asl
+    adc ui_slot
+    sta tmp1
+    lda ui_item
+    sec
+    sbc tmp1
+    pha
+    jsr stall_screen
+    pla
+    sta menu_sel
+    jmp menu_draw
+
+; ---- left / right: the next step of the slider ----
+haggle_adjust:
+    clc
+    adc ui_offer
+    cmp #HG_STEPS
+    bcs ha2_done         ; at its end ($ff below 0)
+    sta ui_offer
+    +sfx SFX_MOVE
+    jmp offer_draw
+ha2_done:
+    rts
+
+; ---- "< $45    ..o.. 80% of it", the amount in its colour against the estimate ----
+offer_draw:
+    ldx ui_item
+    lda st_type,x
+    sta q_t
+    lda st_cond,x
+    sta q_c
+    lda st_flags,x
+    sta q_f
+    jsr haggle_ask
+    ldx ui_offer
+    lda offer_pct,x
+    jsr pct
+    lda v_lo
+    pha
+    lda v_hi
+    pha
+    jsr estimate
+    pla
+    sta w_hi
+    pla
+    sta w_lo
+    jsr verdict
+    tay
+    lda verdict_ink,y
+    pha
+    +at HG_ROW, 9
+    +ink WHITE
+    lda #$3c             ; '<'
+    jsr print_ch
+    lda #$20
+    jsr print_ch
+    pla
+    sta pcolor
+    lda w_lo
+    sta v_lo
+    lda w_hi
+    sta v_hi
+    jsr print_vmoney
+od_pad:
+    lda #$20
+    jsr print_ch
+    lda pcol
+    cmp #17
+    bcc od_pad
+    lda #0
+    sta ui_i
+od_step:
+    +ink DIM
+    lda #$2e             ; '.'
+    ldx ui_i
+    cpx ui_offer
+    bne od_put
+    +ink YELLOW
+    lda #$51             ; a ball
+od_put:
+    jsr print_ch
+    inc ui_i
+    lda ui_i
+    cmp #HG_STEPS
+    bne od_step
+    +ink WHITE
+    lda #$20
+    jsr print_ch
+    lda #$3e             ; '>'
+    jsr print_ch
+    lda #$20
+    jsr print_ch
+    +ink LGREY
+    ldx ui_offer
+    cpx #HG_STEPS - 1
+    beq od_full
+    lda offer_pct,x
+    jsr print_a
+    lda #$25             ; '%'
+    jsr print_ch
+    lda #$20
+    jsr print_ch
+    +prc txt_hg_less
+    rts
+od_full:
+    +prc txt_hg_full
+    rts
+
+haggle_say:
+    ldx ui_offer
+    cpx #HG_STEPS - 1
+    beq haggle_pay
     lda offer_pct,x
     ldx ui_item
     jsr haggle
+    ldy #0
     lda ret
     bmi ho_end
     beq ho_down
+ho_bought:
+    lda #0
+    sta ui_msg
     +sfx SFX_CASH
-    jmp haggle_screen
+    jmp haggle_again
 ho_down:
     lda #1
     sta ui_msg
     +sfx SFX_MOVE
-    jmp haggle_screen
-ho_end:
+    jmp haggle_again
+ho_end:                  ; insulted, the final price - or no money, room or consent
     ldx ui_item
     lda st_state,x
-    bne ho_shown
-    +sfx SFX_BAD         ; no money, no room or no consent
-    lda #2
-    sta ui_msg
-    jmp haggle_screen
-ho_shown:
+    bne ho_msg
+ho_cant:
+    ldy #2
+ho_msg:
+    sty ui_msg
     +sfx SFX_BAD
-    lda #0
-    sta ui_msg
-    jmp haggle_screen
+    jmp haggle_again
 
 haggle_pay:
     ldx ui_item
     jsr buy_ask
-    bcc hp_no
-    +sfx SFX_CASH
-    jmp haggle_screen
-hp_no:
-    +sfx SFX_BAD
-    jmp haggle_screen
+    bcs ho_bought
+    ldy #2
+    bne ho_msg
 
 ; ---- the estimate band of stall item X: "40-60" ----
 stall_band:
@@ -877,18 +889,12 @@ box_screen:
     ldx #>txt_t_box
     jsr scr_begin
     +setpic PIC_MARKET, 12
-    +at 3, 3
-    +ink WHITE
-    +prc txt_box1
-    +at 4, 3
-    +ink LGREY
-    +prc txt_box2
-    +at 6, 3
-    +ink LGREEN
-    +prc txt_box3
+    +say 3, 3, WHITE, txt_box1
+    +say 4, 3, LGREY, txt_box2
+    +say 6, 3, LGREEN, txt_box3
     +ink LGREY
     +opt 9, 3, box_buy, txt_box_buy
-    +opt 10, 3, market_screen, txt_back
+    +optback 10, 3, market_screen, txt_back
     jmp menu_start
 box_buy:
     jsr box
@@ -911,30 +917,22 @@ expo_screen:
     +ink WHITE
     ldx pe_a
     +prtab tx_expo_lo, tx_expo_hi
-    +at 5, 3
-    +ink LGREY
-    +prc txt_ex_tickets
+    +say 5, 3, LGREY, txt_ex_tickets
     +ink LGREEN
     lda p_tickets
     sta v_lo
     lda p_tickets+1
     sta v_hi
     jsr print_vmoney
-    +at 6, 3
-    +ink LGREY
-    +prc txt_ex_rep
+    +say 6, 3, LGREY, txt_ex_rep
     +ink YELLOW
     jsr print_rep
     lda g_lili
     cmp #2
     bne ex2_done
-    +at 8, 3
-    +ink LBLUE
-    +prc txt_ex_lili
+    +say 8, 3, LBLUE, txt_ex_lili
 ex2_done:
-    +at 10, 3
-    +ink DIM
-    +prc txt_ex_back
+    +say 10, 3, DIM, txt_ex_back
     jmp ok_menu
 
 ; ============================================================
@@ -946,25 +944,20 @@ aucwon_screen:
     jsr scr_begin
     +setpic PIC_AUCTION, 12
     +sfx SFX_CASH
-    +at 3, 3
-    +ink LGREEN
-    +prc txt_au_won
+    +say 3, 3, LGREEN, txt_au_won
     +at 5, 5
     +ink WHITE
     ldx p_item
     lda it_type,x
     jsr print_item
-    +at 7, 3
-    +ink LGREY
-    +prc txt_au_price
+    +say 7, 3, LGREY, txt_au_price
     +ink LGREEN
     lda p_price
     sta v_lo
     lda p_price+1
     sta v_hi
     jsr print_vmoney
-    +ink LGREY
-    +prc txt_au_fee
+    +sayc LGREY, txt_au_fee
     jmp ok_menu
 
 auclast_screen:
@@ -976,25 +969,20 @@ auclast_screen:
     ldx pe_a
     lda li_type,x
     jsr print_item
-    +at 5, 3
-    +ink LGREY
-    +prc txt_au_cur
+    +say 5, 3, LGREY, txt_au_cur
     +ink LGREEN
     lda p_price
     sta v_lo
     lda p_price+1
     sta v_hi
     jsr print_vmoney
-    +ink LGREY
-    +prc txt_au_by
+    +sayc LGREY, txt_au_by
     +ink YELLOW
     ldx pe_a
     lda li_bot,x
     tax
     +prtab tx_bidder_lo, tx_bidder_hi
-    +at 6, 3
-    +ink LGREY
-    +prc txt_au_max
+    +say 6, 3, LGREY, txt_au_max
     +ink WHITE
     ldx pe_a
     lda li_bid_lo,x
@@ -1002,9 +990,7 @@ auclast_screen:
     lda li_bid_hi,x
     sta v_hi
     jsr print_vmoney
-    +at 8, 3
-    +ink YELLOW
-    +prc txt_au_last
+    +say 8, 3, YELLOW, txt_au_last
     +at 9, 3
     +ink DIM
     ldx pe_a
@@ -1035,9 +1021,7 @@ auclast_screen:
     jsr print_vmoney
     +ink LGREY
     +opt 14, 3, raise_no, txt_au_letgo
-    +at 17, 3
-    +ink DIM
-    +prc txt_au_feenote
+    +say 17, 3, DIM, txt_au_feenote
     jmp menu_start
 raise0:
     lda #0
@@ -1084,34 +1068,27 @@ sale_screen:
     +at 5, 3
     lda p_sold
     bne sa_sold
-    +ink YELLOW
-    +prc txt_sa_unsold
+    +sayc YELLOW, txt_sa_unsold
     +ink LGREEN
     lda p_price
     sta v_lo
     lda p_price+1
     sta v_hi
     jsr print_vmoney
-    +at 6, 3
-    +ink LGREY
-    +prc txt_sa_back
+    +say 6, 3, LGREY, txt_sa_back
     jmp ok_menu
 sa_sold:
     +sfx SFX_CASH
-    +ink LGREEN
-    +prc txt_sa_sold
+    +sayc LGREEN, txt_sa_sold
     lda p_price
     sta v_lo
     lda p_price+1
     sta v_hi
     jsr print_vmoney
-    +ink LGREY
-    +prc txt_au_fee2
+    +sayc LGREY, txt_au_fee2
     lda p_refund
     beq sa_done
-    +at 7, 3
-    +ink LRED
-    +prc txt_sa_refund
+    +say 7, 3, LRED, txt_sa_refund
     +at 8, 3
     +prc txt_sa_refund2
 sa_done:
@@ -1146,27 +1123,19 @@ benchres_screen:
     jmp br_value
 br_worse:
     +sfx SFX_BAD
-    +at 6, 3
-    +ink LRED
-    +prc txt_br_worse
+    +say 6, 3, LRED, txt_br_worse
     jmp br_value
 br_same:
-    +at 6, 3
-    +ink LGREY
-    +prc txt_br_same
+    +say 6, 3, LGREY, txt_br_same
 br_value:
-    +at 8, 3
-    +ink LGREY
-    +prc txt_br_now
+    +say 8, 3, LGREY, txt_br_now
     +ink LGREEN
     ldx p_item
     jsr estimate_item
     jsr print_vmoney
     lda p_fake
     beq br_done
-    +at 10, 3
-    +ink LRED
-    +prc txt_br_fake
+    +say 10, 3, LRED, txt_br_fake
     +at 11, 3
     +prc txt_br_fake2
 br_done:
@@ -1182,9 +1151,7 @@ trade_screen:
     +at 0, 26
     +ink LGREY
     jsr print_date
-    +at 3, 2
-    +ink LGREY
-    +prc txt_tr_from
+    +say 3, 2, LGREY, txt_tr_from
     +ink WHITE
     ldx p_coll
     +prtab tx_coll_lo, tx_coll_hi
@@ -1192,9 +1159,7 @@ trade_screen:
     +ink DIM
     ldx p_coll
     +prtab tx_collint_lo, tx_collint_hi
-    +at 6, 2
-    +ink LGREY
-    +prc txt_tr_gives
+    +say 6, 2, LGREY, txt_tr_gives
     +ink WHITE
     lda p_histype
     jsr print_item
@@ -1205,9 +1170,7 @@ trade_screen:
     +prtab tx_cond_lo, tx_cond_hi
     lda p_tkind
     beq tr_swap2
-    +at 8, 2
-    +ink LGREY
-    +prc txt_tr_youpay
+    +say 8, 2, LGREY, txt_tr_youpay
     +ink LRED
     jsr diff_neg_to_v
     jsr print_vmoney
@@ -1216,14 +1179,10 @@ trade_screen:
     beq lbr3_screens
     jmp tr_menu
 lbr3_screens:
-    +at 9, 2
-    +ink YELLOW
-    +prc txt_tr_grail
+    +say 9, 2, YELLOW, txt_tr_grail
     jmp tr_menu
 tr_swap2:
-    +at 7, 2
-    +ink LGREY
-    +prc txt_tr_yougive
+    +say 7, 2, LGREY, txt_tr_yougive
     +ink WHITE
     ldx p_item
     lda it_type,x
@@ -1238,8 +1197,7 @@ tr_swap2:
     +at 9, 2
     lda p_cashdiff+1
     bmi tr_pay
-    +ink LGREY
-    +prc txt_tr_plus
+    +sayc LGREY, txt_tr_plus
     +ink LGREEN
     lda p_cashdiff
     sta v_lo
@@ -1248,15 +1206,12 @@ tr_swap2:
     jsr print_vmoney
     jmp tr_menu
 tr_pay:
-    +ink LGREY
-    +prc txt_tr_youpay
+    +sayc LGREY, txt_tr_youpay
     +ink LRED
     jsr diff_neg_to_v
     jsr print_vmoney
 tr_menu:
-    +at 11, 2
-    +ink LGREY
-    +prc txt_hg_est
+    +say 11, 2, LGREY, txt_hg_est
     +ink WHITE
     lda p_histype
     sta q_t
@@ -1271,12 +1226,10 @@ tr_menu:
     +at 13, 2
     cmp #1
     bne tr_m2
-    +ink LGREEN
-    +prc txt_tr_better
+    +sayc LGREEN, txt_tr_better
     jmp tr_opts
 tr_m2:
-    +ink LRED
-    +prc txt_tr_cant
+    +sayc LRED, txt_tr_cant
 tr_opts:
     +ink LGREY
     +opt 16, 3, trade_accept, txt_tr_accept
@@ -1311,9 +1264,7 @@ tc_no:
     lda #<txt_t_trade
     ldx #>txt_t_trade
     jsr scr_begin
-    +at 4, 3
-    +ink LRED
-    +prc txt_tr_hungup
+    +say 4, 3, LRED, txt_tr_hungup
     lda #0
     sta ui_msg
     jmp ok_menu
@@ -1342,16 +1293,12 @@ family_screen:
     +ink LBLUE
     lda pe_a
     jsr print_famline
-    +at 7, 3
-    +ink LGREEN
-    +prc txt_fa_there
+    +say 7, 3, LGREEN, txt_fa_there
     ldx pe_a
     lda fam_cost_lo,x
     ora fam_cost_hi,x
     beq fa_hist
-    +at 8, 3
-    +ink LGREY
-    +prc txt_fa_spent
+    +say 8, 3, LGREY, txt_fa_spent
     ldx pe_a
     lda fam_cost_lo,x
     sta v_lo
@@ -1359,9 +1306,7 @@ family_screen:
     sta v_hi
     jsr print_vmoney
 fa_hist:
-    +at 10, 3
-    +ink LGREY
-    +prc txt_famlately
+    +say 10, 3, LGREY, txt_famlately
     jsr print_hist
     jmp ok_menu
 
@@ -1378,9 +1323,7 @@ famreq_screen:
     +ink LBLUE
     lda pe_a
     jsr print_famline
-    +at 7, 3
-    +ink LGREY
-    +prc txt_fr_cost
+    +say 7, 3, LGREY, txt_fr_cost
     +ink LGREEN
     ldx pe_a
     lda fam_cost_lo,x
@@ -1388,9 +1331,7 @@ famreq_screen:
     lda fam_cost_hi,x
     sta v_hi
     jsr print_vmoney
-    +at 9, 3
-    +ink LGREY
-    +prc txt_famlately
+    +say 9, 3, LGREY, txt_famlately
     jsr print_hist
     +ink LGREY
     +opt 21, 3, famreq_yes, txt_fr_yes
@@ -1419,9 +1360,7 @@ overtime_screen:
     +ink LBLUE
     lda pe_a
     jsr print_workline
-    +at 7, 3
-    +ink LGREY
-    +prc txt_ot_note
+    +say 7, 3, LGREY, txt_ot_note
     +ink LGREY
     +opt 21, 3, ot_yes, txt_ot_yes
     +opt 22, 3, ot_no, txt_ot_no
@@ -1450,7 +1389,5 @@ deadline_screen:
     +ink LBLUE
     lda pe_a
     jsr print_workline
-    +at 7, 3
-    +ink LGREY
-    +prc txt_dl_done
+    +say 7, 3, LGREY, txt_dl_done
     jmp ok_menu

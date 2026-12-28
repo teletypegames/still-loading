@@ -40,32 +40,24 @@ title_init:
     ldx #24
     ldy #25
     jsr clear_rows
-    +at 2, 7
-    +ink YELLOW
-    +prc txt_logo
+    +say 2, 7, YELLOW, txt_logo
     +ink DIM
     ldx #3
     lda #$3d
     jsr hline
-    +at 4, 10
-    +ink LGREY
-    +prc txt_tagline
+    +say 4, 10, LGREY, txt_tagline
     +ink LGREY
     +opt 16, 12, title_new, txt_ti_new
     +opt 17, 12, records_open, txt_ti_records
     +opt 18, 12, story_open, txt_ti_story
     +opt 19, 12, credits_open, txt_ti_credits
-    +at 20, 6
-    +ink LGREY
-    +prc txt_ti_length
+    +say 20, 6, LGREY, txt_ti_length
     jsr title_length
     lda #<title_adjust
     sta adjvec
     lda #>title_adjust
     sta adjvec+1
-    +at 23, 2
-    +ink DIM
-    +prc txt_ti_copy
+    +say 23, 2, DIM, txt_ti_copy
     lda #0
     sta ui_flash
 !ifndef AUTOPLAY {
@@ -178,21 +170,16 @@ title_new:
     lda #0
     sta ui_npick
     sta ui_msg
+    sta ui_hand
     +sfx SFX_OK
     ; fall through
 year_card:
     lda #<txt_t_year
     ldx #>txt_t_year
     jsr scr_begin
-    +at 3, 2
-    +ink WHITE
-    +prc txt_yc1
-    +at 4, 2
-    +ink LGREY
-    +prc txt_yc2
-    +at 6, 2
-    +ink YELLOW
-    +prc txt_yc3
+    +say 3, 2, WHITE, txt_yc1
+    +say 4, 2, LGREY, txt_yc2
+    +say 6, 2, YELLOW, txt_yc3
     lda #0
     sta ui_i
 yc_g:
@@ -211,14 +198,10 @@ yc_g:
     inc ui_i
     jmp yc_g
 yc_more:
-    +at 14, 2
-    +ink LGREY
-    +prc txt_yc4
+    +say 14, 2, LGREY, txt_yc4
     +at 15, 2
     +prc txt_yc5
-    +at 17, 2
-    +ink LBLUE
-    +prc txt_yc6
+    +say 17, 2, LBLUE, txt_yc6
     +at 18, 2
     +prc txt_yc7
     +ink LGREY
@@ -241,50 +224,35 @@ end_screen:
     jsr score
     lda g_bankrupt
     beq es_over
-    +at 2, 2
-    +ink LRED
-    +prc txt_es_broke
+    +say 2, 2, LRED, txt_es_broke
     jmp es_lines
 es_over:
-    +at 2, 2
-    +ink WHITE
-    +prc txt_es_over
+    +say 2, 2, WHITE, txt_es_over
 es_lines:
-    +at 4, 2
-    +ink LGREY
-    +prc txt_m_cash
+    +say 4, 2, LGREY, txt_m_cash
     +at 4, 28
     +ink WHITE
     +prmoney g_cash
-    +at 5, 2
-    +ink LGREY
-    +prc txt_es_coll
+    +say 5, 2, LGREY, txt_es_coll
     +at 5, 28
     +ink WHITE
     jsr es_collection
-    +at 6, 2
-    +ink LGREY
-    +prc txt_grails
+    +say 6, 2, LGREY, txt_grails
     jsr print_grails
     +prc txt_es_x500
     +at 7, 2
     jsr grails_owned
     cmp g_ngrails
     bne es_total
-    +ink YELLOW
-    +prc txt_es_all
+    +sayc YELLOW, txt_es_all
 es_total:
     ldx #8
     jsr line_row
-    +at 9, 2
-    +ink WHITE
-    +prc txt_es_score
+    +say 9, 2, WHITE, txt_es_score
     +at 9, 28
     +ink YELLOW
     +prmoney p_score
-    +at 10, 2
-    +ink LGREY
-    +prc txt_es_record
+    +say 10, 2, LGREY, txt_es_record
     ldx ui_len
     +prtab tx_len_lo, tx_len_hi
     +at 10, 28
@@ -292,9 +260,7 @@ es_total:
     +ink LGREY
     jsr print_money
     ; the epilogue
-    +at 12, 2
-    +ink LGREY
-    +prc txt_es_home
+    +say 12, 2, LGREY, txt_es_home
     +at 14, 2
     +ink LBLUE
     ldx g_lili
@@ -312,9 +278,7 @@ es_total:
     sta ui_slot
     cmp #5
     bcs es_norec
-    +at 20, 2
-    +ink YELLOW
-    +prc txt_es_new
+    +say 20, 2, YELLOW, txt_es_new
     lda #$01             ; "aaa"
     sta ui_name
     sta ui_name+1
@@ -327,7 +291,7 @@ es_total:
 es_norec:
     jsr menu_reset
     +ink LGREY
-    +opt 22, 3, title_init, txt_continue
+    +optback 22, 3, title_init, txt_continue
     jmp menu_start
 
 ; ---- the collection's value at the year's end (the true value, fakes too) ----
@@ -598,8 +562,7 @@ ro_row:
     ora rec_score_mi,x
     ora rec_score_hi,x
     bne ro_entry
-    +ink DIM
-    +prc txt_ro_empty
+    +sayc DIM, txt_ro_empty
     jmp ro_next
 ro_entry:
     +ink WHITE
@@ -648,8 +611,7 @@ ro_entry:
     ldx rec_x
     lda rec_grails,x
     jsr print_a
-    +ink LGREY
-    +prc txt_ro_grails
+    +sayc LGREY, txt_ro_grails
 ro_next:
     inc ui_i
     inc ui_j
@@ -668,9 +630,5 @@ ro_done:
     pla
     sta ui_len
     +ink LGREY
-    +opt 23, 3, title_init, txt_back
-    lda #<title_init
-    sta backvec
-    lda #>title_init
-    sta backvec+1
+    +optback 23, 3, title_init, txt_back
     jmp menu_start

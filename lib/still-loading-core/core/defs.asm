@@ -83,8 +83,8 @@ TRADE_GRAILOFFER = 2
 ptr1    = $02            ; 2 bytes each
 ptr2    = $04
 ptr3    = $06
-txtlo   = $08
-txthi   = $09
+frame   = $08
+plen    = $09
 scrlo   = $0a
 scrhi   = $0b
 collo   = $0c
@@ -109,8 +109,8 @@ hash    = $28            ; the self-test's state hash (2 bytes)
 prow    = $2a
 pcol    = $2b
 pcolor  = $2c
-plen    = $2d
-frame   = $2e
+txtlo   = $2d            ; prow .. txthi lie in the order of print_say's bytes
+txthi   = $2e
 fheld   = $2f
 joyb    = $30
 joyprev = $32
@@ -120,6 +120,9 @@ backvec = $38            ; 2 bytes: the back key
 it      = $3a            ; the item index in flight
 k_i     = $3b
 k_j     = $3c
+inlptr  = $3f            ; 2: the bytes after a jsr (print_say, print_tab, menu_opt, list_set)
+zt_from = $41            ; print_zt: the place in the text, on the row
+zt_to   = $42
 q_t     = $43            ; value(): the item's type, condition, flags, fake
 q_c     = $44
 q_f     = $45
@@ -303,6 +306,12 @@ ui_hits     = STATE + $545
 ui_mg       = STATE + $546  ; minigame: 4 bytes
 ui_msg      = STATE + $54a  ; 2: a message to show once
 ui_month    = STATE + $54c
+ui_hand     = STATE + $54d  ; the item in the player's hand + 1 (0: none)
+ui_listof   = STATE + $54e  ; 2: the last list's pick handler: the same list opens where it was left
+ui_listsel  = STATE + $550
+ui_offer    = STATE + $551  ; the haggling slider's step
+firehold    = STATE + $552  ; frames the stick's fire is held; 0: up, or the hold is used up
+fire_now    = STATE + $553  ; 1: fire counts when pressed, not when released (the solder game)
 rec_score_lo = STATE + $560 ; 3 lengths x 5: the records (this session, or SL.REC)
 rec_score_mi = STATE + $56f
 rec_score_hi = STATE + $57e
@@ -345,24 +354,24 @@ STATE_END   = STATE + $780
     jsr print_text
 }
 
-; print a zero-terminated string at row, col in a colour
-!macro pr .row, .col, .color, .txt {
-    lda #.row
-    sta prow
-    lda #.col
-    sta pcol
-    lda #.color
-    sta pcolor
-    lda #<.txt
-    ldx #>.txt
-    jsr print_z
+; print a text at row, col in a colour
+!macro say .row, .col, .color, .txt {
+    jsr print_say
+    !byte .row, .col, .color
+    !word .txt
 }
 
-; print a zero-terminated string at the cursor
+; print a text at the cursor in a colour
+!macro sayc .color, .txt {
+    jsr print_sayc
+    !byte .color
+    !word .txt
+}
+
+; print a text at the cursor in pcolor
 !macro prc .txt {
-    lda #<.txt
-    ldx #>.txt
-    jsr print_z
+    jsr print_sayt
+    !word .txt
 }
 
 !macro at .row, .col {
@@ -377,14 +386,17 @@ STATE_END   = STATE + $780
     sta pcolor
 }
 
-; a menu entry: cursor at row, col; fire runs the handler
-!macro item .row, .col, .handler {
-    lda #.row
-    ldx #.col
-    ldy #<.handler
-    sty tmp6
-    ldy #>.handler
-    jsr menu_add
+; a menu entry, printed in pcolor: fire runs the handler
+!macro opt .row, .col, .handler, .txt {
+    jsr menu_opt
+    !byte .row, .col
+    !word .handler, .txt
+}
+
+; the same, and "back" runs it too
+!macro optback .row, .col, .handler, .txt {
+    +opt .row, .col, .handler, .txt
+    jsr menu_back
 }
 
 ; load a 16-bit constant into v
@@ -395,17 +407,11 @@ STATE_END   = STATE + $780
     sta v_hi
 }
 
-; print entry X of a lo / hi text table
+; print entry X of a lo / hi text table (the hi part follows the lo part)
 !macro prtab .lo, .hi {
-    lda #<.lo
-    sta ptr2
-    lda #>.lo
-    sta ptr2+1
-    lda #<.hi
-    sta ptr3
-    lda #>.hi
-    sta ptr3+1
     jsr print_tab
+    !word .lo
+    !byte .hi - .lo
 }
 
 ; ---- a picture in a band of rows from .row on (the row above and the one below stay empty) ----
