@@ -41,19 +41,17 @@ advance:
     lda g_over
     bne adv_end
     lda g_evcount
-    bne adv_pop
+    bne adv_week
     lda #1
     sta g_over
 adv_end:
     lda #PK_END
     sta pk
     rts
-adv_pop:
-    jsr pop
-adv_week:
-    lda c_day
+adv_week:                ; the weeks before the first event: a tick may push an earlier one
+    lda ev_day_lo
     cmp g_nextmon
-    lda c_day+1
+    lda ev_day_hi
     sbc g_nextmon+1
     bcc adv_today        ; the event comes before the next Monday
     lda g_nextmon
@@ -69,6 +67,7 @@ adv_week:
     inc g_nextmon+1
     jmp adv_week
 adv_today:
+    jsr pop
     lda c_day
     sta g_day
     lda c_day+1

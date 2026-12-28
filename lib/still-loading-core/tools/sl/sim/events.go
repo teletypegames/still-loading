@@ -102,12 +102,12 @@ func (g *Game) Advance() *Pending {
 			g.Over = true
 			return &Pending{Kind: PkEnd}
 		}
-		e := g.pop()
-		for g.NextMonday <= e.Day {
+		for g.NextMonday <= g.Events[0].Day { // a tick may push an earlier event
 			g.Day = g.NextMonday
 			g.weekTick(g.NextMonday)
 			g.NextMonday += 7
 		}
+		e := g.pop()
 		g.Day = e.Day
 		if g.isPresence(e) && len(g.Events) > 0 && g.Events[0].Day == e.Day && g.isPresence(g.Events[0]) {
 			e2 := g.pop()
