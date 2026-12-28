@@ -6,8 +6,6 @@
 BORDER = VIC_BORDER
 SEED_TIMER  = CIA1_TALO
 SEED_RASTER = VIC_RASTER
-PHONE_PIC_ROW  = 15
-PHONE_MENU_ROW = 12
 
 ; ---- tables of the flashing point's code ----
 !macro hub_light_tables {
@@ -15,7 +13,7 @@ PHONE_MENU_ROW = 12
 lighter:   !byte 11, 1, 10, 1, 14, 13, 14, 1, 10, 8, 7, 12, 15, 1, 3, 1
 }
 
-; ---- the garage's picture into rows 0 .. HUB_ROWS-1 (pic_row and pic_h are set), and a copy of its colours for the flashing point ----
+; ---- the garage's picture into HUB_ROWS rows from HUB_ROW on (pic_row and pic_h are set), and a copy of its colours for the flashing point ----
 !macro hub_draw {
     lda #<hub
     ldx #>hub
@@ -23,7 +21,7 @@ lighter:   !byte 11, 1, 10, 1, 14, 13, 14, 1, 10, 8, 7, 12, 15, 1, 3, 1
     ldx #0               ; the picture's screen colours, for the flashing point
 .copy:
     !for p, 0, 2 {
-    lda SCREEN + p * 200,x
+    lda SCREEN + HUB_ROW * 40 + p * 200,x
     sta HUBSCR + p * 200,x
     }
     inx
@@ -31,26 +29,28 @@ lighter:   !byte 11, 1, 10, 1, 14, 13, 14, 1, 10, 8, 7, 12, 15, 1, 3, 1
     bne .copy
 }
 
-; ---- the status bar is drawn, A = 0: the picture may show ----
+; ---- the bars and the panel are drawn: the picture may show ----
 !macro hub_shown {
-    ldx #HUB_ROWS
+    lda #HUB_ROW
+    ldx #HUB_ROW + HUB_ROWS
     jsr band_set
 }
 
 ; ---- row X of the picture: ptr1 the colour bytes on the screen, ptr3 the ones as drawn ----
 !macro hub_light_row {
-    lda mul40lo,x
+    lda mul40lo+HUB_ROW,x
     sta ptr1
     sta ptr2
-    sta ptr3
-    lda mul40hi,x
+    lda mul40hi+HUB_ROW,x
     clc
     adc #>SCREEN
     sta ptr1+1
-    lda mul40hi,x
+    lda mul40hi+HUB_ROW,x
     clc
     adc #>COLRAM
     sta ptr2+1
+    lda mul40lo,x
+    sta ptr3
     lda mul40hi,x        ; ptr3: the picture's screen colours of the row
     sta ptr3+1
     lda ptr3

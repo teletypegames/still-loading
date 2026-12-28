@@ -11,7 +11,7 @@ a version tag releases it.
 You collect old computers in 2027 and run a small retro business to pay for it. There are no
 turns and no clock: the calendar jumps from one event to the next (a flea market, an auction
 closing, a birthday). In the garage you choose what to look at with the joystick (port 2) or
-the cursor keys, and FIRE / RETURN opens it; `[next event]` at the bottom
+the cursor keys, and FIRE / RETURN opens it; `[next]` at the bottom
 (or `N`) jumps to the next event. Hold FIRE to go back (or press `<-`).
 
 - **PC (BidBox)**: bid on auctions, or list your items for a week with a reserve.
@@ -25,11 +25,13 @@ Take a machine off the shelf and carry it: with it in your hand the PC sells it,
 the phone asks around for a buyer, the car puts it on your stand and the poster on the expo's table.
 At a stall, left / right sets your offer and FIRE says it.
 
-Not sure what to do? The line under the garage gives a tip, and the spots with something to
-do flash. Grandpa Karl calls with a word of advice the first time it fits. A stall's ask and
-a BidBox listing are marked a good buy, fair or too dear against your estimate. Each year has
-five small goals (a sale on BidBox, a bench job, a flea market stand, an expo, a deal with a
-collector): the first time, each one is worth a point of reputation.
+The top bar shows where you are, your cash (it flashes when it changes) and the date; the bottom bar
+the space on your shelves, your reputation and your grails. Under the garage a panel tells what is known
+about the spot you stand on. Not sure what to do? The spots with something to do flash. Grandpa Karl
+calls with a word of advice the first time it fits. A stall's ask and a BidBox listing are marked a
+good buy, fair or too dear against your estimate. Each year has five small goals (a sale on BidBox,
+a bench job, a flea market stand, an expo, a deal with a collector): the first time, each one is
+worth a point of reputation.
 
 When two things fall on the same day, you choose. The family remembers. The score at New
 Year's Eve is your cash, the collection's value and the grails; the records are kept on the

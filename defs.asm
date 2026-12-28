@@ -5,7 +5,7 @@
 
 ; ---- memory: the program $0801-$bfff (BASIC banked out), VIC bank 3 ----
 CHARSET  = $d000         ; the ROM's characters, copied to the RAM under them (VIC bank 3 sees it)
-SCREEN   = $c800         ; text screen; rows 0-14 hold the hub bitmap's colours
+SCREEN   = $c800         ; text screen; the picture's rows hold the hub bitmap's colours
 COLRAM   = $d800
 COLOFF   = (>COLRAM) - (>SCREEN)
 BITMAP   = $e000         ; the hub's bitmap (RAM under the KERNAL)
@@ -15,7 +15,7 @@ VIC_BANK3   = $00        ; $dd00 bits 0-1
 CLS_COLOR = LGREY
 DIM       = DGREY        ; faint text
 STATE     = $c000        ; the state of a year: $c000-$c77f
-HUBSCR    = $fcc0        ; 600: the hub picture's screen colours (rows 0-14), for the flashing point (RAM under the
+HUBSCR    = $fcc0        ; 600: the hub picture's screen colours (its rows 0-14), for the flashing point (RAM under the
                          ; KERNAL, the bitmap's rows 23-24: no picture reaches them while the hub shows)
 HIPICS    = $d800        ; 2K of packed pictures in the RAM under the I/O area
 LOWPIC    = $0400        ; 1K: a packed picture in the KERNAL's screen, which the game does not use

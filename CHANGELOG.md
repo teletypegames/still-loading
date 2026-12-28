@@ -6,6 +6,8 @@ Easier controls: fewer menus, more garage.
 
 - Take a machine off the shelf and carry it to the PC, the bench, the phone, the car or the poster
 - Hold FIRE to go back from any screen
+- One top bar everywhere: the place, the cash, the date; one bottom bar: space, reputation, grails
+- Every garage spot, list row and bench job tells its facts as you stand on it; less text on the screens
 - "Next event" is a spot of the garage: FIRE again and again steps through the calendar
 - Haggling is one slider, and the seller answers on the same screen
 - Lists and stalls open where you left them
