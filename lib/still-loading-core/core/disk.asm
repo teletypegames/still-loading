@@ -526,4 +526,4 @@ ysm_next:
     dex
     bne ysm_loop
     rts
-!if <STATE != 0 or <LOADBUF != 0 { !error "the saved year is copied page by page" }
+!if (<STATE) != 0 or (<LOADBUF) != 0 { !error "the saved year is copied page by page" }

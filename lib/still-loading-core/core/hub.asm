@@ -31,8 +31,8 @@ NUM_LAMPS = 10
 HUB_BLACK = 0
 lamp_point: !byte HOT_POSTER, HOT_POSTER, HOT_POSTER, HOT_FAMILY, HOT_PC, HOT_PC, HOT_BENCH, HOT_CAR, HOT_PC, HOT_PC
 lamp_row:   !byte 1, 2, 3, 0, 6, 6, 6, 12, 5, 7
-lamp_c0:    !byte 2, 2, 2, 25, 15, 15, 35, 14, 15, 15
-lamp_c1:    !byte 6, 6, 6, 26, 17, 17, 37, 15, 17, 17
+lamp_c0:    !byte 2, 2, 2, 25, 15, 15, 35, 1, 15, 15
+lamp_c1:    !byte 6, 6, 6, 26, 17, 17, 37, 2, 17, 17
 lamp_on:    !byte HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_DAY * 17, HUB_YELLOW * 17, HUB_BLUE * 17, HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_BLUE * 17, HUB_BLUE * 17
 lamp_turn:  !byte (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_DAY XOR HUB_DAY_OFF) * 17, (HUB_YELLOW XOR HUB_BLACK) * 17, (HUB_BLUE XOR HUB_BLACK) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_BLUE XOR HUB_BLACK) * 17, (HUB_BLUE XOR HUB_BLACK) * 17
 ; the joystick between them
