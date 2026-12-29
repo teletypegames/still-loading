@@ -14,7 +14,7 @@ WIN_START  = 18          ; the top edge before the first step, under the picture
 WIN_STEP   = 2           ; rows a frame pair
 WALL_LEFT  = $75         ; a block at the left of its character
 WALL_RIGHT = $76
-WALL_BELOW = $79
+WALL_BELOW = $78         ; at the top of its row: it meets the walls above in square corners
 SOLID      = $a0         ; a space, reversed
 
 win_top:   !byte 0       ; the screen row of its top edge (0: no window)

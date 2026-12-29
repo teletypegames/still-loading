@@ -125,19 +125,61 @@ cmv_open:
 cat_mask: !byte 0
 
 ; ============================================================
-; the car backs out: its rows go to the left, cell by cell, and what is behind it comes after
+; the car drives out to the right, cell by cell, past what stands there. LOADBUF, free now, keeps the floor
+; behind it, a page a row: CAR_KEPT columns from CAR_SIDE on, their bitmap, then their two rows of colours
 ; ============================================================
 CAR_ROW   = 10
 CAR_ROWS  = 5
-CAR_STEPS = 16
-car_end:   !byte 11, 14, 15, 15, 15 ; the last column of each row
-car_floor: !byte 14, 17, 17, 17, 17 ; a column without the car: what comes after it
+CAR_COL   = 1            ; its first column
+CAR_SIDE  = 15
+CAR_KEPT  = 40 - CAR_SIDE
+CAR_INKS  = CAR_KEPT * 8 ; the place of the colours in the page
+CAR_LUMS  = CAR_INKS + CAR_KEPT
+!if CAR_LUMS + CAR_KEPT > 256 or <LOADBUF != 0 or CAR_ROWS * 256 > LOADBUF_SIZE { !error "the floor behind the car has no place" }
+car_cells: !byte 11, 14, 15, 15, 15 ; how many cells each row of it has
+car_clear: !byte 15, 15, 16, 16, 16 ; the first column kept without the car
+car_floor: !byte 15, 17, 17, 17, 17 ; what the columns before it show
 
 hub_drive:
-    lda #CAR_STEPS
-    sta ui_mg
+    lda #0
+    sta ui_i
+hdr_keep:
+    jsr car_row
+    lda ptr3
+    clc
+    adc #CAR_SIDE * 8
+    sta ptr3
+    bcc hdr_kept
+    inc ptr3+1
+hdr_kept:
+    ldy #0
+hdr_line:
+    +hub_peek
+    sta (ptr2),y
+    iny
+    cpy #CAR_INKS
+    bne hdr_line
+    ldy #39
+hdr_ink:
+    lda #CAR_INKS - CAR_SIDE
+    sta ptr2
+    lda (ptr1),y
+    sta (ptr2),y
+    lda #CAR_LUMS - CAR_SIDE
+    sta ptr2
+    lda (ptr4),y
+    sta (ptr2),y
+    dey
+    cpy #CAR_SIDE
+    bcs hdr_ink
+    inc ui_i
+    lda ui_i
+    cmp #CAR_ROWS
+    bne hdr_keep
+    lda #CAR_COL
+    sta ui_j             ; the column it leaves
 hdr_step:
-    lda ui_mg
+    lda ui_j
     and #3
     bne hdr_quiet
     +sfx SFX_NEXT
@@ -145,6 +187,116 @@ hdr_quiet:
     lda #0
     sta ui_i
 hdr_row:
+    jsr car_row
+    lda #0
+    sta tmp1
+    lda ui_j
+    asl
+    asl
+    asl
+    rol tmp1             ; (the columns end at 39: the first two shifts lose nothing)
+    clc
+    adc ptr3
+    sta ptr3
+    lda tmp1
+    adc ptr3+1
+    sta ptr3+1
+    ldx ui_i
+    lda #39              ; the cells that still go on: as many as the screen has room for
+    sec
+    sbc ui_j
+    cmp car_cells,x
+    bcc hdr_cells
+    lda car_cells,x
+hdr_cells:
+    sta ui_mg
+    tax
+    beq hdr_floor
+    lda ptr3
+    clc
+    adc #8
+    sta ptr2
+    lda ptr3+1
+    adc #0
+    sta ptr2+1
+    lda ui_mg
+    asl
+    asl
+    asl
+    tay
+hdr_byte:
+    dey
+    +hub_peek
+    sta (ptr2),y
+    cpy #0
+    bne hdr_byte
+    lda ui_j
+    clc
+    adc ui_mg
+    tay
+hdr_colour:
+    dey
+    lda (ptr1),y
+    pha
+    lda (ptr4),y
+    iny
+    sta (ptr4),y
+    pla
+    sta (ptr1),y
+    dey
+    cpy ui_j
+    bne hdr_colour
+hdr_floor:
+    ldx ui_i             ; the floor into the cell it left
+    lda #>LOADBUF
+    clc
+    adc ui_i
+    sta ptr2+1
+    lda ui_j
+    cmp car_clear,x
+    bcs hdr_behind
+    lda car_floor,x
+hdr_behind:
+    sec
+    sbc #CAR_SIDE
+    sta ui_mg
+    asl
+    asl
+    asl
+    sta ptr2
+    ldy #7
+hdr_dots:
+    lda (ptr2),y
+    sta (ptr3),y
+    dey
+    bpl hdr_dots
+    lda ui_mg
+    sta ptr2
+    ldy #CAR_INKS
+    lda (ptr2),y
+    ldy ui_j
+    sta (ptr1),y
+    ldy #CAR_LUMS
+    lda (ptr2),y
+    ldy ui_j
+    sta (ptr4),y
+    inc ui_i
+    lda ui_i
+    cmp #CAR_ROWS
+    beq hdr_next
+    jmp hdr_row
+hdr_next:
+    jsr win_wait
+    inc ui_j
+    lda ui_j
+    cmp #40
+    beq hdr_done
+    jmp hdr_step
+hdr_done:
+    rts
+
+; ---- row ui_i of the car: ptr1 and ptr4 its colours, ptr3 its bitmap, ptr2 its page in LOADBUF ----
+car_row:
     lda ui_i
     clc
     adc #CAR_ROW
@@ -156,85 +308,12 @@ hdr_row:
     jsr bm_row_ptr
     lda pd_dst
     sta ptr3
-    sec
-    sbc #8
-    sta ptr2             ; a cell to the left
     lda pd_dst+1
     sta ptr3+1
-    sbc #0
-    sta ptr2+1
-    ldx ui_i
-    lda car_end,x
-    sta ui_j
-    asl
-    asl
-    asl
-    adc #8
-    sta ui_mg+1          ; the byte after its last cell
-    ldy #8
-hdr_byte:
-    +hub_peek
-    sta (ptr2),y
-    iny
-    cpy ui_mg+1
-    bne hdr_byte
-    ldy #0               ; the colours the same way
-hdr_colour:
-    iny
-    lda (ptr1),y
-    pha
-    lda (ptr4),y
-    dey
-    sta (ptr4),y
-    pla
-    sta (ptr1),y
-    iny
-    cpy ui_j
-    bne hdr_colour
-    ldx ui_i             ; the floor into the last cell
-    lda car_floor,x
-    tay
-    lda (ptr1),y
-    pha
-    lda (ptr4),y
-    ldy ui_j
-    sta (ptr4),y
-    pla
-    sta (ptr1),y
-    lda car_floor,x
-    asl
-    asl
-    asl
-    adc ptr3
+    lda #0
     sta ptr2
-    lda ptr3+1
-    adc #0
+    lda #>LOADBUF
+    clc
+    adc ui_i
     sta ptr2+1
-    lda ui_j
-    asl
-    asl
-    asl
-    adc ptr3
-    sta ptr3
-    bcc hdr_floor
-    inc ptr3+1
-hdr_floor:
-    ldy #7
-hdr_line:
-    +hub_peek_saved
-    sta (ptr3),y
-    dey
-    bpl hdr_line
-    inc ui_i
-    lda ui_i
-    cmp #CAR_ROWS
-    beq hdr_next
-    jmp hdr_row
-hdr_next:
-    jsr win_wait
-    jsr win_wait
-    dec ui_mg
-    beq hdr_done
-    jmp hdr_step
-hdr_done:
     rts
