@@ -246,7 +246,7 @@ irq_text:
     sta VIC_MEM
     rts
 
-!src "lib/still-loading-core/core/selftest.asm"
+!src "lib/still-loading-core/core/test/screen.asm"
 
 ; ============================================================
 !src "lib/acmelib/core/common/mul40.asm"
@@ -258,32 +258,13 @@ irq_text:
 !src "lib/acmelib/core/c64/sfx1.asm"
 !src "sound.asm"
 !src "lib/acmelib/core/c64/sfx1_vars.asm"
-!src "lib/still-loading-core/core/text.asm"
-!src "lib/still-loading-core/core/math.asm"
-!src "lib/still-loading-core/core/sim.asm"
-!src "lib/still-loading-core/core/sim2.asm"
-!src "lib/still-loading-core/core/sim3.asm"
+!src "lib/still-loading-core/core/rules.asm"
 !src "pic.asm"
 !ifndef AUTOPLAY {
 !src "keys.asm"
-!src "lib/still-loading-core/core/ui.asm"
-!src "lib/still-loading-core/core/window.asm"
-!src "lib/still-loading-core/core/center.asm"
-!src "lib/still-loading-core/core/hub.asm"
-!src "lib/still-loading-core/core/life.asm"
-!src "lib/still-loading-core/core/info.asm"
-!src "lib/still-loading-core/core/help.asm"
 !src "lib/still-loading-core/core/screens.asm"
-!src "lib/still-loading-core/core/shop.asm"
-!src "lib/still-loading-core/core/title.asm"
-!src "lib/still-loading-core/core/disk.asm"
-!src "lib/still-loading-core/core/language.asm"
-!src "lib/still-loading-core/core/editions.asm"
-!src "lib/still-loading-core/core/showcase.asm"
-!src "lib/still-loading-core/core/album.asm"
-!src "lib/still-loading-core/core/story.asm"
+!src "lib/still-loading-core/core/base/disk.asm"
 !src "music.asm"
-!src "lib/still-loading-core/core/texts.asm"
 }
 !src "lib/still-loading-core/core/gen/data.asm"
 !ifdef AUTOPLAY {
@@ -328,8 +309,7 @@ lowpic_end:
 
 ; ---- the end of the program lies after the text screen, where it is loaded ----
 * = TOPCODE
-!src "lib/still-loading-core/core/family.asm"
-!src "lib/still-loading-core/core/diary.asm"
+!src "lib/still-loading-core/core/wall.asm"
 !if * > TOPCODE + $400 {
     !error "the program after the text screen takes more than 1K"
 }

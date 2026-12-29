@@ -43,7 +43,7 @@ endif
 build: $(DISK)
 
 $(TARGET): $(SRCS) $(ACMELIB_SRCS) $(STILL_LOADING_CORE_SRCS)
-	$(ASM) -f cbm -o $(TARGET) $(SRC)
+	$(ASM) $(STILL_LOADING_CORE_FLAGS) -f cbm -o $(TARGET) $(SRC)
 
 # the texts of a language, a file of its own on the disk
 $(LANGUAGES): %.prg: texts/%/main.asm defs.asm $(ACMELIB_SRCS) $(STILL_LOADING_CORE_SRCS)
@@ -67,7 +67,7 @@ run: build
 
 # the careful bot plays the self-test year on the C64; the result screen is selftest.png
 selftest:
-	$(ASM) -f cbm -DAUTOPLAY=1 -o $(PROJECT)-selftest.prg $(SRC)
+	$(ASM) $(STILL_LOADING_CORE_FLAGS) -f cbm -DAUTOPLAY=1 -o $(PROJECT)-selftest.prg $(SRC)
 	$(EMU) -default -console -warp -autostartprgmode 1 -limitcycles 600000000 -exitscreenshot selftest.png $(PROJECT)-selftest.prg >/dev/null 2>&1 || true
 
 clean:

@@ -68,7 +68,7 @@ rl_byte:
     cli
     rts
 
-!src "lib/still-loading-core/core/pic_stream.asm"
+!src "lib/still-loading-core/core/picture/stream.asm"
 
 ; ---- draw the packed picture at A/X (lo/hi): its top pic_h rows to the screen rows from pic_row
 ; on; the bitmap of the row above and of the row below is cleared ----
@@ -193,7 +193,7 @@ pic_paint:
     lda #>COLRAM
     ; fall through
 
-!src "lib/still-loading-core/core/pic_colours.asm"
+!src "lib/still-loading-core/core/picture/colours.asm"
 
 ; ---- clear the bitmap's row X, and make its colour RAM black: the raster switches inside it ----
 clear_bmrow:
@@ -275,6 +275,6 @@ pic_loaded:
     jmp pic_show
 }
 
-!src "lib/still-loading-core/core/pic_band.asm"
-!src "lib/still-loading-core/core/pic_vars.asm"
-!src "lib/still-loading-core/core/pic_table.asm"
+!src "lib/still-loading-core/core/picture/band.asm"
+!src "lib/still-loading-core/core/picture/vars.asm"
+!src "lib/still-loading-core/core/picture/table.asm"

@@ -20,6 +20,6 @@ ins_pw:   !byte $08, $03, $08
 ins_vdep: !byte 0, 4, 0
 ins_vdel: !byte 0, 12, 0
 
-!src "lib/still-loading-core/core/songs.asm"
+!src "lib/still-loading-core/core/base/songs.asm"
 
 !source "lib/acmelib/core/c64/tracker_vars.asm"

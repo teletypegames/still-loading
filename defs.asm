@@ -58,4 +58,4 @@ jmask   = $31
 d011v   = $3e
 musptr  = $fb            ; the tracker's pattern pointer
 
-!src "lib/still-loading-core/core/defs.asm"
+!src "lib/still-loading-core/core/base/defs.asm"
