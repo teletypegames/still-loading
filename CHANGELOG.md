@@ -9,6 +9,7 @@ What you open in the garage opens over it, so you always see where you are.
 - A slate on the wall says what you did, day by day: bought, bid, won, sold, fixed; the newest line shows under the garage as well
 - What is selected is a bright bar over the whole row, and the name of the spot you stand on is a yellow plate
 - The cat swings its tail and blinks, and the car backs out of the garage when you leave for a market or an expo
+- A plainer main menu, without the loading bar and the count of decisions
 - A saved year keeps the slate; years saved with an earlier version still load
 
 ## 1.8.0 — 2026-12-28
