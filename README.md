@@ -119,7 +119,6 @@ A new file of a window goes into the folder of its part, and its row into `core/
 | `SEED_TIMER` | a register that never stands still: with `RASTER_LINE` a new year's seed |
 | `RASTER_LINE` | the raster line, its low byte: `picture_off` waits for it |
 | `KEY_BACK`, `KEY_RETURN` | the PETSCII of "back" and return |
-| `HUBSAVE` | 336 bytes: what the frame in the garage covers (42 cells for the largest) |
 | `HUBKEEP` | 1200 bytes: the colours of the garage's picture, for when a window closes |
 | `CATSAVE` | 48 bytes: the cells of the cat as the picture has them |
 | `HUB_YELLOW`, `HUB_BLUE`, `HUB_OFF`, `HUB_DAY`, `HUB_DAY_OFF` | colour codes in the garage's picture: the lamps, the PC's screen, a lamp that is out, a red day, a plain one |
@@ -130,18 +129,17 @@ A new file of a window goes into the folder of its part, and its row into `core/
 | Macro | What |
 |---|---|
 | `hub_draw` | draws the garage's picture from row `HUB_ROW` on, with `hub_year` between its halves (`pic_cells`, `pic_paint`) |
-| `hub_tables` | the garage's tables: `pulse`, the eight colours of the frame, the fifth its brightest |
+| `hub_tables` | the garage's tables: `pulse`, the eight colours of NEXT and MENU while they are chosen (none is 0), the fifth the brightest |
 | `hub_peek`, `hub_peek_saved` | A = the bitmap's byte at `(ptr3),y`, the saved one at `(ptr2),y` (Y kept) |
 | `hub_row` | the pointers to the colours of the picture's row X (Y kept) |
 | `hub_recolour` | the cell in column Y: the colour code `tmp3` becomes another, `tmp4` = the two exclusive-ored (both codes in both halves of the byte; Y kept) |
-| `hub_frame_ink` | the frame's colour in the cell of column `ui_j`; with `tmp3` = `FRAME_INK` it ends with `rts` (may be empty where `hub_pulse_frame` does without `FRAME_INK`) |
-| `hub_pulse_frame` | the frame's colour becomes A; ends with `rts` or a jump |
 | `disk_in`, `disk_out` | around the KERNAL's disk calls: the ROMs in, the raster interrupt out, and back |
 | `disk_peek` | A = the RAM's byte at `(ptr1),y` while the ROMs are in |
 | `text_mode_done` | the end of `text_mode`: wait until the whole screen shows text |
 
-**Routines:** `read_key` (sets `key`, and `joynew` for return and the cursor keys), `pic_draw`, `pic_at`, `pic_loaded`, `band_set`, `rl_get` (the pictures), `sfx_play` with a table entry
-for each `SFX_*`, and in `gfx/` the pictures `core/picture/table.asm` lists, `hub` (no `%11` in the cells of a frame, `frame_r0` … in `core/garage/picture.asm`: that bit pair is the frame's), `year_digits` (ten characters, for the calendar on the wall), `cat` (eighteen: masks for the cat's four tails, four cells each, and its two shut eyes; `%11` keeps the picture's dots, `%00` makes them black), `glyph_t` and `glyph_g`.
+**Routines:** `read_key` (sets `key`, and `joynew` for return and the cursor keys), `pic_draw`, `pic_at`, `pic_loaded`, `band_set`, `rl_get` (the pictures), `pointer_show` (the white hand to the point `ui_hot`, its fingertip at `point_col` / `point_line`;
+`HOT_NEXT` and `HOT_MENU` have none), `pointer_move` (every frame of the garage: it nods with `ui_flash`), `pointer_hide` (also when it is away), `sfx_play` with a table entry
+for each `SFX_*`, and in `gfx/` the pictures `core/picture/table.asm` lists, `hub`, `year_digits` (ten characters, for the calendar on the wall), `cat` (eighteen: masks for the cat's four tails, four cells each, and its two shut eyes; `%11` keeps the picture's dots, `%00` makes them black), `glyph_t` and `glyph_g`.
 
 **Characters:** a text character with `REVERSED` set is drawn reversed, the letters from `FIRST_ACCENT` on too.
 

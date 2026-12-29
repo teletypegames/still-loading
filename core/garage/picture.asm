@@ -1,6 +1,6 @@
 ; -----------------------------------------------------------
 ; picture.asm - the garage's picture: the year on the calendar, the
-; lamps of the points with something to do, the frame around one
+; lamps of the points with something to do, what the hand points at
 ; -----------------------------------------------------------
 
 HOT_POSTER   = 0
@@ -20,11 +20,9 @@ NEXT_ROW     = 24
 MENU_ROW     = 23
 LABEL_ROW    = 18
 
-; the frame around each point: its first and last row and column on the picture
-frame_r0:  !byte 0, 0, 0, 6, 5, 5, 9, 0, 0
-frame_r1:  !byte 4, 4, 4, 9, 8, 8, 14, 4, 3
-frame_c0:  !byte 0, 14, 27, 0, 12, 25, 0, 24, 9
-frame_c1:  !byte 8, 24, 39, 6, 22, 39, 16, 27, 13
+; where the pointing hand's fingertip is: a column and a line of the picture
+point_col:  !byte 4, 19, 33, 3, 15, 31, 8, 25, 11
+point_line: !byte 26, 26, 26, 66, 58, 58, 92, 22, 20
 ; what is out when the point has nothing to do (the screen, the lamp, the headlight, the poster's sun, the family's heart):
 ; the cells, and the colour code in them that turns into another
 NUM_LAMPS = 10
@@ -59,20 +57,19 @@ hub_picture:
     lda #HUB_ROWS
     sta pic_h
     +hub_draw
-    lda #HOT_NEXT        ; no frame in it
-    sta hub_framed
+    lda #1
     sta hub_drawn
     jsr cat_new
     lda #0
     !byte $2c
 
-; ---- the picture as it was drawn, after a window or as the garage changed: no lamp is out, no frame ----
+; ---- the picture as it was drawn, after a window or as the garage changed: no lamp is out, no hand ----
 hub_restore:
     lda #1
     sta hub_way
     beq hrs_rows
     jsr win_whole
-    jsr hub_unframe
+    jsr pointer_hide
     ldx win_top
     beq hrs_rows
     dex                  ; the window's rows black, then the picture's band over them
@@ -109,20 +106,6 @@ hrs_row:
     bne hrs_row
     rts
 
-; ---- the frame's dots off the picture ----
-hub_unframe:
-    ldx hub_framed
-    lda ui_hot
-    pha
-    stx ui_hot
-    lda #FRAME_OFF
-    jsr hub_frame
-    pla
-    sta ui_hot
-    lda #HOT_NEXT
-    sta hub_framed
-    rts
-
 ; ---- 40 colours between the screen (ptr1) and HUBKEEP (ptr2, which moves on) ----
 hub_colours:
     ldy #39
@@ -148,7 +131,6 @@ hcl_done:
     rts
 
 hub_drawn:  !byte 0      ; 1: the garage's picture is in the bitmap, whole or under a window
-hub_framed: !byte HOT_NEXT ; the point with the frame in it (HOT_NEXT: none)
 hub_way:    !byte 0      ; 0: the colours are kept, 1: they come back
 
 ; ---- the year on the wall's calendar: the picture shows 2027, each digit a cell of the bitmap. A cell's
@@ -241,129 +223,4 @@ hla_cell:
 hla_next:
     dec ui_i
     bpl hla_part
-    rts
-
-; ---- the frame around the point ui_hot: draw it (the dots under it go to HUBSAVE), take it off, or its colour.
-; The picture has no %11 in the cells of a frame: that bit pair is the frame's ----
-FRAME_DRAW = 0
-FRAME_OFF  = 1
-FRAME_INK  = 2
-hub_frame_new:
-    lda #32              ; at its brightest
-    sta ui_flash
-    jsr hub_pulse
-    lda ui_hot
-    sta hub_framed
-    lda #FRAME_DRAW
-hub_frame:
-    sta tmp3
-    ldx ui_hot
-    cpx #HOT_NEXT
-    bcc hf_point
-    rts
-hf_point:
-    lda #<HUBSAVE
-    sta ptr2
-    lda #>HUBSAVE
-    sta ptr2+1
-    lda frame_r0,x
-    sta ui_i
-hf_row:
-    ldx ui_i
-    +hub_row
-    lda ui_i
-    clc
-    adc #HUB_ROW
-    jsr bm_row_ptr
-    ldx ui_hot
-    ldy #0               ; the three bytes of the cell that are a line, a bit each
-    lda ui_i
-    cmp frame_r0,x
-    bne hf_notop
-    ldy #%00000111
-hf_notop:
-    cmp frame_r1,x
-    bne hf_nobottom
-    ldy #%11100000
-hf_nobottom:
-    sty tmp4
-    lda frame_c0,x
-    sta ui_j
-    asl                  ; the bitmap's cell: column * 8 (no frame starts after column 31)
-    asl
-    asl
-    adc pd_dst
-    sta ptr3
-    lda pd_dst+1
-    adc #0
-    sta ptr3+1
-hf_cell:
-    ldx ui_hot
-    ldy #0               ; the dots of its sides
-    lda ui_j
-    cmp frame_c0,x
-    bne hf_noleft
-    ldy #%11110000
-hf_noleft:
-    cmp frame_c1,x
-    bne hf_noright
-    ldy #%00001111
-hf_noright:
-    sty tmp5
-    tya
-    ora tmp4
-    beq hf_next          ; inside
-    jsr hub_frame_cell
-hf_next:
-    lda ptr3
-    clc
-    adc #8
-    sta ptr3
-    bcc hf_c
-    inc ptr3+1
-hf_c:
-    ldx ui_hot
-    lda ui_j
-    inc ui_j
-    cmp frame_c1,x
-    bcc hf_cell
-    lda ui_i
-    inc ui_i
-    cmp frame_r1,x
-    bcs hf_done
-    jmp hf_row
-hf_done:
-    rts
-
-; ---- a cell of it: column ui_j of the row, its bitmap at ptr3 ----
-hub_frame_cell:
-    +hub_frame_ink
-    lda tmp4
-    pha
-    ldy #7
-hfc_line:
-    lda tmp3
-    bne hfc_off
-    +hub_peek
-    sta (ptr2),y
-    ora tmp5
-    asl tmp4             ; from byte 7 on
-    bcc hfc_put
-    lda #$ff
-    bne hfc_put
-hfc_off:
-    +hub_peek_saved
-hfc_put:
-    sta (ptr3),y
-    dey
-    bpl hfc_line
-    pla
-    sta tmp4
-    lda ptr2
-    clc
-    adc #8
-    sta ptr2
-    bcc hfc_done
-    inc ptr2+1
-hfc_done:
     rts
