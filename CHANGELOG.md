@@ -7,6 +7,7 @@
 - The birthdays and the anniversary have their own days: 16 February, 22 September and 3 October, instead of a random Saturday
 - The pictures of the family are redrawn: the six photos of the album and the house in the evening
 - A new picture on the language screen and in the main menu: the computer with its monitor in the middle, the disk drive on the left, the joystick on the right
+- The same people and the same computer in every picture: the player in a white cap and blue, Sunshine in green, Mirabelle in yellow, Karl with a moustache; the C64 has the colour of the original everywhere
 - No flash of coloured rubbish when a picture leaves the screen
 
 ## 1.11.0 — 2026-12-29
