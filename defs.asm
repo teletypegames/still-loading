@@ -3,10 +3,10 @@
 ; game's constants and variables are in still-loading-core
 ; -----------------------------------------------------------
 
-; ---- memory: the program $0801-$91ff, a language's texts $9800-$bfff (BASIC banked out), VIC bank 3 ----
-TEXTS    = $9800         ; the language file's place (english/, magyar/)
-TEXTS_SIZE = $2800
-LOADBUF  = $9200         ; a saved year on its way in, until it is known to be whole; a picture from the disk
+; ---- memory: the program $0801-$90ff, a language's texts $9700-$bfff (BASIC banked out), VIC bank 3 ----
+TEXTS    = $9700         ; the language file's place (english/, magyar/)
+TEXTS_SIZE = $2900
+LOADBUF  = $9100         ; a saved year on its way in, until it is known to be whole; a picture from the disk
 LOADBUF_SIZE = $600
 CHARSET  = $d000         ; the ROM's characters, copied to the RAM under them (VIC bank 3 sees it)
 CHARS_ROM = $d800        ; the ROM's lower and upper case set
@@ -22,9 +22,11 @@ DIM       = DGREY        ; faint text
 STATE     = $c000        ; the state of a year: $c000-$c77f
 HUBSAVE   = $fcc0        ; 336: what the frame in the garage covers (RAM under the KERNAL, the bitmap's rows 23-24: no
                          ; picture reaches them while the hub shows)
+HUBKEEP   = $f680         ; 1200: the colours of the garage's picture (the bitmap's rows 18-21, the same way)
+CATSAVE   = $fb30         ; 48: the cat without its tail
+TOPCODE   = $cc00        ; 1K of the program after the text screen
 HIPICS    = $d800        ; 2K of packed pictures in the RAM under the I/O area
 LOWPIC    = $0400        ; 1K: a packed picture in the KERNAL's screen, which the game does not use
-TOPPIC    = $cc00        ; 1K: a packed picture after the text screen
 CPU_PORT  = $01          ; what the CPU sees; BASIC is always out:
 BANK_CHARS  = $31        ; the character ROM, no KERNAL
 BANK_RAM    = $34        ; RAM everywhere

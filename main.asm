@@ -163,6 +163,8 @@ cc_loop:
 cc_accents:              ; the Hungarian letters over graphics characters the game does not use
     lda accents - 1,x
     sta CHARSET + FIRST_ACCENT * 8 - 1,x
+    eor #$ff             ; and reversed, for the bar over a selected row
+    sta CHARSET + (FIRST_ACCENT + REVERSED) * 8 - 1,x
     dex
     bne cc_accents
     lda #BANK_KERNAL
@@ -265,7 +267,9 @@ irq_text:
 !ifndef AUTOPLAY {
 !src "keys.asm"
 !src "lib/still-loading-core/core/ui.asm"
+!src "lib/still-loading-core/core/window.asm"
 !src "lib/still-loading-core/core/hub.asm"
+!src "lib/still-loading-core/core/life.asm"
 !src "lib/still-loading-core/core/info.asm"
 !src "lib/still-loading-core/core/help.asm"
 !src "lib/still-loading-core/core/screens.asm"
@@ -289,9 +293,8 @@ year_tables:            ; no language file is loaded for the self-test
 !src "gfx/hub.asm"
 !src "gfx/year_digits.asm"
 !ifndef AUTOPLAY {
+!src "gfx/cat.asm"
 !src "gfx/pic_title.asm"
-!src "gfx/pic_bench.asm"
-!src "gfx/pic_news.asm"
 !src "gfx/pic_market.asm"
 }
 program_end:
@@ -301,15 +304,13 @@ program_end:
 !if program_end > STATE { !error "the program runs into the year's state" }
 }
 
-; ---- pictures outside the program: two under the I/O area (loaded over the year's state at $c000,
-; moved to $d800 before the state is cleared), one at $0400 (loaded over the text screen), one after
-; the text screen, where it is loaded ----
+; ---- pictures outside the program: one under the I/O area (loaded over the year's state at $c000,
+; moved to $d800 before the state is cleared), one at $0400 (loaded over the text screen) ----
 !ifndef AUTOPLAY {
 * = STATE
 !pseudopc HIPICS {
 hipics:
 !src "gfx/pic_family.asm"
-!src "gfx/pic_auction.asm"
 hipics_end:
 }
 !if hipics_end > HIPICS + $800 {
@@ -323,9 +324,12 @@ lowpic_end:
 !if lowpic_end > LOWPIC + $400 {
     !error "the picture at $0400 takes more than 1K"
 }
-* = TOPPIC
-!src "gfx/pic_phone.asm"
-!if * > TOPPIC + $400 {
-    !error "the picture after the text screen takes more than 1K"
+
+; ---- the end of the program lies after the text screen, where it is loaded ----
+* = TOPCODE
+!src "lib/still-loading-core/core/family.asm"
+!src "lib/still-loading-core/core/diary.asm"
+!if * > TOPCODE + $400 {
+    !error "the program after the text screen takes more than 1K"
 }
 }

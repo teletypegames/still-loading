@@ -20,6 +20,11 @@ the cursor keys, and FIRE / RETURN opens it; `[next]` at the bottom
 - **Phone**: collectors call with trades; call around about an item.
 - **Poster**: book a booth at the retro expo and put six items on the table.
 - **Calendar, shelf**: what comes, what you have, the year's five grails.
+- **Photo**: the days with Alex and Lili, and how they feel about you.
+- **Slate**: what you did, day by day.
+
+Each of these opens in a window over the garage. Only a place you go to takes the whole screen: a flea market, an
+expo, a day at home or at work.
 
 Take a machine off the shelf and carry it: with it in your hand the PC sells it, the bench fixes it,
 the phone asks around for a buyer, the car puts it on your stand and the poster on the expo's table.
@@ -49,8 +54,8 @@ When two things fall on the same day, you choose. The family remembers. New Year
 family album, then counts: the score is your cash, the collection's value and the grails; the records are kept on the
 disk (`SL.REC`).
 
-The garage and the events are drawn in multicolor bitmap bands (the flea market, BidBox, the
-workbench, the phone, the expo, the family, the office, the retro news) above a text screen;
+The garage and the places (the flea market, the expo, the family, the office) are drawn in
+multicolor bitmap bands above a text screen;
 the title and New Year's Eve have their own SID tunes.
 
 ## Build

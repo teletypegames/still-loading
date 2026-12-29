@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.9.0 — 2026-12-29
+
+What you open in the garage opens over it, so you always see where you are.
+
+- The PC, the phone, the calendar, the shelf, the workbench, the poster, the car and the news open in a window that rises over the garage; only a place you go to takes the whole screen
+- A photo of the family on the wall: the days with Alex and Lili and their mood are there now, not in the calendar
+- A slate on the wall says what you did, day by day: bought, bid, won, sold, fixed; the newest line shows under the garage as well
+- What is selected is a bright bar over the whole row, and the name of the spot you stand on is a yellow plate
+- The cat swings its tail and blinks, and the car backs out of the garage when you leave for a market or an expo
+- A saved year keeps the slate; years saved with an earlier version still load
+
 ## 1.8.0 — 2026-12-28
 
 The game is the same as 1.7.0; the version keeps step with the Plus/4 one, whose pictures got more colours.
