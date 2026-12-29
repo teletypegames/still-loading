@@ -23,9 +23,9 @@ state_hash:
     jsr hb
     lda g_rep
     jsr hb
-    lda g_alex
+    lda g_sunshine
     jsr hb
-    lda g_lili
+    lda g_mirabelle
     jsr hb
     lda g_hist
     jsr hb

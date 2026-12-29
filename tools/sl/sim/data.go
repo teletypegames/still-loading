@@ -60,9 +60,9 @@ const CollectorJanos = 5
 
 // Family members of an event.
 const (
-	MemberAlex = 1
-	MemberLili = 2
-	MemberBoth = 3
+	MemberSunshine  = 1
+	MemberMirabelle = 2
+	MemberBoth      = 3
 )
 
 // FamilyEvent kinds: a presence event happens on its day; a request asks yes or no.
@@ -81,6 +81,10 @@ type FamilyEvent struct {
 
 // NumFixedFamily is how many of Family come every year.
 const NumFixedFamily = 5
+
+// FamilyDays are the days of the birthdays and the anniversary, the first of Family: 16 February, 22 September,
+// 3 October (0 is 1 January; no edition is a leap year).
+var FamilyDays = [3]int{46, 264, 275}
 
 // Work events.
 const (

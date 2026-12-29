@@ -26,15 +26,15 @@ fmo_lately:
     +optback 14, 3, hub_init, txt_back
     jmp menu_start
 
-; ---- rows 10-11: what Alex and Lili say these days ----
+; ---- rows 10-11: what Sunshine and Mirabelle say these days ----
 family_moods:
     +at 10, 1
     +ink LBLUE
-    ldx g_alex
-    +prtab tx_alexline_lo, tx_alexline_hi
+    ldx g_sunshine
+    +prtab tx_sunshineline_lo, tx_sunshineline_hi
     +at 11, 1
-    ldx g_lili
-    +prtab tx_lililine_lo, tx_lililine_hi
+    ldx g_mirabelle
+    +prtab tx_mirabelleline_lo, tx_mirabelleline_hi
     rts
 
 ; ---- the garage's panel: the next two days, how it went lately ----

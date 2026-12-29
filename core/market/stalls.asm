@@ -65,7 +65,7 @@ lbr0_screens:
     lda p_standsold
     bne mk_sold
     +sayc DIM, txt_mk_nostand
-    jmp mk_lili
+    jmp mk_mirabelle
 mk_sold:
     +ink LGREEN
     lda p_standsold
@@ -77,17 +77,17 @@ mk_sold:
     sta v_hi
     jsr print_vmoney
     lda p_standback
-    beq mk_lili
+    beq mk_mirabelle
     +at 12, 3
     +ink LRED
     lda p_standback
     jsr print_a
     +prc txt_mk_back
-mk_lili:
+mk_mirabelle:
     +at 13, 1
     +ink LBLUE
-    ldx g_lili
-    +prtab tx_lilimkt_lo, tx_lilimkt_hi
+    ldx g_mirabelle
+    +prtab tx_mirabellemkt_lo, tx_mirabellemkt_hi
     +at 15, 1
     lda p_boxresult
     cmp #$fe

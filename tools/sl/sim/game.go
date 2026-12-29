@@ -89,8 +89,8 @@ type Game struct {
 	List       [NumListings]Listing
 	Events     []Event
 	Hist       int // the last three family events, bit 0 the latest: 1 = there
-	Alex       int // 0 supportive, 1 strained
-	Lili       int // 0 curious, 1 helps, 2 companion, 3 bored
+	Sunshine   int // 0 supportive, 1 strained
+	Mirabelle  int // 0 curious, 1 helps, 2 companion, 3 bored
 	Grails     []int
 	Contacted  int // bit per grail slot: Janos has called about it after an expo
 	Stand      bool
@@ -186,9 +186,9 @@ func New(edition *Edition, seed uint16, length int) *Game {
 		}
 	}
 
-	g.Push(Event{g.Edition.saturday(g.R.N(52)), EvFamily, 0, 0})
-	g.Push(Event{g.Edition.saturday(g.R.N(52)), EvFamily, 1, 0})
-	g.Push(Event{g.Edition.saturday(g.R.N(52)), EvFamily, 2, 0})
+	for f, day := range FamilyDays {
+		g.Push(Event{day, EvFamily, f, 0})
+	}
 	g.Push(Event{g.Edition.saturday(26 + g.R.N(8)), EvFamily, 3, 0})
 	g.Push(Event{357, EvFamily, 4, 0})
 	for k := 0; k < L.Family; k++ {
@@ -377,7 +377,7 @@ func (g *Game) earn(n int) {
 	g.MonthIn += n
 }
 
-// Consent: Alex agrees to a big buy when you were there for at least two of the last three
+// Consent: Sunshine agrees to a big buy when you were there for at least two of the last three
 // family events.
 func (g *Game) Consent() bool {
 	n := 0
@@ -648,7 +648,7 @@ func (g *Game) collectorFor(cat int) int {
 	return -1
 }
 
-// ExtendGarage adds room once; Alex has to agree.
+// ExtendGarage adds room once; Sunshine has to agree.
 func (g *Game) ExtendGarage() bool {
 	if g.Cap != SpaceStart || !g.CanPay(GarageCost) {
 		return false
@@ -669,29 +669,29 @@ func (g *Game) familyResult(member int, there bool) {
 	} else {
 		g.Missed++
 	}
-	if member&MemberAlex != 0 {
+	if member&MemberSunshine != 0 {
 		if there {
-			g.Alex = 0
+			g.Sunshine = 0
 		} else {
-			g.Alex = 1
+			g.Sunshine = 1
 		}
 	}
-	if member&MemberLili != 0 {
+	if member&MemberMirabelle != 0 {
 		if there {
-			switch g.Lili {
+			switch g.Mirabelle {
 			case 0:
-				g.Lili = 1
+				g.Mirabelle = 1
 			case 1:
-				g.Lili = 2
+				g.Mirabelle = 2
 			case 3:
-				g.Lili = 0
+				g.Mirabelle = 0
 			}
 		} else {
-			switch g.Lili {
+			switch g.Mirabelle {
 			case 0, 1:
-				g.Lili = 3
+				g.Mirabelle = 3
 			case 2:
-				g.Lili = 1
+				g.Mirabelle = 1
 			}
 		}
 	}

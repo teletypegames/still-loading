@@ -146,6 +146,7 @@ func generate(root string) error {
 	a.bytes("len_appears", la)
 
 	a.words("month_start", sim.MonthStart[:])
+	a.words("fam_day", sim.FamilyDays[:])
 	a.bytes("raise_steps", sim.RaiseSteps[:])
 
 	files := map[string]string{}

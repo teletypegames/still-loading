@@ -340,7 +340,7 @@ func (g *Game) openMarket(e Event, dawn bool) *Pending {
 				continue
 			}
 			ch := 55
-			if g.Lili == 1 || g.Lili == 2 {
+			if g.Mirabelle == 1 || g.Mirabelle == 2 {
 				ch += 20
 			}
 			if dawn {
@@ -511,7 +511,7 @@ func (g *Game) expo(e Event) *Pending {
 	if m && d && mon {
 		n += 30
 	}
-	if g.Lili == 2 {
+	if g.Mirabelle == 2 {
 		n += n >> 2
 	}
 	g.earn(n)
@@ -813,7 +813,7 @@ func (g *Game) OvertimeAnswer(yes bool) {
 	if yes {
 		g.earn(OvertimePay)
 	}
-	g.familyResult(MemberAlex, !yes)
+	g.familyResult(MemberSunshine, !yes)
 }
 
 // TrendCheck runs a trend news on a trend set to start and returns the new trend and the branch it ran (CovTrendHigh,
