@@ -246,6 +246,11 @@ band_set:
     clc
     adc #54
     sta band_off
+    cpx #0
+    bne bs_done
+    jsr irq_text         ; none: the frame's switches may be set already, and would show the bitmap once more
+    jsr irq_first
+bs_done:
     cli
     rts
 

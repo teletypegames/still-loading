@@ -57,12 +57,7 @@ clr_state:
     inx
     bne clr_state
     jsr sfx_init
-    lda #<irq_top
-    sta IRQVEC
-    lda #>irq_top
-    sta IRQVEC+1
-    lda #RAS_TOP
-    sta VIC_RASTER
+    jsr irq_first
     lda VIC_CR1
     and #$7f
     sta VIC_CR1
@@ -218,6 +213,11 @@ irq_on:
 
 irq_off:
     jsr irq_text
+    jsr irq_first
+    jmp IRQ_EXIT_SHORT
+
+; ---- the first interrupt of a frame is the next one ----
+irq_first:
     lda #RAS_TOP
     sta VIC_RASTER
     lda #<irq_top
@@ -226,7 +226,7 @@ irq_off:
     sta IRQVEC+1
     lda #1
     sta VIC_IRQ
-    jmp IRQ_EXIT_SHORT
+    rts
 
 irq_bitmap:
     lda #D018_BITMAP     ; the memory first: bitmap mode with the text's $d018 would show STATE
