@@ -1,5 +1,5 @@
 ; -----------------------------------------------------------
-; the family album: Lili asks about the old computers. photo1 on
+; the family album: Mirabelle asks about the old computers. photo1 on
 ; the disk, loaded to LOADBUF (core/album.asm)
 ; -----------------------------------------------------------
 

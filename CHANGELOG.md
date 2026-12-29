@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.1 — 2026-12-29
+
+- The texts read more naturally: Karl's calls, the family, the office, haggling, the news, in both languages
+- The family is called Sunshine and Mirabelle
+- The birthdays and the anniversary have their own days: 16 February, 22 September and 3 October, instead of a random Saturday
+- Sunshine has long hair in the family album
+
 ## 1.11.0 — 2026-12-29
 
 - A white hand points at the spot you stand on in the garage, instead of a pulsing frame over the picture; it glides from one to the next

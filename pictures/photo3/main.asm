@@ -1,5 +1,5 @@
 ; -----------------------------------------------------------
-; the family album: Lili runs the stand. photo3 on
+; the family album: Mirabelle runs the stand. photo3 on
 ; the disk, loaded to LOADBUF (core/album.asm)
 ; -----------------------------------------------------------
 

@@ -1,5 +1,5 @@
 ; -----------------------------------------------------------
-; the family album: Alex waits with the dinner. photo6 on
+; the family album: Sunshine waits with the dinner. photo6 on
 ; the disk, loaded to LOADBUF (core/album.asm)
 ; -----------------------------------------------------------
 

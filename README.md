@@ -20,7 +20,7 @@ the cursor keys, and FIRE / RETURN opens it; `[next]` at the bottom
 - **Phone**: collectors call with trades; call around about an item.
 - **Poster**: book a booth at the retro expo and put six items on the table.
 - **Calendar, shelf**: what comes, what you have, the year's five grails.
-- **Photo**: the days with Alex and Lili, and how they feel about you.
+- **Photo**: the days with Sunshine and Mirabelle, and how they feel about you.
 - **Slate**: what you did, day by day.
 
 Each of these opens in a window over the garage. Only a place you go to takes the whole screen: a flea market, an

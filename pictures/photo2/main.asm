@@ -1,5 +1,5 @@
 ; -----------------------------------------------------------
-; the family album: Lili helps at the stand. photo2 on
+; the family album: Mirabelle helps at the stand. photo2 on
 ; the disk, loaded to LOADBUF (core/album.asm)
 ; -----------------------------------------------------------
 

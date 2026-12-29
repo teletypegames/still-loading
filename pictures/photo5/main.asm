@@ -1,5 +1,5 @@
 ; -----------------------------------------------------------
-; the family album: Alex smiles about the garage. photo5 on
+; the family album: Sunshine smiles about the garage. photo5 on
 ; the disk, loaded to LOADBUF (core/album.asm)
 ; -----------------------------------------------------------
 

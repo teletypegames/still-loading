@@ -1,5 +1,5 @@
 ; -----------------------------------------------------------
-; the family album: Lili spent the year with friends. photo4 on
+; the family album: Mirabelle spent the year with friends. photo4 on
 ; the disk, loaded to LOADBUF (core/album.asm)
 ; -----------------------------------------------------------
 
