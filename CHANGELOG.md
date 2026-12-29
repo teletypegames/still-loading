@@ -5,7 +5,7 @@
 - The texts read more naturally: Karl's calls, the family, the office, haggling, the news, in both languages
 - The family is called Sunshine and Mirabelle
 - The birthdays and the anniversary have their own days: 16 February, 22 September and 3 October, instead of a random Saturday
-- Sunshine has long hair in the family album
+- The pictures of the family are redrawn: the six photos of the album and the house in the evening
 
 ## 1.11.0 — 2026-12-29
 
