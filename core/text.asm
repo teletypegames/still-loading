@@ -5,10 +5,14 @@
 
 ; ---- scrlo/collo = the cursor's cell ----
 cur_ptr:
-    ldx prow
-    lda mul40lo,x
+    lda prow
     clc
-    adc pcol
+    adc win_dy
+    tax
+    lda pcol
+    clc
+    adc win_left
+    adc mul40lo,x
     sta scrlo
     sta collo
     lda mul40hi,x
@@ -18,6 +22,17 @@ cur_ptr:
     adc #COLOFF
     sta colhi
     rts
+
+; ---- where the rows and the columns of a screen lie: a window (window.asm) is moved down and in ----
+win_dy:    !byte 0
+win_left:  !byte 0
+win_right: !byte 39
+win_row_ptr:             ; scrlo/collo = the start of its row X
+    txa
+    clc
+    adc win_dy
+    tax
+    jmp row_ptr
 
 ; ---- inlptr = the bytes after the caller's jsr, less one (keeps X and Y) ----
 inline_args:
@@ -349,15 +364,18 @@ cr_row:
     cpx tmp5
     bcs cr_done
     stx tmp4
-    jsr row_ptr
-    ldy #39
+    jsr win_row_ptr
+    ldy win_right
 cr_col:
     lda #$20
     sta (scrlo),y
     lda pcolor
     sta (collo),y
     dey
-    bpl cr_col
+    bmi cr_next
+    cpy win_left
+    bcs cr_col
+cr_next:
     ldx tmp4
     inx
     jmp cr_row
@@ -367,29 +385,18 @@ cr_done:
 ; ---- a line of A (screen code) on row X ----
 hline:
     sta tmp4
-    jsr row_ptr
-    ldy #39
+    jsr win_row_ptr
+    ldy win_right
 hl_loop:
     lda tmp4
     sta (scrlo),y
     lda pcolor
     sta (collo),y
     dey
-    bpl hl_loop
-    rts
-
-; ---- colour row X, columns ui_i .. ui_j, in A ----
-color_span:
-    sta tmp4
-    jsr row_ptr
-    ldy ui_i
-csp_loop:
-    lda tmp4
-    sta (collo),y
-    iny
-    cpy ui_j
-    bcc csp_loop
-    beq csp_loop
+    bmi hl_done
+    cpy win_left
+    bcs hl_loop
+hl_done:
     rts
 
 ; ---- the name of item type A ----

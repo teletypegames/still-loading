@@ -3,7 +3,6 @@
 ; the title and status rows, and the input of a frame
 ; -----------------------------------------------------------
 
-CURSOR  = $3e            ; '>'
 HLINE   = $40            ; the horizontal line character
 
 HOLD_FRAMES = 20         ; fire held this long goes back
@@ -111,6 +110,7 @@ scr_open:
     sta ptr4+1
     lda #0
     sta scr_pic
+    jsr win_off
     jsr text_mode
     jsr clear_screen
     jsr menu_reset
@@ -135,8 +135,10 @@ so_year:
 title_close:             ; the space after the title
     lda pcol
     sta ui_titleend
-    lda #$20
-    jmp print_ch
+    jsr print_blank
+    lda win_top
+    beq so_done
+    jmp win_tint
 so_title:
     lda ptr4
     ldx ptr4+1
@@ -146,13 +148,17 @@ so_done:
 
 ; ---- the cursor to the title's end, to add to it; title_close ends it ----
 title_more:
-    lda #1
+    lda title_row
     sta prow
     lda ui_titleend
     sta pcol
-    +ink YELLOW
-    lda #$20
-    jmp print_ch
+    lda #YELLOW
+    ldx win_top
+    beq tmo_ink
+    lda win_ink
+tmo_ink:
+    sta pcolor
+    jmp print_blank
 
 ; ============================================================
 ; the top bar, row 0: the place, the cash, the date
@@ -337,7 +343,7 @@ menu_reset:
     sta adjvec+1
     sta backvec+1
     sta selvec+1
-    rts
+    jmp bar_forget
 
 ; ---- add an entry: A = row, X = col, tmp6 = handler lo, Y = handler hi ----
 menu_add:
@@ -390,30 +396,42 @@ menu_back:
     sta backvec+1
     rts
 
-; ---- draw the cursor at the selected entry, clear the others ----
+; ---- the bar over the selected entry, up to the next one in its row ----
 menu_draw:
-    ldx #0
-md2_loop:
+    jsr bar_off
+    ldx menu_sel
     cpx menu_count
-    beq md2_done
-    stx tmp3
+    bcs md2_done
     lda menu_row,x
-    sta prow
+    sta tmp3
+    ldy #BAR_END
+    ldx menu_count
+    dex
+md2_find:
+    lda menu_row,x
+    cmp tmp3
+    bne md2_fnext
+    stx tmp4
     lda menu_col,x
-    sec
-    sbc #2
-    sta pcol
-    lda #YELLOW
-    sta pcolor
-    lda #$20
-    cpx menu_sel
-    bne md2_put
-    lda #CURSOR
-md2_put:
-    jsr print_ch
-    ldx tmp3
-    inx
-    bne md2_loop
+    ldx menu_sel
+    cmp menu_col,x
+    beq md2_fback
+    bcc md2_fback
+    sbc #3
+    tay
+    bne md2_bar
+md2_fback:
+    ldx tmp4
+md2_fnext:
+    dex
+    bpl md2_find
+md2_bar:
+    ldx menu_sel
+    lda menu_col,x
+    tax
+    dex
+    lda tmp3
+    jmp bar_on
 md2_done:
     rts
 
@@ -845,6 +863,17 @@ pu2_loop:
     beq pu2_done
     jsr ev_visible
     bcc pu2_next
+    lda ui_upcoming
+    beq pu2_take
+    lda ev_type,x
+    eor #EV_FAMILY
+    beq pu2_family
+    lda #UPCOMING_FAMILY XOR UPCOMING_OTHERS
+pu2_family:              ; 0 a day of the family, else another
+    eor ui_upcoming
+    cmp #UPCOMING_FAMILY
+    bne pu2_next
+pu2_take:
     stx ui_sel
     lda ui_top
     sta prow
@@ -852,7 +881,7 @@ pu2_loop:
     sta pcol
     +ink LGREY
     jsr print_evdate
-    lda #13
+    lda #12
     sta pcol
     +ink WHITE
     ldx ui_sel
@@ -877,7 +906,7 @@ pu2_done:
 
 ; ============================================================
 ; lists: ui_count entries of ui_list, list_rows of them shown
-; from row list_row0; the cursor is in column 0
+; from row list_row0, the bar over one of them
 ; ============================================================
 
 ; ---- the shelf items (loc A, or all owned when A = $ff) into ui_list ----
@@ -920,6 +949,13 @@ list_start:
     beq ls_new
     dey
 ls_new:
+    lda list_rows
+    bne ls_sized
+    lda win_last         ; all of the window but its last row
+    sec
+    sbc list_row0
+    sta list_rows
+ls_sized:
     sty ui_sel
     sty ui_listsel
     lda pickvec
@@ -944,6 +980,7 @@ ls_go:
     rts
 
 list_draw:
+    jsr bar_forget       ; its row is drawn anew
     ldx list_row0
     lda list_row0
     clc
@@ -972,20 +1009,6 @@ ld_loop:
     lda list_row0
     clc
     adc ui_i
-    sta prow
-    lda #0
-    sta pcol
-    +ink YELLOW
-    lda #$20
-    ldx ui_j
-    cpx ui_sel
-    bne ld_cur
-    lda #CURSOR
-ld_cur:
-    jsr print_ch
-    lda list_row0
-    clc
-    adc ui_i
     tax
     lda ui_j
     jsr ld_call
@@ -994,13 +1017,7 @@ ld_cur:
     cmp list_rows
     bne ld_loop
 ld_end:
-    lda ui_count         ; "more" marks
-    sec
-    sbc ui_top
-    cmp list_rows
-    beq ld_done
-    bcc ld_done
-    lda list_row0
+    lda list_row0        ; the wall at the last row, or "more"
     clc
     adc list_rows
     sec
@@ -1008,11 +1025,32 @@ ld_end:
     sta prow
     lda #38
     sta pcol
-    +ink DIM
+    +ink YELLOW
+    lda ui_count
+    sec
+    sbc ui_top
+    cmp list_rows
+    beq ld_wall
+    bcc ld_wall
     lda #$2b             ; '+'
+    bne ld_mark
+ld_wall:
+    lda win_ink
+    sta pcolor
+    lda #$20
+    ldx win_top
+    beq ld_mark
+    lda #WALL_RIGHT
+ld_mark:
     jsr print_ch
-ld_done:
-    rts
+    lda ui_sel
+    sec
+    sbc ui_top
+    clc
+    adc list_row0
+    ldx #1
+    ldy #BAR_END
+    jmp bar_on
 ld_call:
     sta tmp1
     stx prow

@@ -10,40 +10,42 @@ HOT_PHONE    = 3
 HOT_PC       = 4
 HOT_BENCH    = 5
 HOT_CAR      = 6
-HOT_NEXT     = 7         ; not on the picture: the words at the end of row 24
-HOT_MENU     = 8         ; the same, above NEXT
-NUM_HOT      = 9
+HOT_FAMILY   = 7         ; the photo
+HOT_DIARY    = 8         ; the slate
+HOT_NEXT     = 9         ; not on the picture: the words at the end of row 24
+HOT_MENU     = 10        ; the same, above NEXT
+NUM_HOT      = 11
 NEXT_COL     = 33
 NEXT_ROW     = 24
 MENU_ROW     = 23
 LABEL_ROW    = 18
 
 ; the frame around each point: its first and last row and column on the picture
-frame_r0:  !byte 0, 0, 0, 6, 5, 5, 9
-frame_r1:  !byte 4, 4, 4, 9, 8, 8, 14
-frame_c0:  !byte 0, 14, 27, 0, 11, 25, 0
-frame_c1:  !byte 8, 24, 39, 6, 22, 39, 16
-; what is out when the point has nothing to do (the screen, the lamp, the headlight, the poster's sun, the red days):
+frame_r0:  !byte 0, 0, 0, 6, 5, 5, 9, 0, 0
+frame_r1:  !byte 4, 4, 4, 9, 8, 8, 14, 4, 3
+frame_c0:  !byte 0, 14, 27, 0, 11, 25, 0, 24, 9
+frame_c1:  !byte 8, 24, 39, 6, 22, 39, 16, 27, 13
+; what is out when the point has nothing to do (the screen, the lamp, the headlight, the poster's sun, the family's heart):
 ; the cells, and the colour code in them that turns into another
-NUM_LAMPS = 10
+NUM_LAMPS = 9
 HUB_BLACK = 0
-lamp_point: !byte HOT_POSTER, HOT_POSTER, HOT_POSTER, HOT_CALENDAR, HOT_CALENDAR, HOT_PC, HOT_PC, HOT_BENCH, HOT_CAR, HOT_PC
-lamp_row:   !byte 1, 2, 3, 2, 4, 6, 6, 6, 12, 5
-lamp_c0:    !byte 2, 2, 2, 20, 22, 14, 14, 35, 14, 14
-lamp_c1:    !byte 6, 6, 6, 20, 22, 17, 17, 37, 15, 17
-lamp_on:    !byte HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_DAY * 17, HUB_DAY * 17, HUB_YELLOW * 17, HUB_BLUE * 17, HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_BLUE * 17
-lamp_turn:  !byte (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_DAY XOR HUB_DAY_OFF) * 17, (HUB_DAY XOR HUB_DAY_OFF) * 17, (HUB_YELLOW XOR HUB_BLACK) * 17, (HUB_BLUE XOR HUB_BLACK) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_BLUE XOR HUB_BLACK) * 17
+lamp_point: !byte HOT_POSTER, HOT_POSTER, HOT_POSTER, HOT_FAMILY, HOT_PC, HOT_PC, HOT_BENCH, HOT_CAR, HOT_PC
+lamp_row:   !byte 1, 2, 3, 0, 6, 6, 6, 12, 5
+lamp_c0:    !byte 2, 2, 2, 25, 14, 14, 35, 14, 14
+lamp_c1:    !byte 6, 6, 6, 26, 17, 17, 37, 15, 17
+lamp_on:    !byte HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_DAY * 17, HUB_YELLOW * 17, HUB_BLUE * 17, HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_BLUE * 17
+lamp_turn:  !byte (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_DAY XOR HUB_DAY_OFF) * 17, (HUB_YELLOW XOR HUB_BLACK) * 17, (HUB_BLUE XOR HUB_BLACK) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_BLUE XOR HUB_BLACK) * 17
 ; the joystick between them
-hot_left:  !byte 2, 0, 1, 5, 3, 4, 7, 6, 6
-hot_right: !byte 1, 2, 0, 4, 5, 3, 7, 6, 6
-hot_up:    !byte 6, 7, 7, 0, 1, 2, 3, 8, 5
-hot_down:  !byte 3, 4, 5, 6, 7, 7, 0, 1, 7
-hot_key:   !byte $45, $43, $53, $50, $41, $57, $4d, $4e, $54
-hot_go_lo: !byte <expo_open, <cal_open, <shelf_open, <phone_open, <bid_open, <bench_open, <car_open, <next_event, <hub_menu
-hot_go_hi: !byte >expo_open, >cal_open, >shelf_open, >phone_open, >bid_open, >bench_open, >car_open, >next_event, >hub_menu
+hot_left:  !byte 2, 8, 7, 5, 3, 4, 9, 1, 0, 6, 6
+hot_right: !byte 8, 7, 0, 4, 5, 3, 9, 2, 1, 6, 6
+hot_up:    !byte 6, 9, 9, 0, 1, 2, 3, 9, 6, 10, 5
+hot_down:  !byte 3, 4, 5, 6, 9, 10, 0, 5, 4, 1, 9
+hot_key:   !byte $45, $43, $53, $50, $41, $57, $4d, $46, $44, $4e, $54
+hot_go_lo: !byte <expo_open, <cal_open, <shelf_open, <phone_open, <bid_open, <bench_open, <car_open, <family_open, <diary_open, <next_event, <hub_menu
+hot_go_hi: !byte >expo_open, >cal_open, >shelf_open, >phone_open, >bid_open, >bench_open, >car_open, >family_open, >diary_open, >next_event, >hub_menu
 ; the same points with an item in the hand
-hand_go_lo: !byte <hand_expo, <cal_open, <hand_down, <call_item, <sell_item, <hand_bench, <hand_stand, <next_event, <hub_menu
-hand_go_hi: !byte >hand_expo, >cal_open, >hand_down, >call_item, >sell_item, >hand_bench, >hand_stand, >next_event, >hub_menu
+hand_go_lo: !byte <hand_expo, <cal_open, <hand_down, <call_item, <sell_item, <hand_bench, <hand_stand, <family_open, <diary_open, <next_event, <hub_menu
+hand_go_hi: !byte >hand_expo, >cal_open, >hand_down, >call_item, >sell_item, >hand_bench, >hand_stand, >family_open, >diary_open, >next_event, >hub_menu
 
 +hub_tables
 
@@ -63,21 +65,122 @@ hi_karl:
     jmp karl_screen
 hi_draw:
     jsr hand_check
+    lda hub_drawn
+    bne hi_back
+    jsr hub_picture
+    jmp hi_there
+hi_back:
+    jsr hub_restore
+hi_there:
     lda #PLACE_GARAGE
     sta ui_place
-    jsr text_mode
-    jsr clear_screen
     jsr bar_draw
-    lda #HUB_ROW
-    sta pic_row
-    lda #HUB_ROWS
-    sta pic_h
-    +hub_draw
     jsr hub_lamps
     jsr hub_frame_new
     jsr hub_status
     +setupd hub_update
     rts
+
+; ---- the whole picture, drawn on an empty screen; its colours are kept for hub_restore ----
+hub_picture:
+    jsr win_off
+    jsr text_mode
+    jsr clear_screen
+    lda #HUB_ROW
+    sta pic_row
+    lda #HUB_ROWS
+    sta pic_h
+    +hub_draw
+    lda #HOT_NEXT        ; no frame in it
+    sta hub_framed
+    sta hub_drawn
+    jsr cat_new
+    lda #0
+    !byte $2c
+; ---- the picture as it was drawn, after a window or as the garage changed: no lamp is out, no frame ----
+hub_restore:
+    lda #1
+    sta hub_way
+    beq hrs_rows
+    jsr win_whole
+    jsr hub_unframe
+    ldx win_top
+    beq hrs_rows
+    dex                  ; the window's rows black, then the picture's band over them
+    lda #HUB_ROW + HUB_ROWS
+    sta win_from
+    jsr win_black
+    lda #0
+    sta win_top
+    +ink LGREY
+    ldx #HUB_ROW + HUB_ROWS + 1
+    ldy #24
+    jsr clear_rows
+    ldx #HUB_ROW + HUB_ROWS
+    jsr win_band_to
+hrs_rows:
+    lda #<HUBKEEP
+    sta ptr2
+    lda #>HUBKEEP
+    sta ptr2+1
+    lda #0
+    sta ui_i
+hrs_row:
+    ldx ui_i
+    +hub_row
+    jsr hub_colours
+    lda ptr4
+    sta ptr1
+    lda ptr4+1
+    sta ptr1+1
+    jsr hub_colours
+    inc ui_i
+    lda ui_i
+    cmp #HUB_ROWS
+    bne hrs_row
+    rts
+
+; ---- the frame's dots off the picture ----
+hub_unframe:
+    ldx hub_framed
+    lda ui_hot
+    pha
+    stx ui_hot
+    lda #FRAME_OFF
+    jsr hub_frame
+    pla
+    sta ui_hot
+    lda #HOT_NEXT
+    sta hub_framed
+    rts
+
+; ---- 40 colours between the screen (ptr1) and HUBKEEP (ptr2, which moves on) ----
+hub_colours:
+    ldy #39
+hcl_cell:
+    lda hub_way
+    bne hcl_back
+    lda (ptr1),y
+    sta (ptr2),y
+    jmp hcl_next
+hcl_back:
+    +hub_peek_saved
+    sta (ptr1),y
+hcl_next:
+    dey
+    bpl hcl_cell
+    lda ptr2
+    clc
+    adc #40
+    sta ptr2
+    bcc hcl_done
+    inc ptr2+1
+hcl_done:
+    rts
+
+hub_drawn:  !byte 0      ; 1: the garage's picture is in the bitmap, whole or under a window
+hub_framed: !byte HOT_NEXT ; the point with the frame in it (HOT_NEXT: none)
+hub_way:    !byte 0      ; 0: the colours are kept, 1: they come back
 
 ; ---- the year on the wall's calendar: the picture shows 2027, each digit a cell of the bitmap. A cell's
 ; first byte is the paper, its third one starts with a dot of the digit; year_digits.asm has the shapes ----
@@ -147,7 +250,8 @@ hub_status:
     +say MENU_ROW, NEXT_COL, LGREY, txt_menu
     +say NEXT_ROW, NEXT_COL, LGREY, txt_next
     jsr hub_label
-    jmp hub_info
+    jsr hub_info
+    jmp diary_news
 
 ; ---- the hottest and the coldest category ----
 print_trends:
@@ -202,8 +306,7 @@ hub_label:
     jsr hline
     +at LABEL_ROW, 2
     +ink YELLOW
-    lda #$20
-    jsr print_ch
+    jsr print_blank
     ldx ui_hot
     lda ui_hand
     bne hb_hand
@@ -212,8 +315,20 @@ hub_label:
 hb_hand:
     +prtab tx_hand_lo, tx_hand_hi
 hb_end:
-    lda #$20
-    jmp print_ch
+    jsr print_blank
+    jsr row_ptr_label    ; a yellow plate
+    ldy pcol
+hb_plate:
+    dey
+    lda (scrlo),y
+    ora #REVERSED
+    sta (scrlo),y
+    cpy #2
+    bne hb_plate
+    rts
+row_ptr_label:
+    ldx #LABEL_ROW
+    jmp row_ptr
 
 ; ---- put out what has nothing to do ----
 hub_lamps:
@@ -255,6 +370,8 @@ hub_frame_new:
     lda #32              ; at its brightest
     sta ui_flash
     jsr hub_pulse
+    lda ui_hot
+    sta hub_framed
     lda #FRAME_DRAW
 hub_frame:
     sta tmp3
@@ -383,21 +500,32 @@ hub_pulse:
     bcs hub_words
     +hub_pulse_frame
 
-; ---- the word of the point ui_hot in the colour A ----
+; ---- the word of the point ui_hot in the colour A: reversed, but for its plain LGREY ----
 hub_words:
-    pha
-    lda #NEXT_COL
-    sta ui_i
-    lda #38
-    sta ui_j
-    pla
+    sta tmp4
     ldx #NEXT_ROW
-    ldy ui_hot
-    cpy #HOT_NEXT
+    lda ui_hot
+    cmp #HOT_NEXT
     beq hw_row
     ldx #MENU_ROW
 hw_row:
-    jmp color_span
+    jsr row_ptr
+    ldy #NEXT_COL + 5
+hw_cell:
+    lda tmp4
+    sta (collo),y
+    lda (scrlo),y
+    and #$ff - REVERSED
+    ldx tmp4
+    cpx #LGREY
+    beq hw_put
+    ora #REVERSED
+hw_put:
+    sta (scrlo),y
+    dey
+    cpy #NEXT_COL
+    bcs hw_cell
+    rts
 
 hub_update:
     inc ui_flash
@@ -405,6 +533,7 @@ hub_update:
     and #7
     bne hu_input
     jsr hub_pulse
+    jsr cat_move
 hu_input:
     lda joyrep
     and #JOY_LEFT
@@ -434,16 +563,7 @@ hu_move:
     adc ui_hot
     tay
     lda hot_left,y
-    pha
-    lda #FRAME_OFF
-    jsr hub_frame
-    lda #LGREY           ; a word loses its colour (MENU has none to lose when a point had the frame)
-    jsr hub_words
-    pla
-    sta ui_hot
-    jsr hub_frame_new
-    jsr hub_label
-    jsr hub_info
+    jsr hub_goto
     +sfx SFX_MOVE
 hu_fire:
     lda joynew
@@ -485,8 +605,22 @@ hu_kloop:
 hu_done:
     rts
 hu_kgo:
-    stx ui_hot
+    txa
+    jsr hub_goto
     jmp hu_open
+
+; ---- the point A is the chosen one: the frame, the plate and the panel go to it ----
+hub_goto:
+    pha
+    lda #FRAME_OFF
+    jsr hub_frame
+    lda #LGREY           ; a word loses its colour (MENU has none to lose when a point had the frame)
+    jsr hub_words
+    pla
+    sta ui_hot
+    jsr hub_frame_new
+    jsr hub_label
+    jmp hub_info
 
 ; ---- the main menu; the year stays open ----
 hub_menu:
@@ -587,15 +721,28 @@ next_event:
     lda #0
     sta ui_hand
     +sfx SFX_NEXT
+    jsr cash_seen
     jsr advance
     ; fall through
 
 ; ---- show the open pending screen, or the hub when nothing is open ----
 show_pending:
+    jsr diary_pending
     lda pk
     bne sp_go
     jmp hub_init
 sp_go:
+    cmp #PK_MARKET
+    beq sp_drive
+    cmp #PK_EXPO
+    bne sp_open
+sp_drive:                ; the car leaves first, when the garage is on the screen
+    lda hub_drawn
+    beq sp_open
+    jsr hub_restore
+    jsr hub_drive
+sp_open:
+    lda pk
     asl
     tax
     lda pk_screens,x

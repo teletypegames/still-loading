@@ -184,6 +184,10 @@ in_year = $86            ; 1 while a year is played (the status row shows)
 !if pickvec != listvec+2 or list_row0 != listvec+4 or list_rows != listvec+5 { !error "list_set fills listvec .. list_rows in one go" }
 
 ; ---- the state of a year: STATE_END - STATE = $780 bytes, zeroed at the start ----
+DIARY_SIZE = 14
+UPCOMING_ALL    = 0
+UPCOMING_FAMILY = 1
+UPCOMING_OTHERS = 2      ; without the family's days
 GOAL_SALE  = 1
 GOAL_FIX   = 2
 GOAL_STAND = 4
@@ -300,7 +304,7 @@ st_state    = STATE + $4a0
 
 it_res_lo   = STATE + $4b0  ; 40: an item's reserve on BidBox
 it_res_hi   = STATE + $4d8
-; ---- a saved year is all of the above: $500 bytes ----
+; ---- a saved year of the first versions is all of the above: $500 bytes; the diary came later ----
 
 ; the screens' own
 ui_list     = STATE + $500  ; 48: the item indexes a list shows
@@ -331,6 +335,14 @@ ui_cashseen = STATE + $556  ; 3: the cash the bar shows; a change flashes
 ui_cashink  = STATE + $559  ; the flash's colour
 ui_cashflash = STATE + $55a ; its frames left
 year_open   = STATE + $55b  ; 1: a year is in the garage (in_year is 0 while the main menu shows)
+dg_day_lo   = STATE + $55c  ; 14 each: the diary (diary.asm), the newest first; it is in the saved year
+dg_day_hi   = STATE + $56a
+dg_deed     = STATE + $578
+dg_about    = STATE + $586
+dg_sum_lo   = STATE + $594
+dg_sum_hi   = STATE + $5a2
+dg_count    = STATE + $5b0
+ui_upcoming = STATE + $5b1  ; which days print_upcoming shows (UPCOMING_*)
 ui_offer    = STATE + $551  ; the haggling slider's step
 firehold    = STATE + $552  ; frames the stick's fire is held; 0: up, or the hold is used up
 fire_now    = STATE + $553  ; 1: fire counts when pressed, not when released (the solder game)
@@ -351,6 +363,7 @@ menu_col    = STATE + $600
 menu_lo     = STATE + $610
 menu_hi     = STATE + $620
 menu_on     = STATE + $630
+ui_ink      = STATE + $6c0  ; 40: the colours under the bar of the selected row
 STATE_END   = STATE + $780
 }
 
@@ -427,6 +440,15 @@ PLACE_OFFICE = 7
     !word .title
 }
 
+; ---- a window over the garage: its rows .first to .last are the ones its code prints to (.last 0: as many
+; as the list in ui_count needs) ----
+!macro window .place, .title, .first, .last {
+    jsr win_open
+    !byte .place
+    !word .title
+    !byte .first, .last
+}
+
 ; a menu entry, printed in pcolor: fire runs the handler
 !macro opt .row, .col, .handler, .txt {
     jsr menu_opt
@@ -485,3 +507,6 @@ SFX_FAMILY = 5           ; a family moment
     lda #.n
     jsr sfx_play
 }
+
+; ---- a character with this bit is drawn reversed ----
+REVERSED = $80

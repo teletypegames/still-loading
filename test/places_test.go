@@ -13,7 +13,8 @@ import (
 
 const (
 	screenColumns = 40
-	menuCursor    = 2 // a menu entry's words start after its cursor
+	windowColumns = 38 // between a window's walls
+	menuCursor    = 2  // a menu entry's words start after its cursor
 )
 
 var (
@@ -23,6 +24,7 @@ var (
 	wordsCall = regexp.MustCompile(`^\s*\+(?:prc\s+|sayc\s+\w+,\s*)(\w+)`)
 	tableCall = regexp.MustCompile(`^\s*\+prtab\s+(\w+)_lo\b`)
 	printing  = regexp.MustCompile(`^\s*(\+pr|\+say|\+opt|jsr\s+(print|num|line|hline|es_|sh_))`)
+	opening   = regexp.MustCompile(`^\s*\+(window|screen)\s`)
 	leaving   = regexp.MustCompile(`^\s*(jmp|rts)\b`)
 )
 
@@ -30,6 +32,7 @@ var (
 type placement struct {
 	where, label string
 	column       int
+	columns      int // of the screen or the window it is in
 }
 
 // placements finds the texts printed at a place the source tells: +say, +opt, and the first text after +at,
@@ -53,10 +56,18 @@ func placements(t *testing.T, symbols map[string]uint16) []placement {
 		if problem != nil {
 			t.Fatal(problem)
 		}
+		columns := screenColumns   // a window's until the next full screen
 		cursor, placed := 0, false // before the first +at a branch counts from column 0
 		for index, line := range strings.Split(string(content), "\n") {
 			where := filepath.Base(source) + ":" + strconv.Itoa(index+1)
-			add := func(label string, from int) { found = append(found, placement{where, label, from}) }
+			add := func(label string, from int) { found = append(found, placement{where, label, from, columns}) }
+			if match := opening.FindStringSubmatch(line); match != nil {
+				columns = screenColumns
+				if match[1] == "window" {
+					columns = windowColumns
+				}
+				continue
+			}
 			if match := cursorAt.FindStringSubmatch(line); match != nil {
 				cursor, placed = column(match[1])
 				continue
@@ -101,8 +112,8 @@ func TestTextsFitWhereTheyArePrinted(t *testing.T) {
 		for _, place := range places {
 			for _, text := range words[place.label] {
 				for _, row := range strings.Split(text, "\n") {
-					if place.column+sim.Columns(row) > screenColumns {
-						t.Errorf("%s: %s %s %q runs past the screen from column %d", language.Name, place.where, place.label, row, place.column)
+					if place.column+sim.Columns(row) > place.columns {
+						t.Errorf("%s: %s %s %q runs past column %d from column %d", language.Name, place.where, place.label, row, place.columns, place.column)
 					}
 				}
 			}

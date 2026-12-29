@@ -19,7 +19,7 @@ COLRAM = $d800
 COLOFF = (>COLRAM) - (>SCREEN)
 STATE  = $c000
 TEXTS  = $9000            ; the test puts a language file there
-TEXTS_SIZE = $2800
+TEXTS_SIZE = $2900
 BORDER = $d020
 !source "core/defs.asm"
 
