@@ -1,7 +1,7 @@
 ; -----------------------------------------------------------
 ; The rules on a bare 6502: core/ without a screen, a sound or a
 ; picture, run by selftest_test.go. Assembled from the repo's root:
-;   acme -f cbm -DAUTOPLAY=1 -o test.prg test/main.asm
+;   acme -I <folder with lib/still-loading-core> -f cbm -DAUTOPLAY=1 -o test.prg test/main.asm
 ; -----------------------------------------------------------
 
 ; ---- what a game's machine part gives the rules ----
