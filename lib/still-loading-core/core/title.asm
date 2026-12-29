@@ -28,7 +28,7 @@ txt_presents: !scr "presents"
 ; ============================================================
 TI_LEFT  = 4             ; the menu's two columns
 TI_RIGHT = 22
-TI_WORD_ROW = 24         ; what the disk answered
+TI_WORD_ROW = 22         ; what the disk answered
 TITLE_PIC_ROW = 6
 
 title_init:
@@ -62,7 +62,7 @@ ti_right:
     sta adjvec
     lda #>title_side
     sta adjvec+1
-    +say 23, 2, DIM, txt_ti_copy
+    +say 24, 13, DIM, txt_ti_copy ; in the middle of the last row
     lda #0
     sta ui_flash
 !ifndef AUTOPLAY {
@@ -73,50 +73,8 @@ ti_right:
     rts
 
 title_update:
-    inc ui_flash
-    lda ui_flash
-    and #7
-    bne tu_menu
-    jsr title_bar
-tu_menu:
+    inc ui_flash         ; how long the player waited: a part of the seed
     jmp menu_update
-
-; ---- the loading bar that never finishes ----
-title_bar:
-    +at 22, 2
-    +ink LGREY
-    lda ui_flash
-    and #64
-    beq tb_a
-    +prc txt_ti_still
-    jmp tb_bar
-tb_a:
-    +prc txt_ti_loading
-tb_bar:
-    +at 22, 25
-    lda ui_flash
-    lsr
-    lsr
-    lsr
-    and #15
-    sta tmp3
-    ldx #0
-tb_loop:
-    lda #$a0
-    cpx tmp3
-    bcc tb_put
-    lda #$2e
-tb_put:
-    stx tmp4
-    pha
-    +ink LBLUE
-    pla
-    jsr print_ch
-    ldx tmp4
-    inx
-    cpx #13
-    bne tb_loop
-    rts
 
 ; ---- the title's picture, unless it is there ----
 title_picture:
@@ -185,12 +143,7 @@ title_length:
     ldx ui_len
     +prtab tx_len_lo, tx_len_hi
     jsr print_blank
-    jsr print_blank
-    +at 21, 2
-    +ink DIM
-    ldx ui_len
-    +prtab tx_lenhint_lo, tx_lenhint_hi
-    rts
+    jmp print_blank
 
 ; ============================================================
 ; the open year: back to it, on the disk, from the disk

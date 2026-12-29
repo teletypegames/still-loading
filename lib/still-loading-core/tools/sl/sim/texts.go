@@ -318,9 +318,7 @@ var ScreenTexts = []Text{
 	{"txt_ti_story", "Story"},
 	{"txt_ti_credits", "Credits"},
 	{"txt_ti_language", "Language"},
-	{"txt_ti_copy", "(c) Teletype Games"},
-	{"txt_ti_loading", "Loading...      "},
-	{"txt_ti_still", "Still loading..."},
+	{"txt_ti_copy", "Teletype Games"},
 
 	// saving and loading a year
 	{"txt_sv_wait", "One moment..."},
@@ -394,7 +392,6 @@ var ScreenTables = []TextTable{
 	{"tx_alexline", []string{"Alex: \"Nice to have you at dinner.\"", "Alex: \"The garage smells of solder.\""}},
 	{"tx_lililine", []string{"Lili asks what a SID chip is.", "Lili wants to help at your stand.", "Lili calls the garage \"our shop\".", "Lili says old computers are boring."}},
 	{"tx_lilimkt", []string{"Lili: curious.", "Lili helps at the stand. +20%", "Lili is your partner. +20%", "Lili stays home. Bored."}},
-	{"tx_lenhint", []string{"About 60 decisions, 10 min ", "About 80 decisions, 20 min ", "About 100 decisions, 30 min"}},
 	{"tx_jobnote", []string{"safe", "risk", "sun", "+2"}},
 	{"tx_solder", []string{"Smoke. It will come back worse.", "It holds. No better, no worse.", "Clean joints. A step better.", "Perfect. Like from the factory."}},
 	{"tx_album", []string{"Lili still asks about the old\nmachines. Maybe next year.", "Lili helped at your stand. She\nwants her own C64 for her birthday.", "Lili runs the stand better than\nyou. She calls it: Still Loading.", "Lili spent the year with friends.\nThe garage was always closed to her.", "Alex says the garage is too small.\nBut says it smiling.", "Alex has stopped asking when\nyou'll be home. That is the worst."}},

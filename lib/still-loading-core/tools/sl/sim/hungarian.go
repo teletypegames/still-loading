@@ -394,9 +394,7 @@ var hungarian = map[string][]string{
 	"txt_ti_story":    {"Történet"},
 	"txt_ti_credits":  {"Készítők"},
 	"txt_ti_language": {"Nyelv"},
-	"txt_ti_copy":     {"(c) Teletype Games"},
-	"txt_ti_loading":  {"Betöltés...     "},
-	"txt_ti_still":    {"Még mindig tölt."},
+	"txt_ti_copy":     {"Teletype Games"},
 
 	// saving and loading a year
 	"txt_sv_wait":    {"Egy pillanat..."},
@@ -494,7 +492,6 @@ var hungarian = map[string][]string{
 		"Lili szerint a régi gép unalmas.",
 	},
 	"tx_lilimkt": {"Lili: kíváncsi.", "Lili segít a standon. +20%", "Lili a társad. +20%", "Lili otthon marad. Unja."},
-	"tx_lenhint": {"Kb. 60 döntés, 10 perc  ", "Kb. 80 döntés, 20 perc  ", "Kb. 100 döntés, 30 perc "},
 	"tx_jobnote": {"biztos", "rizikó", "nap", "+2"},
 	"tx_solder": {
 		"Füstöl. Rosszabbul jön vissza.", "Tart. Se jobb, se rosszabb.", "Tiszta pontok. Egy fokkal jobb.",
