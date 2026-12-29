@@ -12,29 +12,29 @@ family_result:
     ora tmp6
     sta g_hist
     lda tmp5
-    and #MEMBER_ALEX
-    beq fr_lili
+    and #MEMBER_SUNSHINE
+    beq fr_mirabelle
     lda tmp6
     eor #1
-    sta g_alex
-fr_lili:
+    sta g_sunshine
+fr_mirabelle:
     lda tmp5
-    and #MEMBER_LILI
+    and #MEMBER_MIRABELLE
     beq fr_done
-    ldx g_lili
+    ldx g_mirabelle
     lda tmp6
     beq fr_miss
-    lda lili_there,x
-    sta g_lili
+    lda mirabelle_there,x
+    sta g_mirabelle
     rts
 fr_miss:
-    lda lili_away,x
-    sta g_lili
+    lda mirabelle_away,x
+    sta g_mirabelle
 fr_done:
     rts
-lili_there:
+mirabelle_there:
     !byte 1, 2, 2, 0     ; curious -> helps -> companion; bored -> curious
-lili_away:
+mirabelle_away:
     !byte 3, 3, 1, 3     ; curious, helps -> bored; companion -> helps
 
 ; ---- a family request: A = 1 yes ----

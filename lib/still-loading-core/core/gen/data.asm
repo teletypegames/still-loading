@@ -73,6 +73,10 @@ month_start_lo:
     !byte 0, 31, 59, 90, 120, 151, 181, 212, 243, 17, 48, 78, 109
 month_start_hi:
     !byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1
+fam_day_lo:
+    !byte 46, 8, 19
+fam_day_hi:
+    !byte 0, 1, 1
 raise_steps:
     !byte 10, 30
 txt_la_none: !word * + 2
@@ -102,7 +106,7 @@ BALL_MARK = $6d
 IRON_MARK = $6e
 ARROW_UP = $6f
 ARROW_DOWN = $71
-TEXT_ID     = $0f37
+TEXT_ID     = $4f5a
 text_id     = TEXTS + 0
 text_end    = TEXTS + 2
 text_order  = TEXTS + 4
@@ -304,7 +308,7 @@ txt_hg_less = TEXTS + 1105
 txt_hg_walk = TEXTS + 1107
 txt_ex_tickets = TEXTS + 1109
 txt_ex_rep = TEXTS + 1111
-txt_ex_lili = TEXTS + 1113
+txt_ex_mirabelle = TEXTS + 1113
 txt_au_won = TEXTS + 1115
 txt_au_price = TEXTS + 1117
 txt_au_fee = TEXTS + 1119
@@ -478,12 +482,12 @@ tx_monthname_lo = TEXTS + 1567
 tx_monthname_hi = TEXTS + 1579
 tx_mon1_lo = TEXTS + 1591
 tx_mon1_hi = TEXTS + 1603
-tx_alexline_lo = TEXTS + 1615
-tx_alexline_hi = TEXTS + 1617
-tx_lililine_lo = TEXTS + 1619
-tx_lililine_hi = TEXTS + 1623
-tx_lilimkt_lo = TEXTS + 1627
-tx_lilimkt_hi = TEXTS + 1631
+tx_sunshineline_lo = TEXTS + 1615
+tx_sunshineline_hi = TEXTS + 1617
+tx_mirabelleline_lo = TEXTS + 1619
+tx_mirabelleline_hi = TEXTS + 1623
+tx_mirabellemkt_lo = TEXTS + 1627
+tx_mirabellemkt_hi = TEXTS + 1631
 tx_jobnote_lo = TEXTS + 1635
 tx_jobnote_hi = TEXTS + 1639
 tx_solder_lo = TEXTS + 1643

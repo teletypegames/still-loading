@@ -79,7 +79,7 @@ bp_field:
     jsr bid_note
     jmp menu_start
 
-; ---- row 14: a bid that needs Alex ----
+; ---- row 14: a bid that needs Sunshine ----
 bid_note:
     +ink LGREY
     ldx #14

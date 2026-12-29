@@ -19,10 +19,10 @@ expo_screen:
     +say 6, 3, LGREY, txt_ex_rep
     +ink YELLOW
     jsr print_rep
-    lda g_lili
+    lda g_mirabelle
     cmp #2
     bne ex2_done
-    +say 8, 3, LBLUE, txt_ex_lili
+    +say 8, 3, LBLUE, txt_ex_mirabelle
 ex2_done:
     ldx #PHOTO_EXPO
     jsr photo_load

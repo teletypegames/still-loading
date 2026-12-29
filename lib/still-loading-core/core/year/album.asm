@@ -1,7 +1,7 @@
 ; -----------------------------------------------------------
 ; album.asm - new year's eve: the family's photos of the year,
 ; before the score. A picture each on the disk (photo1 ...):
-; one of Lili, one of Alex, by how the year went at home, and
+; one of Mirabelle, one of Sunshine, by how the year went at home, and
 ; the dearest grail of the year
 ; -----------------------------------------------------------
 
@@ -9,7 +9,7 @@ AL_PIC_ROW  = 3
 AL_TEXT_ROW = 16
 AL_GRAIL_ROW = 5
 AL_PAGES    = 3
-AL_ALEX     = 4          ; the photos before it are Lili's, by g_lili
+AL_SUNSHINE     = 4          ; the photos before it are Mirabelle's, by g_mirabelle
 
 al_page:   !byte 0
 al_shown:  !byte 0       ; the photo; on the last page the grail's item type
@@ -32,12 +32,12 @@ album_page:
     +screen PLACE_GARAGE, txt_t_album
     +at AL_TEXT_ROW, 2
     +ink LBLUE
-    lda g_lili
+    lda g_mirabelle
     ldx al_page
     beq al_photo
-    lda g_alex
+    lda g_sunshine
     clc
-    adc #AL_ALEX
+    adc #AL_SUNSHINE
     dex
     beq al_photo
     ldx g_ngrails        ; the last page: the year's dearest grail in the garage

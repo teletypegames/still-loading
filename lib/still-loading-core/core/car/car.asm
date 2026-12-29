@@ -42,8 +42,8 @@ co_stand:
     jsr hand_info_car
     +at 11, 1
     +ink LBLUE
-    ldx g_lili
-    +prtab tx_lilimkt_lo, tx_lilimkt_hi
+    ldx g_mirabelle
+    +prtab tx_mirabellemkt_lo, tx_mirabellemkt_hi
     jsr menu_reset
     +ink LGREY
     +opt 13, 3, stand_choose, txt_car_choose

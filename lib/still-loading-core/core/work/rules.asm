@@ -12,5 +12,5 @@ oa_home:
     lda tmp6
     eor #1
     tax
-    lda #MEMBER_ALEX
+    lda #MEMBER_SUNSHINE
     jmp family_result

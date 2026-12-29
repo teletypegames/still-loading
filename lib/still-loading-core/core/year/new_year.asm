@@ -155,11 +155,12 @@ ny_wnext:
     sta n_b
     sta s_i
 ny_ff:
-    lda #52
-    jsr rnd_n
-    jsr saturday
-    lda s_i
-    sta n_a
+    ldx s_i
+    stx n_a
+    lda fam_day_lo,x
+    sta n_day
+    lda fam_day_hi,x
+    sta n_day+1
     jsr push
     inc s_i
     lda s_i

@@ -54,11 +54,11 @@ ex_next:
     bne ex_loop
     lda s_x
     cmp #7
-    bne ex_lili
+    bne ex_mirabelle
     lda #30
     jsr ex_tickets
-ex_lili:
-    lda g_lili
+ex_mirabelle:
+    lda g_mirabelle
     cmp #2
     bne ex_pay
     lda p_tickets+1

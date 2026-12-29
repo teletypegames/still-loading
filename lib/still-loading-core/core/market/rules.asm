@@ -40,7 +40,7 @@ om_sloop:
     and #F_STAND
     beq om_snext
     lda #55
-    ldy g_lili
+    ldy g_mirabelle
     cpy #1
     beq om_help
     cpy #2
