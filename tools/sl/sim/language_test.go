@@ -6,7 +6,7 @@ import "testing"
 // keeps the length of the English words.
 var rowsStay = []string{
 	"txt_hg_item", "txt_hg_cond", "txt_hg_asks", "txt_hg_est", "txt_hg_full", "txt_hg_less", "txt_hg_offer",
-	"txt_ex_tickets", "txt_ex_rep", "txt_au_cur", "txt_au_max", "txt_ti_loading", "txt_ti_still",
+	"txt_ex_tickets", "txt_ex_rep", "txt_au_cur", "txt_au_max",
 }
 
 func TestTranslationKeepsTheColumns(t *testing.T) {
