@@ -47,39 +47,6 @@ ms_debt:
     +opt 17, 3, force_list, txt_m_sell
     jmp menu_start
 
-; ---- v = the estimate of everything owned (capped at 65535) ----
-collection_value:
-    lda #0
-    sta x_lo
-    sta x_hi
-    sta s_i
-cv_loop:
-    ldx s_i
-    lda it_loc,x
-    beq cv_next
-    jsr estimate_item
-    lda v_lo
-    clc
-    adc x_lo
-    sta x_lo
-    lda v_hi
-    adc x_hi
-    sta x_hi
-    bcc cv_next
-    lda #$ff
-    sta x_lo
-    sta x_hi
-cv_next:
-    inc s_i
-    lda s_i
-    cmp #MAX_ITEMS
-    bne cv_loop
-    lda x_lo
-    sta v_lo
-    lda x_hi
-    sta v_hi
-    rts
-
 ; ---- in debt: pick what goes at 60% ----
 force_list:
     lda #$ff

@@ -85,7 +85,7 @@ wo_sized:
     bne wo_garage
     jsr hub_picture
 wo_garage:
-    jsr hub_unframe      ; the window takes the eye now
+    jsr pointer_hide     ; the window takes the eye now
     pla
     sta ui_j
     pla

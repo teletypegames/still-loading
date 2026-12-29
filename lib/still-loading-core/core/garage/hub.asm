@@ -30,7 +30,7 @@ hi_there:
     sta ui_place
     jsr bar_draw
     jsr hub_lamps
-    jsr hub_frame_new
+    jsr hub_point
     jsr hub_status
     +setupd hub_update
     rts
@@ -77,8 +77,18 @@ row_ptr_label:
     ldx #LABEL_ROW
     jmp row_ptr
 
-; ---- the frame's colour of this moment; NEXT and MENU have it in their words ----
+; ---- the hand goes to the point ui_hot; NEXT and MENU light up instead ----
+hub_point:
+    lda #32              ; at their brightest
+    sta ui_flash
+    jsr pointer_show
+    ; fall through
+
+; ---- the colour of this moment in the word of NEXT or MENU ----
 hub_pulse:
+    ldx ui_hot
+    cpx #HOT_NEXT
+    bcc hp_done
     lda ui_flash
     lsr
     lsr
@@ -86,10 +96,9 @@ hub_pulse:
     and #7
     tax
     lda pulse,x
-    ldx ui_hot
-    cpx #HOT_NEXT
-    bcs hub_words
-    +hub_pulse_frame
+    bne hub_words
+hp_done:
+    rts
 
 ; ---- the word of the point ui_hot in the colour A: reversed, but for its plain LGREY ----
 hub_words:
@@ -120,6 +129,7 @@ hw_put:
 
 hub_update:
     inc ui_flash
+    jsr pointer_move
     lda ui_flash
     and #7
     bne hu_input
@@ -200,16 +210,14 @@ hu_kgo:
     jsr hub_goto
     jmp hu_open
 
-; ---- the point A is the chosen one: the frame, the plate and the panel go to it ----
+; ---- the point A is the chosen one: the hand, the plate and the panel go to it ----
 hub_goto:
     pha
-    lda #FRAME_OFF
-    jsr hub_frame
-    lda #LGREY           ; a word loses its colour (MENU has none to lose when a point had the frame)
+    lda #LGREY           ; a word loses its colour (MENU has none to lose when the hand was out)
     jsr hub_words
     pla
     sta ui_hot
-    jsr hub_frame_new
+    jsr hub_point
     jsr hub_label
     jmp hub_info
 

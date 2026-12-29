@@ -213,6 +213,7 @@ text_mode:
     lda #0
     sta firehold         ; a press the old screen saw does not choose on the new one
     sta fire_now
+    jsr pointer_hide
     jsr picture_off
     +text_mode_done
 
