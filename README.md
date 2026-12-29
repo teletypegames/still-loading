@@ -100,8 +100,9 @@ plays four years, and after every step the state's hash has to equal Go's.
 ACME has no linker: a game pulls files in with `!src "lib/still-loading-core/core/<file>.asm"` where it wants them, and
 assembles from its own root: `core/rules.asm`, `core/screens.asm` and `core/wall.asm`, which pull in the rest, and one by
 one `core/base/defs.asm`, `core/base/disk.asm`, `core/base/songs.asm`, `core/picture/*.asm`, `core/test/screen.asm` and
-what it needs of `core/gen/`. Its Makefile has `include lib/still-loading-core/still-loading-core.mk`,
-`$(STILL_LOADING_CORE_SRCS)` among the program's dependencies and `$(STILL_LOADING_CORE_FLAGS)` (`-I`) in its call of ACME.
+what it needs of `core/gen/`. The path is fixed: those three name
+their files from `lib/still-loading-core/` on, so a plain `acme main.asm` is enough. Its Makefile has
+`include lib/still-loading-core/still-loading-core.mk` and `$(STILL_LOADING_CORE_SRCS)` among the program's dependencies.
 A new file of a window goes into the folder of its part, and its row into `core/screens.asm`.
 [acmelib](https://git.teletypegames.org/libs/acmelib) lies beside it in `lib/acmelib/`: the chip and colour names,
 `print_text`, `row_ptr`, `clear_screen`, `mul40lo` / `mul40hi`, `start_edge`, the tracker, the effects, the splash.

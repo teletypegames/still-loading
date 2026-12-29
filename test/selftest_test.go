@@ -37,7 +37,18 @@ func acme(t *testing.T, source string, defines ...string) ([]byte, map[string]ui
 	t.Helper()
 	directory := t.TempDir()
 	programPath, listPath := filepath.Join(directory, "test.prg"), filepath.Join(directory, "sym.txt")
-	arguments := append(defines, "-f", "cbm", "-DAUTOPLAY=1", "-l", listPath, "-o", programPath, source)
+	game := t.TempDir() // core/rules.asm names its files as a game sees them
+	root, problem := filepath.Abs("..")
+	if problem != nil {
+		t.Fatal(problem)
+	}
+	if problem := os.Mkdir(filepath.Join(game, "lib"), 0o755); problem != nil {
+		t.Fatal(problem)
+	}
+	if problem := os.Symlink(root, filepath.Join(game, "lib", "still-loading-core")); problem != nil {
+		t.Fatal(problem)
+	}
+	arguments := append(defines, "-I", game, "-f", "cbm", "-DAUTOPLAY=1", "-l", listPath, "-o", programPath, source)
 	command := exec.Command("acme", arguments...)
 	command.Dir = ".."
 	if output, problem := command.CombinedOutput(); problem != nil {
