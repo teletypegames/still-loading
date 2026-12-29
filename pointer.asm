@@ -4,7 +4,7 @@
 ; a point to the next
 ; -----------------------------------------------------------
 POINTER_PTRS = SCREEN + $3f8
-POINTER_LEFT = (24 + 2) / 2 ; the sprite's column * 2 where the fingertip is in the picture's first cell
+POINTER_LEFT = (24 + 2) / 2 ; half the sprite's x when the fingertip is in the picture's first column
 POINTER_TOP  = 50 + HUB_ROW * 8
 POINTER_ON   = %00000011
 
