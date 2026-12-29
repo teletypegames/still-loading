@@ -141,6 +141,10 @@
       "wrapper": "acme",
       "path": "gfx/pic_work.asm"
     },
+    "assets_src/pointer.aseprite": {
+      "wrapper": "acme",
+      "path": "gfx/pointer.asm"
+    },
     "assets_src/year_digits.aseprite": {
       "path": "gfx/year_digits.asm",
       "wrapper": "acme",

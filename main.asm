@@ -262,6 +262,7 @@ irq_text:
 !src "pic.asm"
 !ifndef AUTOPLAY {
 !src "keys.asm"
+!src "pointer.asm"
 !src "lib/still-loading-core/core/screens.asm"
 !src "lib/still-loading-core/core/base/disk.asm"
 !src "music.asm"
@@ -310,6 +311,8 @@ lowpic_end:
 ; ---- the end of the program lies after the text screen, where it is loaded ----
 * = TOPCODE
 !src "lib/still-loading-core/core/wall.asm"
+!align 63, 0             ; the hand: two sprites, its white and its black (VIC bank 3)
+!src "gfx/pointer.asm"
 !if * > TOPCODE + $400 {
     !error "the program after the text screen takes more than 1K"
 }

@@ -17,7 +17,7 @@ RASTER_LINE = VIC_RASTER
     lda (ptr1),y
 }
 
-; ---- the garage: its colour codes and tables; the frame's bit pair is %11, the colour RAM's ----
+; ---- the garage: its colour codes and tables ----
 HUB_YELLOW  = YELLOW
 HUB_BLUE    = BLUE
 HUB_OFF     = GREY
@@ -25,7 +25,6 @@ HUB_DAY     = RED
 HUB_DAY_OFF = LGREY
 !macro hub_tables {
 pulse:     !byte ORANGE, LRED, YELLOW, WHITE, WHITE, WHITE, YELLOW, LRED
-hub_ink:   !byte 0       ; the frame's colour now
 }
 
 ; ---- the garage's picture into HUB_ROWS rows from HUB_ROW on (pic_row and pic_h are set) ----
@@ -95,25 +94,6 @@ hub_ink:   !byte 0       ; the frame's colour now
     eor (ptr4),y
     sta (ptr4),y
 .done:
-}
-
-; ---- the frame's colour in the cell of column ui_j ----
-!macro hub_frame_ink {
-    ldy ui_j
-    lda hub_ink
-    sta (ptr4),y
-    lda tmp3
-    cmp #FRAME_INK
-    bne .bitmap
-    rts
-.bitmap:
-}
-
-; ---- the frame's colour becomes A ----
-!macro hub_pulse_frame {
-    sta hub_ink
-    lda #FRAME_INK
-    jmp hub_frame
 }
 
 ; ---- the end of text_mode: wait until the whole screen shows text ----

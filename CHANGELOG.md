@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0 — 2026-12-29
+
+- A white hand points at the spot you stand on in the garage, instead of a pulsing frame over the picture; it glides from one to the next
+
 ## 1.10.2 — 2026-12-29
 
 - The main menu is one column in the middle of the screen; it scrolls, and arrows above and below show that there is more

@@ -20,9 +20,8 @@ VIC_BANK3   = $00        ; $dd00 bits 0-1
 CLS_COLOR = LGREY
 DIM       = DGREY        ; faint text
 STATE     = $c000        ; the state of a year: $c000-$c77f
-HUBSAVE   = $fcc0        ; 336: what the frame in the garage covers (RAM under the KERNAL, the bitmap's rows 23-24: no
-                         ; picture reaches them while the hub shows)
-HUBKEEP   = $f680         ; 1200: the colours of the garage's picture (the bitmap's rows 18-21, the same way)
+HUBKEEP   = $f680         ; 1200: the colours of the garage's picture (RAM under the KERNAL, the bitmap's
+                         ; rows 18-21: no picture reaches them while the hub shows)
 CATSAVE   = $fb30         ; 48: the cat without its tail
 TOPCODE   = $cc00        ; 1K of the program after the text screen
 HIPICS    = $d800        ; 2K of packed pictures in the RAM under the I/O area
