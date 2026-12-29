@@ -120,7 +120,7 @@ var hungarian = map[string][]string{
 	"txt_ev_expo":   {""},
 	"txt_ev_auc":    {"Aukció: "},
 	"txt_ev_sale":   {"Eladás: "},
-	"txt_ev_bench":  {"Javítás: "},
+	"txt_ev_bench":  {"Asztal: "},
 	"txt_ev_end":    {"Szilveszter"},
 
 	// titles
@@ -150,6 +150,7 @@ var hungarian = map[string][]string{
 	"txt_t_expo":     {"A standod"},
 	"txt_t_car":      {"Autó - bolhapiacok"},
 	"txt_t_cal":      {"Naptár"},
+	"txt_t_diary":    {"Mit csináltál"},
 	"txt_t_year":     {"Új év"},
 	"txt_t_records":  {"Ranglista"},
 	"txt_t_story":    {"Történet"},
@@ -162,14 +163,16 @@ var hungarian = map[string][]string{
 	// the hub
 	"tx_loc": {"", "", "javít", "BidBox", "expo"},
 	"tx_hot": {
-		"Plakát: a következő retro expo", "Naptár: a következő esemény", "Polc: a tárgyaid, a grálok",
+		"Plakát: retro expo", "Naptár: az események", "Polc: a tárgyaid, a grálok",
 		"Telefon: cserék", "PC: BidBox aukciók", "Munkaasztal", "Autó: bolhapiacok",
+		"Fénykép: Alex és Lili", "Tábla: mit csináltál",
 		"A következő eseményhez", "A főmenü",
 	},
 	"tx_hand": {
-		"Plakát: az expo asztalára", "Naptár: a következő esemény", "Polc: vissza a helyére",
+		"Plakát: az expo asztalára", "Naptár: az események", "Polc: vissza a helyére",
 		"Telefon: kinek kellene?", "PC: eladás a BidBoxon", "Munkaasztal: javítás",
-		"Autó: a piaci standra", "A következő eseményhez", "A főmenü",
+		"Autó: a piaci standra",
+		"Fénykép: Alex és Lili", "Tábla: mit csináltál", "A következő eseményhez", "A főmenü",
 	},
 	"txt_next":    {"[Köv.]"},
 	"txt_menu":    {"[Menü]"},
@@ -375,6 +378,10 @@ var hungarian = map[string][]string{
 	"txt_cal_next":  {"Köv. esemény"},
 	"txt_cal_month": {"Köv. hónap"},
 
+	// the photo of the family, the slate
+	"txt_fm_none":  {"Nincs semmi betervezve."},
+	"txt_dg_empty": {"Még semmi. Fiatal az év."},
+
 	// the title
 	"txt_tagline":     {"Retro élet 2027-ben"},
 	"txt_ti_continue": {"Folytatás"},
@@ -458,6 +465,12 @@ var hungarian = map[string][]string{
 	"txt_gl_done": {"[x] "},
 	"txt_gl_open": {"[ ] "},
 	"txt_gl_note": {"Mindegyik, az évben először,\negy pont hírnevet ér."},
+	"tx_did": {
+		"Vettem:", "Licit:", "Nyertem:", "Elvitték:", "Feltettem:", "Eladtam:", "Nem kelt el:",
+		"Az asztalon:", "Kész:", "Csere:", "Telefon:", "Velük:", "Kimaradt:", "Munka:", "Ott voltam:",
+		"Foglaltam:", "Standot foglaltam", "Dobozt vettem", "Eladtam a standon", "Bővült a garázs",
+		"Bolhapiacon jártam",
+	},
 	"tx_goal": {
 		"Adj el valamit a BidBoxon", "Fejezz be egy javítást", "Legyen standod egy bolhapiacon",
 		"Állíts ki egy expón", "Köss üzletet egy gyűjtővel",

@@ -370,9 +370,12 @@ lgl_bad:
 ; ============================================================
 ; a saved year: the SAVE_PAGES pages of STATE
 ; ============================================================
-SAVE_PAGES = 5
+SAVE_PAGES = 6           ; the first versions saved one less, without the diary
 SAVE_PICKS = 6           ; the items chosen for a stand or the expo (ui_pick)
-SAVE_ID    = $5301       ; "s" and the format's version: a new one when the year's state changes
+SAVE_ID    = $5302       ; "s" and the format's version: a new one when the year's state changes
+SAVE_ID_FIRST = SAVE_ID - 1 ; with SAVE_PAGES - 1 pages
+
+sv_pages:  !byte 0       ; the pages of the year in hand
 
 ; ---- carry set when the year could not be written ----
 year_save:
@@ -394,6 +397,8 @@ ysv_pick:
     sta sv_id
     lda #>SAVE_ID
     sta sv_id+1
+    lda #SAVE_PAGES
+    sta sv_pages
     lda #>STATE
     jsr year_sum
     lda v_lo
@@ -434,14 +439,20 @@ yld_failed:
 yld_there:
     ldx #YEAR_DAMAGED
     lda dk_end
-    cmp #<(LOADBUF + SAVE_PAGES * $100)
     bne yld_failed
     lda dk_end+1
-    cmp #>(LOADBUF + SAVE_PAGES * $100)
+    sec
+    sbc #>LOADBUF
+    sta sv_pages
+    sec
+    sbc #SAVE_PAGES - (SAVE_ID - $5300)
+    cmp LOADBUF + sv_id - STATE ; the format goes with the length
     bne yld_failed
-    lda LOADBUF + sv_id - STATE
+    cmp #<SAVE_ID_FIRST
+    beq yld_format
     cmp #<SAVE_ID
     bne yld_failed
+yld_format:
     lda LOADBUF + sv_id - STATE + 1
     cmp #>SAVE_ID
     bne yld_failed
@@ -462,6 +473,11 @@ yld_copy:
 }
     inx
     bne yld_copy
+    lda sv_pages
+    cmp #SAVE_PAGES
+    beq yld_diary
+    stx dg_count         ; (X = 0) none in that format
+yld_diary:
     lda sv_rng
     sta rng
     lda sv_rng+1
@@ -487,10 +503,10 @@ year_sum:
     sta ptr1
     sta v_lo
     sta v_hi
-    ldx #SAVE_PAGES
+    ldx sv_pages
     ldy #0
 ysm_loop:
-    cpx #SAVE_PAGES      ; sv_sum lies on the first page
+    cpx sv_pages         ; sv_sum lies on the first page
     bne ysm_add
     cpy #<sv_sum
     beq ysm_next

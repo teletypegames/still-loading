@@ -54,8 +54,8 @@ var ScreenTexts = []Text{
 	{"txt_ev_month", "Month end"},
 	{"txt_ev_market", "Flea market"},
 	{"txt_ev_expo", ""},
-	{"txt_ev_auc", "Auction: "},
-	{"txt_ev_sale", "Selling: "},
+	{"txt_ev_auc", "BidBox: "},
+	{"txt_ev_sale", "Sale: "},
 	{"txt_ev_bench", "Bench: "},
 	{"txt_ev_end", "New Year's Eve"},
 
@@ -86,6 +86,7 @@ var ScreenTexts = []Text{
 	{"txt_t_expo", "Your booth"},
 	{"txt_t_car", "Car - flea markets"},
 	{"txt_t_cal", "Calendar"},
+	{"txt_t_diary", "What you did"},
 	{"txt_t_year", "A new year"},
 	{"txt_t_years", "Which year?"},
 	{"txt_t_records", "Hall of records"},
@@ -258,7 +259,7 @@ var ScreenTexts = []Text{
 	{"txt_tr_youpay", "You pay "},
 	{"txt_tr_grail", "A grail of the year!"},
 	{"txt_tr_better", "Fine. A better deal."},
-	{"txt_tr_cant", "You cannot take it: cash, room, Alex."},
+	{"txt_tr_cant", "You cannot: cash, room or Alex."},
 	{"txt_tr_accept", "Accept"},
 	{"txt_tr_counter", "Ask for a better deal"},
 	{"txt_tr_decline", "Decline"},
@@ -300,6 +301,10 @@ var ScreenTexts = []Text{
 	{"txt_cal_head", " Mo   Tu   We   Th   Fr   Sa   Su"},
 	{"txt_cal_next", "Next event"},
 	{"txt_cal_month", "Next month"},
+
+	// the photo of the family, the slate
+	{"txt_fm_none", "Nothing planned."},
+	{"txt_dg_empty", "Nothing yet. The year is young."},
 
 	// the title
 	{"txt_tagline", "A retro life in 2027"},
@@ -376,9 +381,10 @@ var ScreenTexts = []Text{
 // ScreenTables are the words a screen picks by a number.
 var ScreenTables = []TextTable{
 	{"tx_loc", []string{"", "", "bench", "BidBox", "expo"}},
-	{"tx_hot", []string{"Poster: the next retro expo", "Calendar: next event", "Shelf: your items, the grails", "Phone: trades", "PC: BidBox auctions", "Workbench", "Car: flea markets", "To the next event", "The main menu"}},
-	{"tx_hand", []string{"Poster: on the expo table", "Calendar: next event", "Shelf: put it back", "Phone: ask who wants it", "PC: sell it on BidBox", "Workbench: fix it", "Car: on the market stand", "To the next event", "The main menu"}},
-	{"tx_karl", []string{"\"Kid! Welcome to the hobby.\nThe joystick walks the garage, fire\nopens a spot, hold it to go back.\nTake a machine off the shelf and\ncarry it to the bench or the PC.\nBuy low, fix it, sell dear.\"", "\"That one on your shelf needs work.\nTake it to the bench: a clean tests\nit, a recap lifts the condition.\nA fixed machine sells for more.\"", "\"Now that's a nice machine! List it\non BidBox with a reserve, or book a\nstand at the next flea market. The\nhot category pays the most.\"", "\"Alex and Lili have plans this week.\nThe machines will wait, the kids\nwon't. Miss too much, and Alex says\nno to the big buys.\"", "\"The expo is coming! Put up to six\nmachines on the table: a computer,\na drive and a monitor draw a crowd.\nIt makes your name, too.\""}},
+	{"tx_hot", []string{"Poster: the next retro expo", "Calendar: the events", "Shelf: your items, the grails", "Phone: trades", "PC: BidBox auctions", "Workbench", "Car: flea markets", "Photo: Alex and Lili", "Slate: what you did", "To the next event", "The main menu"}},
+	{"tx_hand", []string{"Poster: on the expo table", "Calendar: the events", "Shelf: put it back", "Phone: ask who wants it", "PC: sell it on BidBox", "Workbench: fix it", "Car: on the market stand", "Photo: Alex and Lili", "Slate: what you did", "To the next event", "The main menu"}},
+	{"tx_karl", []string{"\"Kid! Welcome to the hobby.\nThe joystick walks the garage, fire\nopens a spot, hold it to go back.\nTake a machine off the shelf and\ncarry it to the bench or the PC.\nBuy low, fix it, sell dear.\"", "\"That one on your shelf needs work.\nTake it to the bench: a clean tests\nit, a recap lifts the condition.\nA fixed machine sells for more.\"", "\"Now that's a nice machine! List it\non BidBox with a reserve, or book a\nstand at the next flea market. The\nhot category pays the most.\"", "\"Alex and Lili have plans soon.\nThe machines will wait, the kids\nwon't. Miss too much, and Alex says\nno to the big buys.\"", "\"The expo is coming! Put up to six\nmachines on the table: a computer,\na drive and a monitor draw a crowd.\nIt makes your name, too.\""}},
+	{"tx_did", []string{"Bought", "Bid on", "Won", "Lost", "Listed", "Sold", "Unsold", "On the bench:", "Bench done:", "Traded for", "Called about", "With them:", "Missed:", "Work:", "At the", "Booth at", "Booked a stand", "Bought a mystery box", "Sold at the stand", "Extended the garage", "At the flea market"}},
 	{"tx_goal", []string{"Sell an item on BidBox", "Finish a bench job", "Run a stand at a flea market", "Show at an expo", "Make a deal with a collector"}},
 	{"tx_verdict", []string{"a good buy", "fair", "too dear"}},
 	{"tx_place", []string{"Garage", "BidBox", "Workbench", "Phone", "Flea market", "Retro expo", "Home", "Office"}},

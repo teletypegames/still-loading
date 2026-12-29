@@ -176,7 +176,10 @@ title_longer:
     sta ui_len
 tl_set:
     +sfx SFX_MOVE
+    jsr title_length
+    jmp menu_draw
 title_length:
+    jsr bar_off
     +say 16, TI_RIGHT, LGREY, txt_ti_length
     +ink WHITE
     ldx ui_len
@@ -306,6 +309,8 @@ year_start:
     jsr new_year
     jsr cash_seen
     jsr music_stop
+    lda #0
+    sta dg_count
     lda #1
     sta in_year
     sta year_open

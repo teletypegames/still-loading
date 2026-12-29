@@ -5,11 +5,11 @@
 
 INFO_ROW = 19
 
-info_lo:      !byte <info_expo, <info_calendar, <info_shelf, <info_phone, <info_pc, <info_bench, <info_car, <info_next, <info_menu
-info_hi:      !byte >info_expo, >info_calendar, >info_shelf, >info_phone, >info_pc, >info_bench, >info_car, >info_next, >info_menu
+info_lo:      !byte <info_expo, <info_calendar, <info_shelf, <info_phone, <info_pc, <info_bench, <info_car, <info_family, <info_diary, <info_next, <info_menu
+info_hi:      !byte >info_expo, >info_calendar, >info_shelf, >info_phone, >info_pc, >info_bench, >info_car, >info_family, >info_diary, >info_next, >info_menu
 ; row 21 with an item in the hand
-info_hand_lo: !byte <hand_info_expo, <hand_info_day, <info_none, <hand_info_phone, <hand_info_pc, <hand_info_bench, <hand_info_car, <hand_info_day, <info_menu
-info_hand_hi: !byte >hand_info_expo, >hand_info_day, >info_none, >hand_info_phone, >hand_info_pc, >hand_info_bench, >hand_info_car, >hand_info_day, >info_menu
+info_hand_lo: !byte <hand_info_expo, <hand_info_day, <info_none, <hand_info_phone, <hand_info_pc, <hand_info_bench, <hand_info_car, <info_none, <info_none, <hand_info_day, <info_menu
+info_hand_hi: !byte >hand_info_expo, >hand_info_day, >info_none, >hand_info_phone, >hand_info_pc, >hand_info_bench, >hand_info_car, >info_none, >info_none, >hand_info_day, >info_menu
 
 ; ---- the panel of the point ui_hot ----
 hub_info:
@@ -338,16 +338,22 @@ print_theme:
 
 ; ---- the coming days ----
 info_calendar:
+    lda #UPCOMING_OTHERS
+    sta ui_upcoming
     lda #3
     ldx #INFO_ROW
     jmp print_upcoming
 hand_info_day:
+    lda #UPCOMING_ALL
+    sta ui_upcoming
     lda #1
     ldx #INFO_ROW + 2
     jmp print_upcoming
 
 ; ---- the next day in the calendar, the next small goal ----
 info_next:
+    lda #UPCOMING_ALL
+    sta ui_upcoming
     lda #1
     ldx #INFO_ROW
     jsr print_upcoming
@@ -365,6 +371,29 @@ inx_print:
     +say INFO_ROW + 2, 1, LGREY, txt_tip_goal
     ldx ui_j
     +prtab tx_goal_lo, tx_goal_hi
+    rts
+
+; ---- the diary's newest three ----
+info_diary:
+    lda #0
+    sta ui_i
+idy_row:
+    ldx ui_i
+    cpx dg_count
+    beq idy_done
+    txa
+    clc
+    adc #INFO_ROW
+    sta prow
+    lda #1
+    sta pcol
+    +ink WHITE
+    jsr diary_line
+    inc ui_i
+    lda ui_i
+    cmp #3
+    bne idy_row
+idy_done:
     rts
 
 ; ---- what the main menu is for ----

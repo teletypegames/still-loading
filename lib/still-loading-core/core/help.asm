@@ -14,7 +14,7 @@ HINT_BUY    = 32         ; little on the shelf
 NUM_HINTS   = 6
 
 ; the garage point where each hint switches something on
-hint_point: !byte HOT_CALENDAR, HOT_BENCH, HOT_POSTER, HOT_CAR, HOT_PC, HOT_PC
+hint_point: !byte HOT_FAMILY, HOT_BENCH, HOT_POSTER, HOT_CAR, HOT_PC, HOT_PC
 
 hint_mask:  !byte 0
 hint_hot:   !byte 0      ; bit per garage point with something to do
@@ -206,8 +206,7 @@ kp_yes:
 
 karl_screen:
     stx ui_i
-    +screen PLACE_PHONE, txt_t_karl
-    +setpic PIC_PHONE, 12
+    +window PLACE_PHONE, txt_t_karl, 3, 12
     +sfx SFX_FAMILY
     +at 4, 3
     +ink LBLUE
@@ -226,7 +225,7 @@ goal_screen:
     sta gs_new           ; the new ones
     lda g_goals
     sta ui_goalsseen
-    +screen PLACE_GARAGE, txt_t_goals
+    +window PLACE_GARAGE, txt_t_goals, 2, 15
     +sfx SFX_CASH
     +say 3, 3, YELLOW, txt_gl_head
     lda #0

@@ -22,17 +22,28 @@ print_workline:
     +prtab tx_workline_lo, tx_workline_hi
     rts
 
-; ---- "press fire" at row 22 and back to the hub on fire ----
+; ---- "continue" at row 22, or above the window's last row: back to the garage ----
 ok_menu:
     +ink LGREY
-    +optback 22, 3, answer_done, txt_continue
+    ldx #22
+    lda win_top
+    beq okm_row
+    ldx win_last
+    dex
+okm_row:
+    stx okm_at
+    jsr menu_opt
+okm_at:
+    !byte 22, 3
+    !word answer_done, txt_continue
+    jsr menu_back
     jmp menu_start
 
 ; ============================================================
 ; the month's end
 ; ============================================================
 month_screen:
-    +screen PLACE_GARAGE, txt_t_month
+    +window PLACE_GARAGE, txt_t_month, 2, 18
     jsr title_more
     ldx pe_a
     +prtab tx_monthname_lo, tx_monthname_hi
@@ -50,40 +61,29 @@ month_screen:
     +at 5, 28
     +ink LRED
     +prmoney p_monthout
-    +say 7, 3, WHITE, txt_m_cash
-    +at 7, 28
+    +say 6, 3, WHITE, txt_m_cash
+    +at 6, 28
     +ink LGREEN
     +prmoney g_cash
-    +say 8, 3, LGREY, txt_m_coll
-    +at 8, 28
+    +say 7, 3, LGREY, txt_m_coll
+    +at 7, 28
     +ink WHITE
     jsr collection_value
     jsr print_vmoney
-    +say 9, 3, LGREY, txt_grails
-    +at 9, 28
+    +say 8, 3, LGREY, txt_grails
+    +at 8, 28
     +ink WHITE
     jsr print_grails
-    +say 11, 3, LGREY, txt_famlately
-    jsr print_hist
-    +say 12, 3, LGREY, txt_consent
-    jsr print_consent
-    +at 14, 3
-    +ink LBLUE
-    ldx g_alex
-    +prtab tx_alexline_lo, tx_alexline_hi
-    +at 15, 3
-    +ink LBLUE
-    ldx g_lili
-    +prtab tx_lililine_lo, tx_lililine_hi
+    jsr family_moods
     jsr cash_neg
     bcs ms_debt
     jmp ok_menu
 ms_debt:
-    +say 17, 3, LRED, txt_m_debt
-    +at 18, 3
+    +say 13, 3, LRED, txt_m_debt
+    +at 14, 3
     +prc txt_m_debt2
     +ink LGREY
-    +opt 20, 3, force_list, txt_m_sell
+    +opt 17, 3, force_list, txt_m_sell
     jmp menu_start
 
 ; ---- v = the estimate of everything owned (capped at 65535) ----
@@ -121,17 +121,17 @@ cv_next:
 
 ; ---- in debt: pick what goes at 60% ----
 force_list:
-    +screen PLACE_GARAGE, txt_t_force
     lda #$ff
     jsr collect_items
+    +window PLACE_GARAGE, txt_t_force, 2, 0
     lda ui_count
     bne fl_some
     jsr check_bankrupt
     jmp album_open
 fl_some:
-    lda #4
+    lda #3
     sta list_row0
-    lda #16
+    lda #0
     sta list_rows
     lda #<force_line
     sta listvec
@@ -170,47 +170,33 @@ force_pick:
 ; news, a grail rumour
 ; ============================================================
 news_screen:
-    +screen PLACE_GARAGE, txt_wire
-    +setpic PIC_NEWS, 12
-    +ink LGREY
-    ldx #3
-    jsr box_row
-    ldx #10
-    jsr box_row
-    +at 5, 4
+    +window PLACE_GARAGE, txt_wire, 2, 10
+    +at 3, 3
     +ink WHITE
     ldx pe_a
     +prtab tx_news1_lo, tx_news1_hi
-    +at 6, 4
+    +at 4, 3
     ldx pe_a
     +prtab tx_news2_lo, tx_news2_hi
-    +at 7, 4
+    +at 5, 3
     ldx pe_a
     +prtab tx_news3_lo, tx_news3_hi
-    +at 9, 4
+    +at 7, 3
     +ink LGREEN
     ldx pe_a
     +prtab tx_newstag_lo, tx_newstag_hi
-    +ink LGREY
-    +optback 22, 3, answer_done, txt_continue
-    jmp menu_start
-
-; ---- a line of '=' on row X ----
-box_row:
-    lda #$3d
-    jmp hline
+    jmp ok_menu
 
 rumour_screen:
-    +screen PLACE_GARAGE, txt_t_rumour
-    +setpic PIC_PHONE, 12
-    +say 4, 3, WHITE, txt_rum1
-    +at 6, 5
+    +window PLACE_GARAGE, txt_t_rumour, 2, 11
+    +say 3, 3, WHITE, txt_rum1
+    +at 5, 5
     +ink YELLOW
     ldx p_item
     lda li_type,x
     jsr print_item
-    +say 8, 3, WHITE, txt_rum2
-    +say 10, 3, LGREY, txt_rum3
+    +say 7, 3, WHITE, txt_rum2
+    +say 8, 3, LGREY, txt_rum3
     ldx p_item
     lda li_start_lo,x
     sta v_lo
@@ -224,7 +210,7 @@ rumour_screen:
 ; a clash
 ; ============================================================
 clash_screen:
-    +screen PLACE_GARAGE, txt_t_clash
+    +window PLACE_GARAGE, txt_t_clash, 3, 19
     +say 3, 2, WHITE, txt_cl_two
     +say 5, 2, YELLOW, txt_cl_a
     +ink WHITE
@@ -299,6 +285,23 @@ clash_b:
 clash_c:
     lda #2
 clash_go:
+    pha
+    cmp #1               ; the day not gone to: is it the family's?
+    beq clg_first
+    bcs clg_choose       ; to both
+    jsr pe2_evt
+    jmp clg_missed
+clg_first:
+    jsr pe_evt
+clg_missed:
+    lda e_type
+    cmp #EV_FAMILY
+    bne clg_choose
+    ldx #DID_MISS
+    lda e_a
+    jsr diary_free
+clg_choose:
+    pla
     jsr choose
     +sfx SFX_OK
     jmp show_pending
@@ -713,7 +716,9 @@ haggle_adjust:
     bcs ha2_done         ; at its end ($ff below 0)
     sta ui_offer
     +sfx SFX_MOVE
-    jmp offer_draw
+    jsr bar_off
+    jsr offer_draw
+    jmp menu_draw
 ha2_done:
     rts
 
@@ -813,6 +818,10 @@ haggle_say:
     bmi ho_end
     beq ho_down
 ho_bought:
+    ldy ui_item
+    ldx #DID_BUY
+    lda st_type,y
+    jsr diary_cash
     lda #0
     sta ui_msg
     +sfx SFX_CASH
@@ -888,6 +897,8 @@ box_screen:
 box_buy:
     jsr box
     bcc bb_no
+    ldx #DID_BOX
+    jsr diary_cash
     +sfx SFX_OK
     jmp market_screen
 bb_no:
@@ -931,8 +942,7 @@ ex2_menu:
 ; BidBox: won, the last minute, lost; a sale
 ; ============================================================
 aucwon_screen:
-    +screen PLACE_BIDBOX, txt_t_auction
-    +setpic PIC_AUCTION, 12
+    +window PLACE_BIDBOX, txt_t_auction, 2, 10
     +sfx SFX_CASH
     +say 3, 3, LGREEN, txt_au_won
     +at 5, 5
@@ -951,7 +961,7 @@ aucwon_screen:
     jmp ok_menu
 
 auclast_screen:
-    +screen PLACE_BIDBOX, txt_t_auction
+    +window PLACE_BIDBOX, txt_t_auction, 2, 16
     +at 3, 3
     +ink WHITE
     ldx pe_a
@@ -986,7 +996,7 @@ auclast_screen:
     tax
     +prtab tx_bidderblurb_lo, tx_bidderblurb_hi
     +ink LGREY
-    +opt 12, 3, raise0, txt_au_raise
+    +opt 11, 3, raise0, txt_au_raise
     +ink LGREEN
     lda p_price
     clc
@@ -997,7 +1007,7 @@ auclast_screen:
     sta v_hi
     jsr print_vmoney
     +ink LGREY
-    +opt 13, 3, raise1, txt_au_raise
+    +opt 12, 3, raise1, txt_au_raise
     +ink LGREEN
     lda p_price
     clc
@@ -1008,8 +1018,8 @@ auclast_screen:
     sta v_hi
     jsr print_vmoney
     +ink LGREY
-    +opt 14, 3, raise_no, txt_au_letgo
-    +say 17, 3, DIM, txt_au_feenote
+    +opt 13, 3, raise_no, txt_au_letgo
+    +say 15, 3, DIM, txt_au_feenote
     jmp menu_start
 raise0:
     lda #0
@@ -1024,8 +1034,7 @@ raise_go:
     jmp show_pending
 
 auclost_screen:
-    +screen PLACE_BIDBOX, txt_t_auction
-    +setpic PIC_AUCTION, 12
+    +window PLACE_BIDBOX, txt_t_auction, 2, 7
     +sfx SFX_BAD
     +at 3, 3
     +ink LRED
@@ -1042,8 +1051,7 @@ al_outbid:
     jmp ok_menu
 
 sale_screen:
-    +screen PLACE_BIDBOX, txt_t_sale
-    +setpic PIC_AUCTION, 12
+    +window PLACE_BIDBOX, txt_t_sale, 2, 11
     +at 3, 3
     +ink WHITE
     ldx p_item
@@ -1082,8 +1090,7 @@ sa_done:
 ; the bench's result
 ; ============================================================
 benchres_screen:
-    +screen PLACE_BENCH, txt_t_bench
-    +setpic PIC_BENCH, 13
+    +window PLACE_BENCH, txt_t_bench, 2, 14
     +at 3, 3
     +ink WHITE
     ldx p_item
@@ -1127,7 +1134,7 @@ br_done:
 ; a trade offer on the phone
 ; ============================================================
 trade_screen:
-    +screen PLACE_PHONE, txt_t_trade
+    +window PLACE_PHONE, txt_t_trade, 2, 18
     +say 3, 2, LGREY, txt_tr_from
     +ink WHITE
     ldx p_coll
@@ -1209,17 +1216,20 @@ tr_m2:
     +sayc LRED, txt_tr_cant
 tr_opts:
     +ink LGREY
-    +opt 16, 3, trade_accept, txt_tr_accept
+    +opt 15, 3, trade_accept, txt_tr_accept
     lda p_countered
     bne tr_nocounter
-    +opt 17, 3, trade_counter, txt_tr_counter
+    +opt 16, 3, trade_counter, txt_tr_counter
 tr_nocounter:
-    +opt 18, 3, trade_decline, txt_tr_decline
+    +opt 17, 3, trade_decline, txt_tr_decline
     jmp menu_start
 
 trade_accept:
     jsr accept
     bcc ta_no
+    ldx #DID_TRADE
+    lda p_histype
+    jsr diary_cash
     +sfx SFX_CASH
     lda #0
     sta ui_msg
@@ -1238,8 +1248,8 @@ trade_counter:
     jmp trade_screen
 tc_no:
     +sfx SFX_BAD
-    +screen PLACE_PHONE, txt_t_trade
-    +say 4, 3, LRED, txt_tr_hungup
+    +window PLACE_PHONE, txt_t_trade, 2, 7
+    +say 3, 3, LRED, txt_tr_hungup
     lda #0
     sta ui_msg
     jmp ok_menu
@@ -1309,10 +1319,16 @@ famreq_yes:
     +sfx SFX_FAMILY
     lda #1
     jsr family_answer
+    ldx #DID_HOME
+    lda pe_a
+    jsr diary_cash
     jmp answer_done
 famreq_no:
     lda #0
     jsr family_answer
+    ldx #DID_MISS
+    lda pe_a
+    jsr diary_free
     jmp answer_done
 
 overtime_screen:
@@ -1335,6 +1351,9 @@ ot_yes:
     +sfx SFX_CASH
     lda #1
     jsr overtime_answer
+    ldx #DID_WORK
+    lda pe_a
+    jsr diary_cash
     jmp answer_done
 ot_no:
     +sfx SFX_FAMILY

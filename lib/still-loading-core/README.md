@@ -31,6 +31,9 @@ contract below.
 | `core/text.asm` | printing: `+say`, `+sayc`, `+prc`, `+prtab` take their arguments after the `jsr` |
 | `core/texts.asm` | the intro's variables |
 | `core/ui.asm`, `hub.asm`, `info.asm`, `help.asm`, `screens.asm`, `shop.asm`, `title.asm`, `story.asm` | menus and screens |
+| `core/window.asm` | `+window`: a screen of the garage in a window that rises over its picture; the bar over the selected row. `+screen` is a place of its own, on the whole screen |
+| `core/diary.asm`, `family.asm` | the slate (what was done, day by day) and the photo of the family |
+| `core/life.asm` | the cat's tail and eyes, the car that backs out |
 | `core/pic_stream.asm`, `pic_colours.asm`, `pic_vars.asm`, `pic_table.asm`, `pic_band.asm` | the machine-independent parts of the picture code; `picture_off` takes the picture away before a new screen and before the disk works |
 | `core/disk.asm` | the files on the disk: the texts, the pictures, the records (`SL.REC`), the saved year (`SL.SAV`) |
 | `core/language.asm` | the choice of a language, at the start and from the main menu |
@@ -81,7 +84,8 @@ follow them (`BALL_MARK`, `IRON_MARK`); the games draw all of these in `gfx/acce
 
 ## The saved year
 
-`SL.SAV` holds the year's state (`SAVE_PAGES` pages) with an id and a checksum. Saving writes a new file (`SL.NEW`)
+`SL.SAV` holds the year's state and the diary (`SAVE_PAGES` pages) with an id and a checksum. A year of the first
+format (`SAVE_ID_FIRST`, a page less) is loaded too, with an empty diary. Saving writes a new file (`SL.NEW`)
 first and then puts it in the old one's place, so a failed save leaves the old year. Loading reads into `LOADBUF` and
 takes the year over only when it is whole. The format is the same on both machines. A change of the state's layout
 needs a new `SAVE_ID`.
@@ -120,6 +124,8 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 | `RASTER_LINE` | the raster line, its low byte: `picture_off` waits for it |
 | `KEY_BACK`, `KEY_RETURN` | the PETSCII of "back" and return |
 | `HUBSAVE` | 336 bytes: what the frame in the garage covers (42 cells for the largest) |
+| `HUBKEEP` | 1200 bytes: the colours of the garage's picture, for when a window closes |
+| `CATSAVE` | 48 bytes: the cells of the cat as the picture has them |
 | `HUB_YELLOW`, `HUB_BLUE`, `HUB_OFF`, `HUB_DAY`, `HUB_DAY_OFF` | colour codes in the garage's picture: the lamps, the PC's screen, a lamp that is out, a red day, a plain one |
 | `INS_BASS`, `INS_LEAD`, `INS_BELL` | the songs' instruments |
 
@@ -139,7 +145,9 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 | `text_mode_done` | the end of `text_mode`: wait until the whole screen shows text |
 
 **Routines:** `read_key` (sets `key`, and `joynew` for return and the cursor keys), `pic_draw`, `pic_at`, `pic_loaded`, `band_set`, `rl_get` (the pictures), `sfx_play` with a table entry
-for each `SFX_*`, and in `gfx/` the pictures `core/pic_table.asm` lists, `hub` (no `%11` in the cells of a frame, `frame_r0` … in `core/hub.asm`: that bit pair is the frame's), `year_digits` (ten characters, for the calendar on the wall), `glyph_t` and `glyph_g`.
+for each `SFX_*`, and in `gfx/` the pictures `core/pic_table.asm` lists, `hub` (no `%11` in the cells of a frame, `frame_r0` … in `core/hub.asm`: that bit pair is the frame's), `year_digits` (ten characters, for the calendar on the wall), `cat` (eighteen: masks for the cat's four tails, four cells each, and its two shut eyes; `%11` keeps the picture's dots, `%00` makes them black), `glyph_t` and `glyph_g`.
+
+**Characters:** a text character with `REVERSED` set is drawn reversed, the letters from `FIRST_ACCENT` on too.
 
 **Input:** the game sets `joyb` (held) and `joynew` (pressed this frame); `read_repeat` turns the stick's fire into a
 choice when it is released, or into `KEY_BACK` when it is held for `HOLD_FRAMES`. The return key chooses at once.
