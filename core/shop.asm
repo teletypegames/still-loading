@@ -144,6 +144,8 @@ bo_live:
     lda li_flags,x
     and #F_BARGAIN
     beq bo_cond
+    lda #1               ; before the name: the longest leaves no room behind it
+    sta pcol
     +sayc YELLOW, txt_bargain
 bo_cond:
     lda #21
