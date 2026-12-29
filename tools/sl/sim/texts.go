@@ -318,7 +318,6 @@ var ScreenTexts = []Text{
 	{"txt_ti_story", "Story"},
 	{"txt_ti_credits", "Credits"},
 	{"txt_ti_language", "Language"},
-	{"txt_ti_copy", "Teletype Games"},
 
 	// saving and loading a year
 	{"txt_sv_wait", "One moment..."},
@@ -445,6 +444,8 @@ var CreditsLines = []string{
 var OwnTexts = []Text{
 	{"txt_la_none", ""},
 	{"txt_la_logo", "S T I L L   L O A D I N G"},
+	{"txt_la_studio", "Teletype Games"},
+	{"txt_la_ask", "Language / Nyelv"},
 	{"txt_la_english", "English"},
 	{"txt_la_hungarian", "Magyar"},
 	{"txt_la_loading", "Loading..."},

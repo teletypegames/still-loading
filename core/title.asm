@@ -26,10 +26,12 @@ txt_presents: !scr "presents"
 ; ============================================================
 ; the title
 ; ============================================================
-TI_LEFT  = 4             ; the menu's two columns
-TI_RIGHT = 22
-TI_WORD_ROW = 22         ; what the disk answered
+TI_MENU_ROW = 17
+TI_MENU_ROWS = 5
+TI_WORD_ROW = 23         ; what the disk answered
 TITLE_PIC_ROW = 6
+
+ti_sel: !byte 0          ; the entry to come back to
 
 title_init:
     lda #0
@@ -38,42 +40,44 @@ title_init:
     +screen PLACE_GARAGE, txt_t_none
     jsr title_logo
     +say 4, 10, LGREY, txt_tagline
-    +ink LGREY
     lda year_open
-    beq ti_closed
-    +optback 16, TI_LEFT, title_continue, txt_ti_continue
-    +opt 17, TI_LEFT, title_new, txt_ti_new
-    +opt 18, TI_LEFT, title_load, txt_ti_load
-    +opt 19, TI_LEFT, title_save, txt_ti_save
-    +opt 20, TI_LEFT, showcase_open, txt_ti_showcase
-    jmp ti_right
-ti_closed:
-    +opt 16, TI_LEFT, title_new, txt_ti_new
-    +opt 17, TI_LEFT, title_load, txt_ti_load
-    +opt 18, TI_LEFT, showcase_open, txt_ti_showcase
-ti_right:
-    +opt 16, TI_RIGHT, title_longer, txt_ti_length
-    +opt 17, TI_RIGHT, records_open, txt_ti_records
-    +opt 18, TI_RIGHT, story_open, txt_ti_story
-    +opt 19, TI_RIGHT, credits_open, txt_ti_credits
-    +opt 20, TI_RIGHT, language_open, txt_ti_language
-    jsr title_length
-    lda #<title_side
-    sta adjvec
-    lda #>title_side
-    sta adjvec+1
-    +say 24, 13, DIM, txt_ti_copy ; in the middle of the last row
+    beq ti_new
+    +centeropt title_continue, txt_ti_continue
+    lda #<title_continue
+    sta backvec
+    lda #>title_continue
+    sta backvec+1
+ti_new:
+    +centeropt title_new, txt_ti_new
+    +centeropt title_longer, txt_ti_length
+    +centeropt title_load, txt_ti_load
+    lda year_open
+    beq ti_rest
+    +centeropt title_save, txt_ti_save
+ti_rest:
+    +centeropt showcase_open, txt_ti_showcase
+    +centeropt records_open, txt_ti_records
+    +centeropt story_open, txt_ti_story
+    +centeropt credits_open, txt_ti_credits
+    +centeropt language_open, txt_ti_language
+    lda ti_sel
+    sta menu_sel
+    jsr title_studio
     lda #0
     sta ui_flash
 !ifndef AUTOPLAY {
     jsr title_picture
 }
-    jsr menu_draw
+    lda #TI_MENU_ROW
+    ldx #TI_MENU_ROWS
+    jsr center_open
     +setupd title_update
     rts
 
 title_update:
     inc ui_flash         ; how long the player waited: a part of the seed
+    lda menu_sel
+    sta ti_sel
     jmp menu_update
 
 ; ---- the title's picture, unless it is there ----
@@ -98,31 +102,10 @@ title_logo:
     lda #$3d             ; '='
     jmp hline
 
-; ---- left, right: the other column's entry in this row, or its last one above ----
-title_side:
-    ldx menu_sel
-    lda menu_row,x
-    sta tmp3
-    lda menu_col,x
-    sta tmp4
-    ldx #0
-    ldy menu_sel
-ts_loop:
-    lda menu_col,x
-    cmp tmp4
-    beq ts_next
-    lda tmp3
-    cmp menu_row,x
-    bcc ts_next
-    txa
-    tay
-ts_next:
-    inx
-    cpx menu_count
-    bne ts_loop
-    sty menu_sel
-    +sfx SFX_MOVE
-    jmp menu_draw
+; ---- the studio's name in the middle of the last row ----
+title_studio:
+    +say 24, 13, DIM, txt_la_studio
+    rts
 
 ; ---- the next year length ----
 title_longer:
@@ -134,16 +117,10 @@ title_longer:
     sta ui_len
 tl_set:
     +sfx SFX_MOVE
-    jsr title_length
-    jmp menu_draw
-title_length:
-    jsr bar_off
-    +say 16, TI_RIGHT, LGREY, txt_ti_length
-    +ink WHITE
-    ldx ui_len
-    +prtab tx_len_lo, tx_len_hi
-    jsr print_blank
-    jmp print_blank
+    lda menu_sel
+    sta cm_at
+    jsr center_measure
+    jmp center_rows
 
 ; ============================================================
 ; the open year: back to it, on the disk, from the disk
@@ -160,6 +137,8 @@ title_continue:
     lda #0
     sta ui_msg
     sta ui_hand
+    lda #0               ; the menu starts at its first entry the next time
+    sta ti_sel
     lda #1
     sta in_year
     sta year_open
@@ -178,14 +157,7 @@ title_save:
     ldy #LRED
 ; ---- the text at A (lo) X (hi) in ink Y on the message row, the song again ----
 title_word:
-    sta txtlo
-    stx txthi
-    sty pcolor
-    ldx #TI_WORD_ROW
-    ldy #TI_WORD_ROW + 1
-    jsr clear_rows
-    +at TI_WORD_ROW, 2
-    jsr print_place
+    jsr title_say
     jsr title_picture    ; the disk took it off
     lda #0
     jmp music_play
@@ -215,12 +187,15 @@ load_word_hi: !byte >txt_sv_none, >txt_sv_damaged, >txt_sv_nodisk
 ; ---- the disk is busy: the song stops, a word says so ----
 title_wait:
     jsr music_stop
-    +ink LGREY
-    ldx #TI_WORD_ROW
-    ldy #TI_WORD_ROW + 1
-    jsr clear_rows
-    +say TI_WORD_ROW, 2, LGREY, txt_sv_wait
-    rts
+    lda #<txt_sv_wait
+    ldx #>txt_sv_wait
+    ldy #LGREY
+title_say:
+    pha
+    lda #TI_WORD_ROW
+    sta prow
+    pla
+    jmp center_say
 
 ; ---- on to A (lo) X (hi); with a year open a question first: it would be lost ----
 title_sure:
@@ -264,6 +239,8 @@ year_start:
     jsr music_stop
     lda #0
     sta dg_count
+    lda #0               ; the menu starts at its first entry the next time
+    sta ti_sel
     lda #1
     sta in_year
     sta year_open

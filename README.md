@@ -32,6 +32,7 @@ contract below.
 | `core/texts.asm` | the intro's variables |
 | `core/ui.asm`, `hub.asm`, `info.asm`, `help.asm`, `screens.asm`, `shop.asm`, `title.asm`, `story.asm` | menus and screens |
 | `core/window.asm` | `+window`: a screen of the garage in a window that rises over its picture; the bar over the selected row. `+screen` is a place of its own, on the whole screen |
+| `core/center.asm` | `+centeropt`: a menu of one column in the middle of the screen, which scrolls: the main menu, the choice of the language |
 | `core/diary.asm`, `family.asm` | the slate (what was done, day by day) and the photo of the family |
 | `core/life.asm` | the cat's tail and eyes, the car that drives out |
 | `core/pic_stream.asm`, `pic_colours.asm`, `pic_vars.asm`, `pic_table.asm`, `pic_band.asm` | the machine-independent parts of the picture code; `picture_off` takes the picture away before a new screen and before the disk works |
@@ -80,7 +81,7 @@ before a language is there (`OwnTexts` in `sim/language.go`) are in the program.
 A new language: its map beside `hungarian.go`, its row in `sim/language.go`, `gen.go` and `core/language.asm`, and in
 both games a folder with a `main.asm`. The texts are in the ROM's lower and upper case set. Letters outside it, small
 and capital, take the screen codes from `FIRST_ACCENT` on (`tools/sl/pack.go`), and the pad and the iron of the bench
-follow them (`BALL_MARK`, `IRON_MARK`); the games draw all of these in `gfx/accents.asm`.
+and the main menu's arrows (two characters each) follow them (`BALL_MARK`, `IRON_MARK`, `ARROW_UP`, `ARROW_DOWN`); the games draw all of these in `gfx/accents.asm`.
 
 ## The saved year
 

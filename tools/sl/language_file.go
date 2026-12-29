@@ -60,6 +60,8 @@ func (a *asm) textPlaces(language sim.Language) {
 	a.f("FIRST_CAPITAL = $%02x", FirstCapital)
 	a.f("BALL_MARK = $%02x", BallMark)
 	a.f("IRON_MARK = $%02x", IronMark)
+	a.f("ARROW_UP = $%02x", ArrowUp)
+	a.f("ARROW_DOWN = $%02x", ArrowDown)
 	a.f("TEXT_ID     = $%04x", layoutID(language))
 	a.f("text_id     = TEXTS + %d", headID)
 	a.f("text_end    = TEXTS + %d", headEnd)

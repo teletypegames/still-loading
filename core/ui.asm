@@ -343,6 +343,7 @@ menu_reset:
     sta adjvec+1
     sta backvec+1
     sta selvec+1
+    sta cm_rows
     jmp bar_forget
 
 ; ---- add an entry: A = row, X = col, tmp6 = handler lo, Y = handler hi ----
@@ -398,6 +399,10 @@ menu_back:
 
 ; ---- the bar over the selected entry, up to the next one in its row ----
 menu_draw:
+    lda cm_rows
+    beq md2_rows
+    jmp center_draw
+md2_rows:
     jsr bar_off
     ldx menu_sel
     cpx menu_count
