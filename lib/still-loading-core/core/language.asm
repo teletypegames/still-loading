@@ -3,8 +3,8 @@
 ; from the main menu. Its words are the program's own (txt_la_*)
 ; -----------------------------------------------------------
 
-LA_MENU_ROW = 17
-LA_MENU_COL = 16
+LA_ASK_ROW  = 16
+LA_MENU_ROW = 18
 LA_WORD_ROW = 21
 
 la_language: !byte 0     ; 0 English, 1 Hungarian
@@ -15,9 +15,10 @@ language_open:
     +screen PLACE_GARAGE, txt_la_none
     jsr title_logo
     jsr title_picture
-    +ink LGREY
-    +opt LA_MENU_ROW, LA_MENU_COL, language_english, txt_la_english
-    +opt LA_MENU_ROW + 1, LA_MENU_COL, language_hungarian, txt_la_hungarian
+    jsr title_studio
+    +say LA_ASK_ROW, 12, WHITE, txt_la_ask
+    +centeropt language_english, txt_la_english
+    +centeropt language_hungarian, txt_la_hungarian
     lda la_language
     sta menu_sel
     lda text_id          ; words in memory: back to the title with them
@@ -28,7 +29,11 @@ language_open:
     lda #>title_init
     sta backvec+1
 lgo_menu:
-    jmp menu_start
+    lda #LA_MENU_ROW
+    ldx #2
+    jsr center_open
+    +setupd menu_update
+    rts
 
 language_english:
     lda #0
@@ -42,7 +47,7 @@ language_set:
     ldx #LA_WORD_ROW
     ldy #LA_WORD_ROW + 2
     jsr clear_rows
-    +say LA_WORD_ROW, LA_MENU_COL, LGREY, txt_la_loading
+    +say LA_WORD_ROW, 15, LGREY, txt_la_loading
     jsr music_stop
     ldx la_language
     jsr language_load

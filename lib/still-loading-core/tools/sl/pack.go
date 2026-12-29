@@ -15,7 +15,7 @@ const (
 )
 
 // The game's character set is the ROM's lower and upper case one: a-z from 1, A-Z from FirstCapital on.
-// accents are its Hungarian letters (gfx/accents.asm), from FirstAccent on; the two marks after them are
+// accents are its Hungarian letters (gfx/accents.asm), from FirstAccent on; the marks after them are
 // for the 6502 code only, so their codes may be tokens in a packed text.
 const (
 	FirstCapital = 0x41
@@ -24,6 +24,8 @@ const (
 	NumAccents   = 18
 	BallMark     = FirstAccent + NumAccents
 	IronMark     = BallMark + 1
+	ArrowUp      = IronMark + 1 // two characters each
+	ArrowDown    = ArrowUp + 2
 )
 
 // screenCodes turns a text into screen codes.

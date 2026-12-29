@@ -394,7 +394,6 @@ var hungarian = map[string][]string{
 	"txt_ti_story":    {"Történet"},
 	"txt_ti_credits":  {"Készítők"},
 	"txt_ti_language": {"Nyelv"},
-	"txt_ti_copy":     {"Teletype Games"},
 
 	// saving and loading a year
 	"txt_sv_wait":    {"Egy pillanat..."},
