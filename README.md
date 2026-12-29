@@ -26,22 +26,14 @@ contract below.
 
 | Path | What |
 |---|---|
-| `core/defs.asm` | constants, zero page `$02`-`$90`, the year's state (from `STATE`), the helper macros, the effects' numbers |
-| `core/math.asm`, `core/sim.asm`, `sim2.asm`, `sim3.asm` | the rules, the bot and the self-test |
-| `core/text.asm` | printing: `+say`, `+sayc`, `+prc`, `+prtab` take their arguments after the `jsr` |
-| `core/texts.asm` | the intro's variables |
-| `core/ui.asm`, `hub.asm`, `info.asm`, `help.asm`, `screens.asm`, `shop.asm`, `title.asm`, `story.asm` | menus and screens |
-| `core/window.asm` | `+window`: a screen of the garage in a window that rises over its picture; the bar over the selected row. `+screen` is a place of its own, on the whole screen |
-| `core/center.asm` | `+centeropt`: a menu of one column in the middle of the screen, which scrolls: the main menu, the choice of the language |
-| `core/diary.asm`, `family.asm` | the slate (what was done, day by day) and the photo of the family |
-| `core/life.asm` | the cat's tail and eyes, the car that drives out |
-| `core/pic_stream.asm`, `pic_colours.asm`, `pic_vars.asm`, `pic_table.asm`, `pic_band.asm` | the machine-independent parts of the picture code; `picture_off` takes the picture away before a new screen and before the disk works |
-| `core/disk.asm` | the files on the disk: the texts, the pictures, the records (`SL.REC`), the saved year (`SL.SAV`) |
-| `core/language.asm` | the choice of a language, at the start and from the main menu |
-| `core/editions.asm` | the choice of the year |
-| `core/showcase.asm`, `album.asm` | the showcase of grails, the family album at the year's end |
-| `core/songs.asm` | the two songs, in acmelib's tracker format |
-| `core/selftest.asm` | the self-test build's screen (`-DAUTOPLAY=1`) |
+| `core/rules.asm`, `screens.asm`, `wall.asm` | the files a game pulls in: the rules, the bot and the self-test; what the player sees; the photo and the slate, apart, so that a game can place them |
+| `core/base/` | `defs.asm`: constants, zero page `$02`-`$90`, the year's state (from `STATE`), the helper macros, the effects' numbers; `text.asm`: printing (`+say`, `+sayc`, `+prc`, `+prtab` take their arguments after the `jsr`); arithmetic; `disk.asm`: the texts, the pictures, the records (`SL.REC`), the saved year (`SL.SAV`); the two songs, in acmelib's tracker format |
+| `core/picture/` | the machine-independent parts of the picture code; `picture_off` takes the picture away before a new screen and before the disk works |
+| `core/ui/` | the frame of a screen, menus, lists, the amount field, prices. `+window`: a screen of the garage in a window that rises over its picture, with the bar over the selected row; `+screen`: a place of its own, on the whole screen; `+centeropt`: a menu of one column in the middle of the screen, which scrolls |
+| `core/title/` | outside a year: the intro, the main menu, the language, the year, the records, the showcase, the story |
+| `core/garage/` | the garage: the picture and its points, the panel, the item in the hand, NEXT, the hints, grandpa Karl, the small goals, the slate (what was done, day by day), the cat and the car that drives out |
+| `core/calendar/`, `bidbox/`, `bench/`, `shelf/`, `phone/`, `car/`, `market/`, `expo/`, `family/`, `work/`, `news/`, `year/` | a part of the game each: its rules in `rules.asm` (what draws nothing and has a twin in `tools/sl/sim`), and a file for each of its windows and screens |
+| `core/test/` | the careful bot, the self-test and its screen (`-DAUTOPLAY=1`) |
 | `core/gen/` | tables, the packed texts of each language and year (`english.asm`, `magyar87.asm` …), the grails' stories, and each year's numbers and self-test states, written by `make gen`, never by hand |
 | `tools/sl` | the Go rule book: `go run . gen`, `report`, `play` (`-year 1987\|1994\|2027\|2038`, `-len 0\|1\|2`, `-seed N`; `help` lists the commands) |
 | `test/` | the self-test on an emulated 6502 |
@@ -66,8 +58,8 @@ The numbers of an edition lie in its language file, after the head (`year_tables
 An edition's id is in the saved year and in the records; 0 is 2027. The self-test loads no file: it assembles
 `core/gen/year_<year>.asm` at a label `year_tables` of its own.
 
-A new year: its `edition_<year>.go`, its place in `Editions`, its row in `core/editions.asm`, `core/title.asm` (records),
-`core/hub.asm` (the calendar on the wall) and `core/disk.asm` (the file's digits), and in both games a folder for each
+A new year: its `edition_<year>.go`, its place in `Editions`, its row in `core/title/year_choice.asm`,
+`core/title/records.asm`, `core/garage/picture.asm` (the calendar on the wall) and `core/base/disk.asm` (the file's digits), and in both games a folder for each
 language. No leap years: the tables have 365 days.
 
 ## Languages
@@ -75,10 +67,10 @@ language. No leap years: the tables have 365 days.
 Each language is, for each year, a file of its own on the disk, loaded to `TEXTS` (`TEXTS_SIZE` bytes). Its head is the same in every
 language: an id made from the layout, its end, the order of a date, and the place of each text's address. The program
 only knows the places (`txt_*`, `tx_*_lo` / `tx_*_hi`), so a new language needs no change of the program's code but its
-row in the menu of `core/language.asm`. A file of another version has another id and is refused. The few words needed
+row in the menu of `core/title/language.asm`. A file of another version has another id and is refused. The few words needed
 before a language is there (`OwnTexts` in `sim/language.go`) are in the program.
 
-A new language: its map beside `hungarian.go`, its row in `sim/language.go`, `gen.go` and `core/language.asm`, and in
+A new language: its map beside `hungarian.go`, its row in `sim/language.go`, `gen.go` and `core/title/language.asm`, and in
 both games a folder with a `main.asm`. The texts are in the ROM's lower and upper case set. Letters outside it, small
 and capital, take the screen codes from `FIRST_ACCENT` on (`tools/sl/pack.go`), and the pad and the iron of the bench
 and the main menu's arrows (two characters each) follow them (`BALL_MARK`, `IRON_MARK`, `ARROW_UP`, `ARROW_DOWN`); the games draw all of these in `gfx/accents.asm`.
@@ -93,7 +85,7 @@ needs a new `SAVE_ID`.
 
 ## The showcase
 
-A grail owned in any year stays in the showcase (`core/showcase.asm`, from the main menu): a bit per grail at the end
+A grail owned in any year stays in the showcase (`core/title/showcase.asm`, from the main menu): a bit per grail at the end
 of `SL.REC`, after the records. Each has a file on the disk, `GRAIL01` … `GRAIL16`, assembled to `LOADBUF`: its rows, its
 colour (the Plus/4's `$ff16`), the address of its picture (WarpEngine Paint's packed one), its story in both languages
 (`core/gen/grail01.asm` …). The game's `pic_loaded` draws the loaded picture from row Y on. Without its file a grail's
@@ -105,13 +97,16 @@ plays four years, and after every step the state's hash has to equal Go's.
 
 ## Contract
 
-ACME has no linker: a game pulls each file in with `!src "lib/still-loading-core/core/<file>.asm"` where it wants it,
-and assembles from its own root. Its Makefile has `include lib/still-loading-core/still-loading-core.mk` and
-`$(STILL_LOADING_CORE_SRCS)` among the program's dependencies.
+ACME has no linker: a game pulls files in with `!src "lib/still-loading-core/core/<file>.asm"` where it wants them, and
+assembles from its own root: `core/rules.asm`, `core/screens.asm` and `core/wall.asm`, which pull in the rest, and one by
+one `core/base/defs.asm`, `core/base/disk.asm`, `core/base/songs.asm`, `core/picture/*.asm`, `core/test/screen.asm` and
+what it needs of `core/gen/`. Its Makefile has `include lib/still-loading-core/still-loading-core.mk`,
+`$(STILL_LOADING_CORE_SRCS)` among the program's dependencies and `$(STILL_LOADING_CORE_FLAGS)` (`-I`) in its call of ACME.
+A new file of a window goes into the folder of its part, and its row into `core/screens.asm`.
 [acmelib](https://git.teletypegames.org/libs/acmelib) lies beside it in `lib/acmelib/`: the chip and colour names,
 `print_text`, `row_ptr`, `clear_screen`, `mul40lo` / `mul40hi`, `start_edge`, the tracker, the effects, the splash.
 
-**Before `core/defs.asm`:** `SCREEN`, `COLRAM`, `COLOFF`, `BITMAP`, `STATE` (the year's state: `$780` bytes),
+**Before `core/base/defs.asm`:** `SCREEN`, `COLRAM`, `COLOFF`, `BITMAP`, `STATE` (the year's state: `$780` bytes),
 `DIM` (a faint text colour), `TEXTS` and `TEXTS_SIZE` (a language's texts),
 `LOADBUF` and `LOADBUF_SIZE` (`$600` bytes: a saved year on its way in, or a picture from the disk), `JOY_UP` … `JOY_FIRE`, and the machine's own zero page
 (`$31`, `$34`, `$35`, `$3e`, `$6d`, and `$91` up).
@@ -146,7 +141,7 @@ and assembles from its own root. Its Makefile has `include lib/still-loading-cor
 | `text_mode_done` | the end of `text_mode`: wait until the whole screen shows text |
 
 **Routines:** `read_key` (sets `key`, and `joynew` for return and the cursor keys), `pic_draw`, `pic_at`, `pic_loaded`, `band_set`, `rl_get` (the pictures), `sfx_play` with a table entry
-for each `SFX_*`, and in `gfx/` the pictures `core/pic_table.asm` lists, `hub` (no `%11` in the cells of a frame, `frame_r0` … in `core/hub.asm`: that bit pair is the frame's), `year_digits` (ten characters, for the calendar on the wall), `cat` (eighteen: masks for the cat's four tails, four cells each, and its two shut eyes; `%11` keeps the picture's dots, `%00` makes them black), `glyph_t` and `glyph_g`.
+for each `SFX_*`, and in `gfx/` the pictures `core/picture/table.asm` lists, `hub` (no `%11` in the cells of a frame, `frame_r0` … in `core/garage/picture.asm`: that bit pair is the frame's), `year_digits` (ten characters, for the calendar on the wall), `cat` (eighteen: masks for the cat's four tails, four cells each, and its two shut eyes; `%11` keeps the picture's dots, `%00` makes them black), `glyph_t` and `glyph_g`.
 
 **Characters:** a text character with `REVERSED` set is drawn reversed, the letters from `FIRST_ACCENT` on too.
 

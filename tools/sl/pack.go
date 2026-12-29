@@ -7,7 +7,7 @@ import (
 
 // Packed texts: a byte below FirstToken is a screen code (Newline starts the next row), a byte from
 // FirstToken on is an entry of the pair table: two bytes, each of them a code or a token again.
-// Zero ends a text. print_zt in core/text.asm reads them.
+// Zero ends a text. print_zt in core/base/text.asm reads them.
 const (
 	FirstToken = FirstAccent + NumAccents
 	Newline    = 0xff

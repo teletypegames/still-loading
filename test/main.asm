@@ -21,7 +21,7 @@ STATE  = $c000
 TEXTS  = $9000            ; the test puts a language file there
 TEXTS_SIZE = $2900
 BORDER = $d020
-!source "core/defs.asm"
+!source "core/base/defs.asm"
 
 * = $1000
 row_ptr:                 ; the screen address of row X
@@ -43,11 +43,7 @@ row_lo:
 row_hi:
     !for r, 0, 24 { !byte >(SCREEN + r * 40) }
 
-!source "core/text.asm"
-!source "core/math.asm"
-!source "core/sim.asm"
-!source "core/sim2.asm"
-!source "core/sim3.asm"
+!source "core/rules.asm"
 !source "core/gen/data.asm"
 ; the year of the self-test: -DEDITION=1987 ...
 !ifndef EDITION { EDITION = 2027 }
