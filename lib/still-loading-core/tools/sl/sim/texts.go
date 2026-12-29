@@ -364,7 +364,7 @@ var ScreenTexts = []Text{
 	{"txt_ro_empty", "-"},
 	{"txt_ro_grails", " grails"},
 
-	// help.asm: tips, grandpa Karl, the small goals, the price marks
+	// the garage: tips, grandpa Karl, the small goals, the price marks
 	{"txt_tip_goal", "Goal: "},
 	{"txt_t_karl", "Grandpa Karl calls"},
 	{"txt_t_goals", "Small goals"},

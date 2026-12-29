@@ -46,7 +46,7 @@ func placements(t *testing.T, symbols map[string]uint16) []placement {
 		value, known := symbols[words]
 		return int(value), known
 	}
-	sources, problem := filepath.Glob("../core/*.asm")
+	sources, problem := filepath.Glob("../core/*/*.asm")
 	if problem != nil {
 		t.Fatal(problem)
 	}
@@ -59,7 +59,7 @@ func placements(t *testing.T, symbols map[string]uint16) []placement {
 		columns := screenColumns   // a window's until the next full screen
 		cursor, placed := 0, false // before the first +at a branch counts from column 0
 		for index, line := range strings.Split(string(content), "\n") {
-			where := filepath.Base(source) + ":" + strconv.Itoa(index+1)
+			where := strings.TrimPrefix(source, "../core/") + ":" + strconv.Itoa(index+1)
 			add := func(label string, from int) { found = append(found, placement{where, label, from, columns}) }
 			if match := opening.FindStringSubmatch(line); match != nil {
 				columns = screenColumns
