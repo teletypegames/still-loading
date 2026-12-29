@@ -14,7 +14,7 @@
     "assets_src/accents.aseprite": {
       "path": "gfx/accents.asm",
       "wrapper": "acme",
-      "count": 20
+      "count": 24
     },
     "assets_src/cat.aseprite": {
       "wrapper": "acme",

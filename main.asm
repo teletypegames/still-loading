@@ -268,6 +268,7 @@ irq_text:
 !src "keys.asm"
 !src "lib/still-loading-core/core/ui.asm"
 !src "lib/still-loading-core/core/window.asm"
+!src "lib/still-loading-core/core/center.asm"
 !src "lib/still-loading-core/core/hub.asm"
 !src "lib/still-loading-core/core/life.asm"
 !src "lib/still-loading-core/core/info.asm"

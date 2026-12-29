@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.2 — 2026-12-29
+
+- The main menu is one column in the middle of the screen; it scrolls, and arrows above and below show that there is more
+- The choice of the language looks the same, with the question over it
+- Back from a screen of the main menu the selection is where you left it
+
 ## 1.10.1 — 2026-12-29
 
 - The car in the garage faces left, and drives out forwards to the left
