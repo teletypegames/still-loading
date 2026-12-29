@@ -33,7 +33,7 @@ contract below.
 | `core/ui.asm`, `hub.asm`, `info.asm`, `help.asm`, `screens.asm`, `shop.asm`, `title.asm`, `story.asm` | menus and screens |
 | `core/window.asm` | `+window`: a screen of the garage in a window that rises over its picture; the bar over the selected row. `+screen` is a place of its own, on the whole screen |
 | `core/diary.asm`, `family.asm` | the slate (what was done, day by day) and the photo of the family |
-| `core/life.asm` | the cat's tail and eyes, the car that backs out |
+| `core/life.asm` | the cat's tail and eyes, the car that drives out |
 | `core/pic_stream.asm`, `pic_colours.asm`, `pic_vars.asm`, `pic_table.asm`, `pic_band.asm` | the machine-independent parts of the picture code; `picture_off` takes the picture away before a new screen and before the disk works |
 | `core/disk.asm` | the files on the disk: the texts, the pictures, the records (`SL.REC`), the saved year (`SL.SAV`) |
 | `core/language.asm` | the choice of a language, at the start and from the main menu |

@@ -23,18 +23,18 @@ LABEL_ROW    = 18
 ; the frame around each point: its first and last row and column on the picture
 frame_r0:  !byte 0, 0, 0, 6, 5, 5, 9, 0, 0
 frame_r1:  !byte 4, 4, 4, 9, 8, 8, 14, 4, 3
-frame_c0:  !byte 0, 14, 27, 0, 11, 25, 0, 24, 9
+frame_c0:  !byte 0, 14, 27, 0, 12, 25, 0, 24, 9
 frame_c1:  !byte 8, 24, 39, 6, 22, 39, 16, 27, 13
 ; what is out when the point has nothing to do (the screen, the lamp, the headlight, the poster's sun, the family's heart):
 ; the cells, and the colour code in them that turns into another
-NUM_LAMPS = 9
+NUM_LAMPS = 10
 HUB_BLACK = 0
-lamp_point: !byte HOT_POSTER, HOT_POSTER, HOT_POSTER, HOT_FAMILY, HOT_PC, HOT_PC, HOT_BENCH, HOT_CAR, HOT_PC
-lamp_row:   !byte 1, 2, 3, 0, 6, 6, 6, 12, 5
-lamp_c0:    !byte 2, 2, 2, 25, 14, 14, 35, 14, 14
-lamp_c1:    !byte 6, 6, 6, 26, 17, 17, 37, 15, 17
-lamp_on:    !byte HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_DAY * 17, HUB_YELLOW * 17, HUB_BLUE * 17, HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_BLUE * 17
-lamp_turn:  !byte (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_DAY XOR HUB_DAY_OFF) * 17, (HUB_YELLOW XOR HUB_BLACK) * 17, (HUB_BLUE XOR HUB_BLACK) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_BLUE XOR HUB_BLACK) * 17
+lamp_point: !byte HOT_POSTER, HOT_POSTER, HOT_POSTER, HOT_FAMILY, HOT_PC, HOT_PC, HOT_BENCH, HOT_CAR, HOT_PC, HOT_PC
+lamp_row:   !byte 1, 2, 3, 0, 6, 6, 6, 12, 5, 7
+lamp_c0:    !byte 2, 2, 2, 25, 15, 15, 35, 14, 15, 15
+lamp_c1:    !byte 6, 6, 6, 26, 17, 17, 37, 15, 17, 17
+lamp_on:    !byte HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_DAY * 17, HUB_YELLOW * 17, HUB_BLUE * 17, HUB_YELLOW * 17, HUB_YELLOW * 17, HUB_BLUE * 17, HUB_BLUE * 17
+lamp_turn:  !byte (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_DAY XOR HUB_DAY_OFF) * 17, (HUB_YELLOW XOR HUB_BLACK) * 17, (HUB_BLUE XOR HUB_BLACK) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_YELLOW XOR HUB_OFF) * 17, (HUB_BLUE XOR HUB_BLACK) * 17, (HUB_BLUE XOR HUB_BLACK) * 17
 ; the joystick between them
 hot_left:  !byte 2, 8, 7, 5, 3, 4, 9, 1, 0, 6, 6
 hot_right: !byte 8, 7, 0, 4, 5, 3, 9, 2, 1, 6, 6
