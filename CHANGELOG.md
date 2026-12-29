@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1 — 2026-12-29
+
+- The car in the garage faces left, and drives out forwards to the left
+
 ## 1.10.0 — 2026-12-29
 
 - The car drives out of the garage forwards, to the right, past the boxes and the cat
