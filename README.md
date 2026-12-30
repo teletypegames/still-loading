@@ -89,7 +89,8 @@ A grail owned in any year stays in the showcase (`core/title/showcase.asm`, from
 of `SL.REC`, after the records. Each has a file on the disk, `GRAIL01` … `GRAIL16`, assembled to `LOADBUF`: its rows, its
 colour (the Plus/4's `$ff16`), the address of its picture (WarpEngine Paint's packed one), its story in both languages
 (`core/gen/grail01.asm` …). The game's `pic_loaded` draws the loaded picture from row Y on. Without its file a grail's
-screen has only the name. The photos of the family album, `PHOTO1` … `PHOTO6`, are the same without a story, and
+screen has only the name. A picture has room for eleven rows. The disk has to keep 15 free blocks, or a saved year cannot be
+written over (the new file is there before the old one goes). The photos of the family album, `PHOTO1` … `PHOTO6`, are the same without a story, and
 so is the picture of the expo's day, `PHOTO7` (`PHOTO_EXPO`): without its file the screen has only its words.
 
 The rules live twice, in Go and in 6502 assembly. The self-test proves that they agree bit for bit: the careful bot

@@ -7,7 +7,7 @@
 
 SC_NAME_ROW = 3
 SC_TEXT_ROW = 5
-SC_PIC_ROW  = 11
+SC_PIC_ROW  = 10
 SC_LIST_ROW = 5
 
 ; ---- the file of a picture: rows, colour (Plus/4), the picture's address; a grail's goes on ----
