@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.0 — 2026-12-30
+
+- The sixteen pictures of the showcase are redrawn: machines with their real proportions, seen in perspective from a little above, on a wooden table, with their keys, drives, vents, lamps and labels
+- The pictures are larger, eleven rows instead of nine
+
 ## 1.11.1 — 2026-12-29
 
 - The texts read more naturally: Karl's calls, the family, the office, haggling, the news, in both languages

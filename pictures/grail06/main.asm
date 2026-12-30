@@ -7,7 +7,7 @@
 !src "defs.asm"
 
 * = LOADBUF
-    !byte 9              ; its rows
+    !byte 11             ; its rows
     !byte 0              ; not used here
     !word picture
 !src "lib/still-loading-core/core/gen/grail06.asm"
